@@ -5,7 +5,7 @@ import 'package:flutter_localizations/flutter_localizations.dart';
 import 'core/app_strings.dart';
 import 'core/wd_theme.dart';
 import 'models/app_models.dart';
-import 'screens/onboarding_screen.dart';
+import 'screens/auto_setup_screen.dart';
 import 'screens/shell_screen.dart';
 import 'services/engine_client.dart';
 import 'services/engine_client_factory.dart';
@@ -209,8 +209,7 @@ class _WDBootstrapState extends State<WDBootstrap>
                   )
                 : SetupHandoff(
                     complete: view.onboardingComplete,
-                    setup: (exit) =>
-                        OnboardingScreen(controller: controller, exit: exit),
+                    setup: (_) => AutoSetupScreen(controller: controller),
                     shell: _waitingForFirstShow
                         ? const SizedBox.shrink()
                         : ShellScreen(controller: controller),
