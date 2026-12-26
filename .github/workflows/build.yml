@@ -32,12 +32,19 @@ jobs:
         run: rustup toolchain install 1.97.1 --profile minimal
 
       - name: Build
-        run: cargo +1.97.1 build --release -p wd-exit
+        run: cargo +1.97.1 build --release -p wd-exit -p wd-agent
+
+      - name: Package
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory dist | Out-Null
+          Copy-Item target/release/wd-exit.exe, target/release/wd-agent.exe, LICENSE.md dist
+          Copy-Item third_party/wintun-0.14.1/wintun/bin/amd64/wintun.dll dist
+          Copy-Item third_party/wintun-0.14.1/wintun/LICENSE.txt dist/wintun-LICENSE.txt
+          Copy-Item packaging/windows/* dist
 
       - uses: actions/upload-artifact@v4
         with:
           name: wd-exit-windows-x64
-          path: |
-            target/release/wd-exit.exe
-            LICENSE.md
+          path: dist/
           if-no-files-found: error

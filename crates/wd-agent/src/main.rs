@@ -335,7 +335,7 @@ mod windows_main {
         if arguments.engine_paths.is_empty() {
             arguments
                 .engine_paths
-                .push(directory.join("wd-engine.exe"));
+                .push(directory.join("wd-exit.exe"));
         }
         if arguments.wintun.is_none() {
             arguments.wintun = Some(directory.join("wintun.dll"));
@@ -345,7 +345,7 @@ mod windows_main {
                 .ok_or_else(|| io::Error::other("ProgramData is unavailable"))?;
             arguments.journal = Some(
                 PathBuf::from(program_data)
-                    .join("WD")
+                    .join("WdExit")
                     .join("agent")
                     .join("recovery-v1.json"),
             );

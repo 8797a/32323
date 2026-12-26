@@ -33,6 +33,10 @@ pub struct State {
     pub countries: Vec<v1::VpnGateCountry>,
     pub servers: Vec<v1::VpnGateServer>,
     pub refresh_stage: String,
+    /// 虚拟网卡开关。
+    pub tunnel: bool,
+    /// 本程序是从装了服务的目录启动的，虚拟网卡可用。
+    pub tunnel_available: bool,
     /// 正在执行的操作，期间不接受新操作。
     pub busy: Option<&'static str>,
     pub error: Option<String>,
@@ -43,6 +47,42 @@ struct Core {
     service: Arc<ControlService>,
     state: Arc<Mutex<State>>,
     next_id: Arc<AtomicU64>,
+}
+
+const SERVICE_KEY: &str = r"SYSTEM\CurrentControlSet\Services\WdExitAgent";
+
+/// 服务只接受和它装在同一目录的 wd-exit.exe。
+#[cfg(windows)]
+fn tunnel_available() -> bool {
+    use winreg::{RegKey, enums::HKEY_LOCAL_MACHINE};
+
+    let Ok(command) = RegKey::predef(HKEY_LOCAL_MACHINE)
+        .open_subkey(SERVICE_KEY)
+        .and_then(|key| key.get_value::<String, _>("ImagePath"))
+    else {
+        return false;
+    };
+    let installed = command
+        .split('"')
+        .nth(1)
+        .and_then(|agent| std::path::Path::new(agent).parent());
+    let current = std::env::current_exe().ok();
+    match (installed, current.as_deref().and_then(std::path::Path::parent)) {
+        (Some(installed), Some(current)) => installed
+            .as_os_str()
+            .eq_ignore_ascii_case(current.as_os_str()),
+        _ => false,
+    }
+}
+
+#[cfg(not(windows))]
+fn tunnel_available() -> bool {
+    let _ = SERVICE_KEY;
+    false
+}
+
+fn tunnel_preference() -> PathBuf {
+    config_path().with_file_name("tunnel.on")
 }
 
 pub struct Backend {
@@ -99,11 +139,19 @@ impl Backend {
                 .map(Arc::new)
                 .map_err(|error| error.to_string())
         })?;
+        let available = tunnel_available();
         let core = Core {
             service,
-            state: Arc::default(),
+            state: Arc::new(Mutex::new(State {
+                tunnel: available && tunnel_preference().exists(),
+                tunnel_available: available,
+                ..State::default()
+            })),
             next_id: Arc::default(),
         };
+        // 虚拟网卡断开后的自动恢复，原版内核在启动时做同样的事。
+        #[cfg(windows)]
+        runtime.spawn(Arc::clone(&core.service).run_windows_recovery_monitor());
         let background = core.clone();
         runtime.spawn(async move {
             #[cfg(target_os = "linux")]
@@ -194,11 +242,31 @@ impl Backend {
                 core.disconnect().await?;
             }
             let mut profile = core.profile()?;
-            apply(&mut profile, &choice);
+            apply(&mut profile, &choice, core.tunnel());
             let request = v1::UpsertProfileRequest {
                 profile: Some(profile),
             };
             core.call(Request::UpsertProfile(request.into())).await?;
+            if reconnect {
+                core.connect().await?;
+            }
+            Ok(())
+        });
+    }
+
+    /// 切换虚拟网卡；已连接时重新连接让它生效。
+    pub fn set_tunnel(&self, on: bool, reconnect: bool) {
+        self.run("正在切换虚拟网卡", move |core| async move {
+            if reconnect {
+                core.disconnect().await?;
+            }
+            core.state.lock().unwrap().tunnel = on;
+            // 记不住开关状态不影响本次使用。
+            let _ = if on {
+                std::fs::write(tunnel_preference(), b"")
+            } else {
+                std::fs::remove_file(tunnel_preference())
+            };
             if reconnect {
                 core.connect().await?;
             }
@@ -214,17 +282,24 @@ impl Backend {
     pub fn shutdown(&self) {
         let service = Arc::clone(&self.core.service);
         self.runtime.block_on(async move {
-            let _ = tokio::time::timeout(Duration::from_secs(8), service.shutdown()).await;
+            // 撤掉虚拟网卡和路由比关本地端口慢。
+            let _ = tokio::time::timeout(Duration::from_secs(30), service.shutdown()).await;
+            #[cfg(windows)]
+            service.stop_windows_recovery_monitor();
         });
     }
 }
 
 /// 只改和出口有关的字段，其余原样交回内核。
-fn apply(profile: &mut v1::Profile, choice: &Choice) {
-    // 只开本地代理端口，不需要管理员权限。
-    profile.set_mode(v1::OperatingMode::HttpProxy);
+fn apply(profile: &mut v1::Profile, choice: &Choice, tunnel: bool) {
+    // 本地代理端口一直开着；虚拟网卡按开关决定。
+    profile.set_mode(if tunnel {
+        v1::OperatingMode::Vpn
+    } else {
+        v1::OperatingMode::HttpProxy
+    });
     profile.frontends = Some(v1::FrontendSettings {
-        tunnel: false,
+        tunnel,
         socks5: true,
         http: true,
     });
@@ -291,6 +366,10 @@ impl Core {
         }
     }
 
+    fn tunnel(&self) -> bool {
+        self.state.lock().unwrap().tunnel
+    }
+
     fn profile(&self) -> Result<v1::Profile, String> {
         self.state
             .lock()
@@ -301,10 +380,10 @@ impl Core {
     }
 
     async fn connect(&self) -> Result<(), String> {
-        // 首次连接前把前端固定为本地代理。
+        // 每次连接前按开关设置前端。
         let mut profile = self.profile()?;
         let choice = current_choice(&profile);
-        apply(&mut profile, &choice);
+        apply(&mut profile, &choice, self.tunnel());
         let id = profile.id.clone();
         let request = v1::UpsertProfileRequest {
             profile: Some(profile),

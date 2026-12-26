@@ -57,7 +57,7 @@ use crate::{
     },
 };
 
-pub const AGENT_PIPE_NAME: &str = r"\\.\pipe\io.github.georgexie2333.wd.agent.v1";
+pub const AGENT_PIPE_NAME: &str = r"\\.\pipe\io.github.georgexie2333.wd-exit.agent.v1";
 #[cfg(test)]
 use crate::coordinator::PersistentPolicy;
 pub(super) mod application;

@@ -79,7 +79,7 @@ use windows_sys::Win32::{
     },
 };
 
-const AGENT_PIPE_NAME: &str = r"\\.\pipe\io.github.georgexie2333.wd.agent.v1";
+const AGENT_PIPE_NAME: &str = r"\\.\pipe\io.github.georgexie2333.wd-exit.agent.v1";
 const AGENT_PROTOCOL_VERSION: u32 = 3;
 const MAX_AGENT_FRAME_BYTES: usize = 64 * 1024;
 const AGENT_START_TIMEOUT: Duration = Duration::from_secs(30);
@@ -3693,7 +3693,7 @@ struct ScmAgentServiceController {
 impl ScmAgentServiceController {
     fn production() -> Self {
         Self {
-            service_name: Arc::from("WDAgent"),
+            service_name: Arc::from("WdExitAgent"),
         }
     }
 }

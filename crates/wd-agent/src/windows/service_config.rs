@@ -12,7 +12,7 @@ use windows_sys::Win32::System::Services::{
 
 use crate::journal::RecoveryPhase;
 
-pub const SERVICE_NAME: &str = "WDAgent";
+pub const SERVICE_NAME: &str = "WdExitAgent";
 pub const PRESHUTDOWN_TIMEOUT_MS: u32 = 30_000;
 
 #[derive(Debug, PartialEq, Eq)]

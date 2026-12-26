@@ -643,6 +643,30 @@ impl App {
         }
     }
 
+    fn tunnel_row(&mut self, ui: &mut egui::Ui, state: &State) {
+        ui.add_space(4.0);
+        ui.horizontal(|ui| {
+            ui.vertical(|ui| {
+                ui.set_width((ui.available_width() - 64.0).max(120.0));
+                ui.label(heading("虚拟网卡", 15.0));
+                let text = if state.tunnel_available {
+                    "连接后，让全部应用的流量经过虚拟网卡"
+                } else {
+                    "先运行安装脚本，再从开始菜单打开本程序"
+                };
+                ui.add(egui::Label::new(muted(text)).wrap());
+            });
+            if state.tunnel_available {
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    if switch(ui, state.tunnel) && state.busy.is_none() {
+                        self.backend.set_tunnel(!state.tunnel, is_active(state));
+                    }
+                });
+            }
+        });
+        ui.add_space(4.0);
+    }
+
     fn system_proxy_row(&mut self, ui: &mut egui::Ui) {
         ui.add_space(4.0);
         ui.horizontal(|ui| {
@@ -716,6 +740,8 @@ impl App {
             height = hero.response.rect.height();
             card(ui, Vec2::new(side, height), |ui| {
                 ui.spacing_mut().item_spacing.x = 8.0;
+                self.tunnel_row(ui, state);
+                divider(ui);
                 self.system_proxy_row(ui);
                 divider(ui);
                 local_proxies(ui, state);

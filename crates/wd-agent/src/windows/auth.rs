@@ -1,8 +1,8 @@
 //! Authentication of an Engine process connected to the Agent Named Pipe.
 //!
 //! Authentication binds a connection to its kernel-reported PID, impersonated
-//! user SID, exact installed executable path, valid Authenticode signature, and
-//! pinned signer-certificate SHA-256 fingerprint. The process handle remains
+//! user SID and exact installed executable path. When a signer fingerprint is
+//! configured, the Authenticode signature must match it too. The process handle remains
 //! open for the connection lifetime, preventing PID reuse before HANDLE
 //! duplication for the packet ring.
 
@@ -49,7 +49,6 @@ const MAX_IMAGE_PATH_UNITS: usize = 32_768;
 pub struct CallerPolicy {
     allowed_engine_paths: Vec<PathBuf>,
     signer: Option<SignerFingerprint>,
-    allow_unsigned_debug_client: bool,
 }
 
 impl CallerPolicy {
@@ -70,15 +69,11 @@ impl CallerPolicy {
                 "unsigned clients can never be enabled in a release build".to_owned(),
             ));
         }
-        if signer.is_none() && !allow_unsigned_debug_client {
-            return Err(AuthenticationError::InvalidPolicy(
-                "a pinned signer fingerprint is required".to_owned(),
-            ));
-        }
+        // 没有代码签名证书时只按固定路径认调用方。这依赖安装目录只有
+        // 管理员可写（安装脚本装到 Program Files）。
         Ok(Self {
             allowed_engine_paths,
             signer,
-            allow_unsigned_debug_client,
         })
     }
 
@@ -208,8 +203,6 @@ pub(crate) fn authenticate_named_pipe(
         if actual != expected {
             return Err(AuthenticationError::SignerMismatch);
         }
-    } else if !policy.allow_unsigned_debug_client {
-        return Err(AuthenticationError::UnsignedClientDenied);
     }
 
     Ok(AuthenticatedProcess {
@@ -472,22 +465,9 @@ mod tests {
     }
 
     #[test]
-    fn release_policy_never_accepts_an_unpinned_client() {
-        if cfg!(debug_assertions) {
-            let policy = CallerPolicy::new(
-                vec![PathBuf::from(r"C:\Program Files\WD\wd-engine.exe")],
-                None,
-                true,
-            );
-            assert!(policy.is_ok());
-        }
-        assert!(
-            CallerPolicy::new(
-                vec![PathBuf::from(r"C:\Program Files\WD\wd-engine.exe")],
-                None,
-                false,
-            )
-            .is_err()
-        );
+    fn a_policy_without_a_signer_still_pins_the_engine_path() {
+        let path = PathBuf::from(r"C:\Program Files\WdExit\wd-exit.exe");
+        assert!(CallerPolicy::new(vec![path], None, false).is_ok());
+        assert!(CallerPolicy::new(Vec::new(), None, false).is_err());
     }
 }
