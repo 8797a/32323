@@ -7,7 +7,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $service = 'WdExitAgent'
 $dir = Join-Path $env:ProgramW6432 'WdExit'
 $agent = Join-Path $dir 'wd-agent.exe'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Usque.lnk'
+$oldShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Usque.lnk'
+$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\WD Exit.lnk'
 
 function Invoke-Checked($file, $arguments) {
     & $file $arguments | Out-Host
@@ -22,10 +23,10 @@ function Stop-Agent {
 }
 
 try {
-    foreach ($name in 'wd-exit.exe', 'wd-agent.exe', 'wintun.dll') {
+    foreach ($name in 'wd-exit.exe', 'wd-engine.exe', 'wd-agent.exe', 'wintun.dll', 'flutter_windows.dll') {
         if (-not (Test-Path (Join-Path $PSScriptRoot $name))) { throw "缺少文件 $name，请先完整解压再安装" }
     }
-    if (Get-Process wd-exit -ErrorAction SilentlyContinue) { throw '请先关闭 Usque 再安装' }
+    if (Get-Process wd-exit -ErrorAction SilentlyContinue) { throw '请先关闭 WD 再安装' }
 
     # 升级时先停服务，并让旧服务还原它改过的网络设置。
     if (Get-Service $service -ErrorAction SilentlyContinue) {
@@ -34,17 +35,14 @@ try {
     }
 
     New-Item -ItemType Directory -Force $dir | Out-Null
-    foreach ($name in 'wd-exit.exe', 'wd-agent.exe', 'wintun.dll', 'wintun-LICENSE.txt', 'LICENSE.md',
-        'uninstall.ps1', 'uninstall.cmd', 'repair-network.ps1', 'repair-network.cmd') {
-        $source = Join-Path $PSScriptRoot $name
-        if ((Test-Path $source) -and ($PSScriptRoot -ne $dir)) { Copy-Item $source $dir -Force }
-    }
+    # 界面除了 exe 还有 DLL 和 data 目录，整个目录一起复制。
+    if ($PSScriptRoot -ne $dir) { Copy-Item (Join-Path $PSScriptRoot '*') $dir -Recurse -Force }
 
     $command = "`"$agent`" --service"
     if (Get-Service $service -ErrorAction SilentlyContinue) {
         Set-ItemProperty "HKLM:\SYSTEM\CurrentControlSet\Services\$service" ImagePath $command
     } else {
-        New-Service -Name $service -BinaryPathName $command -DisplayName 'WD Exit Agent' -StartupType Manual | Out-Null
+        New-Service -Name $service -BinaryPathName $command -DisplayName 'WD 网络服务' -StartupType Manual | Out-Null
     }
     # 系统和管理员完全控制；登录用户只能查询状态和启动。
     Invoke-Checked sc.exe @('sdset', $service, 'D:P(A;;0xF01FF;;;SY)(A;;0xF01FF;;;BA)(A;;0x14;;;IU)')
@@ -54,7 +52,8 @@ try {
     $link.TargetPath = Join-Path $dir 'wd-exit.exe'
     $link.WorkingDirectory = $dir
     $link.Save()
-    Write-Host '安装完成。请从开始菜单打开 Usque。' -ForegroundColor Green
+    Remove-Item $oldShortcut -Force -ErrorAction SilentlyContinue
+    Write-Host '安装完成。请从开始菜单打开 WD。' -ForegroundColor Green
 } catch {
     Write-Host "失败：$_" -ForegroundColor Red
 }

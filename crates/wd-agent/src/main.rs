@@ -335,7 +335,7 @@ mod windows_main {
         if arguments.engine_paths.is_empty() {
             arguments
                 .engine_paths
-                .push(directory.join("wd-exit.exe"));
+                .push(directory.join("wd-engine.exe"));
         }
         if arguments.wintun.is_none() {
             arguments.wintun = Some(directory.join("wintun.dll"));

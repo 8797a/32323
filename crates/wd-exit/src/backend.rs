@@ -247,6 +247,8 @@ impl Backend {
                 profile: Some(profile),
             };
             core.call(Request::UpsertProfile(request.into())).await?;
+            // connect() 按缓存的配置连接，不重新读会把旧出口写回去。
+            core.load_profile().await;
             if reconnect {
                 core.connect().await?;
             }

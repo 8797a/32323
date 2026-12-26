@@ -3,7 +3,7 @@
 
 use std::{
     collections::VecDeque,
-    time::{Duration, Instant},
+    time::{Duration, Instant, SystemTime, UNIX_EPOCH},
 };
 
 use eframe::egui::{
@@ -39,6 +39,11 @@ const OUTBOUND: Color32 = Color32::from_rgb(0x7A, 0x4C, 0xC9);
 const SIDEBAR_WIDTH: f32 = 200.0;
 const GAP: f32 = 16.0;
 const SAMPLES: usize = 60;
+/// 原版 WD 的图标。
+const APP_ICON: &[u8] = include_bytes!("../assets/wd-ui-icon.png");
+const TILE_WIDTH: f32 = 230.0;
+const TILE_HEIGHT: f32 = 58.0;
+const TILE_GAP: f32 = 10.0;
 
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum Page {
@@ -47,14 +52,24 @@ enum Page {
 }
 
 pub fn run(backend: Backend) -> eframe::Result {
+    let mut viewport = egui::ViewportBuilder::default()
+        .with_inner_size([1120.0, 760.0])
+        .with_min_inner_size([920.0, 620.0]);
+    if let Ok(image) = image::load_from_memory(APP_ICON) {
+        let image = image.into_rgba8();
+        let (width, height) = image.dimensions();
+        viewport = viewport.with_icon(egui::IconData {
+            rgba: image.into_raw(),
+            width,
+            height,
+        });
+    }
     let options = eframe::NativeOptions {
-        viewport: egui::ViewportBuilder::default()
-            .with_inner_size([1120.0, 760.0])
-            .with_min_inner_size([920.0, 620.0]),
+        viewport,
         ..Default::default()
     };
     eframe::run_native(
-        "Usque",
+        "WD",
         options,
         Box::new(|cc| {
             setup(&cc.egui_ctx);
@@ -163,64 +178,98 @@ fn muted(text: impl Into<String>) -> RichText {
     RichText::new(text).size(13.0).color(MUTED)
 }
 
-fn radio(ui: &mut egui::Ui, selected: bool) {
-    let (rect, _) = ui.allocate_exact_size(Vec2::splat(22.0), Sense::hover());
-    let color = if selected { EMBER } else { MUTED };
+/// 可点击的出口卡片：国旗、名称、说明和单选圈。
+fn tile(
+    ui: &mut egui::Ui,
+    width: f32,
+    enabled: bool,
+    code: Option<&str>,
+    title: &str,
+    detail: &str,
+    selected: bool,
+) -> bool {
+    let (rect, response) = ui.allocate_exact_size(Vec2::new(width, TILE_HEIGHT), Sense::click());
+    if !ui.is_rect_visible(rect) {
+        return false;
+    }
+    let hovered = enabled && response.hovered();
+    ui.painter().rect(
+        rect,
+        CornerRadius::same(12),
+        if selected { SOFT } else { Color32::WHITE },
+        Stroke::new(1.0_f32, if selected || hovered { EMBER } else { HAIRLINE }),
+        StrokeKind::Inside,
+    );
+    let mut left = rect.left() + 14.0;
+    if let Some(code) = code {
+        let area = Rect::from_min_size(Pos2::new(left, rect.center().y - 10.0), Vec2::new(30.0, 20.0));
+        match flag(code) {
+            Some(bytes) => {
+                egui::Image::from_bytes(format!("bytes://flag-{code}.png"), bytes).paint_at(ui, area);
+            }
+            None => {
+                ui.painter().text(
+                    area.center(),
+                    Align2::CENTER_CENTER,
+                    code,
+                    FontId::proportional(13.0),
+                    MUTED,
+                );
+            }
+        }
+        left += 42.0;
+    }
+    let text = ui.painter().with_clip_rect(Rect::from_min_max(
+        rect.min,
+        Pos2::new(rect.right() - 36.0, rect.bottom()),
+    ));
+    text.text(
+        Pos2::new(left, rect.center().y - 10.0),
+        Align2::LEFT_CENTER,
+        title,
+        FontId::new(15.0, bold()),
+        INK,
+    );
+    text.text(
+        Pos2::new(left, rect.center().y + 11.0),
+        Align2::LEFT_CENTER,
+        detail,
+        FontId::proportional(12.0),
+        MUTED,
+    );
+    let center = Pos2::new(rect.right() - 22.0, rect.center().y);
+    let color = if selected { EMBER } else { TRACK };
     ui.painter()
-        .circle_stroke(rect.center(), 9.0, Stroke::new(2.0_f32, color));
+        .circle_stroke(center, 8.0, Stroke::new(2.0_f32, color));
     if selected {
-        ui.painter().circle_filled(rect.center(), 5.0, color);
+        ui.painter().circle_filled(center, 4.5, EMBER);
+    }
+    enabled
+        && response
+            .on_hover_cursor(egui::CursorIcon::PointingHand)
+            .clicked()
+}
+
+/// 按窗口宽度分列排卡片，铺满整行。
+fn grid<T>(ui: &mut egui::Ui, items: &[T], mut item: impl FnMut(&mut egui::Ui, f32, &T)) {
+    let available = ui.available_width();
+    let columns = (((available + TILE_GAP) / (TILE_WIDTH + TILE_GAP)) as usize).max(1);
+    let width = (available - TILE_GAP * (columns - 1) as f32) / columns as f32;
+    for line in items.chunks(columns) {
+        ui.horizontal(|ui| {
+            ui.spacing_mut().item_spacing.x = TILE_GAP;
+            for value in line {
+                item(ui, width, value);
+            }
+        });
+        ui.add_space(TILE_GAP - ui.spacing().item_spacing.y);
     }
 }
 
-/// 一行可点击的条目。
-fn row(
-    ui: &mut egui::Ui,
-    enabled: bool,
-    fill: Color32,
-    border: Color32,
-    content: impl FnOnce(&mut egui::Ui),
-) -> bool {
-    let frame = egui::Frame::new()
-        .inner_margin(Margin::symmetric(10, 9))
-        .corner_radius(CornerRadius::same(12))
-        .fill(fill);
-    let response = frame
-        .show(ui, |ui| {
-            ui.set_width(ui.available_width());
-            ui.horizontal(content);
-        })
-        .response;
-    let response = ui.interact(response.rect, response.id.with("row"), Sense::click());
-    let hovered = enabled && response.hovered();
-    ui.painter().rect_stroke(
-        response.rect,
-        CornerRadius::same(12),
-        Stroke::new(1.0_f32, if hovered { EMBER } else { border }),
-        StrokeKind::Inside,
-    );
-    enabled && response.clicked()
-}
-
-fn country_row(ui: &mut egui::Ui, enabled: bool, code: &str, value: String, selected: bool) -> bool {
-    row(ui, enabled, Color32::WHITE, Color32::TRANSPARENT, |ui| {
-        match flag(code) {
-            Some(bytes) => {
-                ui.add(
-                    egui::Image::from_bytes(format!("bytes://flag-{code}.png"), bytes)
-                        .fit_to_exact_size(Vec2::new(30.0, 20.0)),
-                );
-            }
-            None => {
-                ui.add_sized([30.0, 20.0], egui::Label::new(muted(code)));
-            }
-        }
-        ui.label(label(code));
-        ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-            radio(ui, selected);
-            ui.label(muted(value));
-        });
-    })
+fn section(ui: &mut egui::Ui, text: &str) {
+    ui.add_space(8.0);
+    ui.label(heading(text, 15.0));
+    ui.add_space(2.0);
 }
 
 impl eframe::App for App {
@@ -333,7 +382,26 @@ enum Ring {
     Fault,
 }
 
+/// 按比例混合两种不透明颜色。
+fn mix(from: Color32, to: Color32, t: f32) -> Color32 {
+    let t = t.clamp(0.0, 1.0);
+    let channel = |a: u8, b: u8| (f32::from(a) + (f32::from(b) - f32::from(a)) * t).round() as u8;
+    Color32::from_rgb(
+        channel(from.r(), to.r()),
+        channel(from.g(), to.g()),
+        channel(from.b(), to.b()),
+    )
+}
+
+fn arc(center: Pos2, radius: f32, start: f32, sweep: f32) -> Vec<Pos2> {
+    (0..=96_u8)
+        .map(|step| center + Vec2::angled(start + sweep * f32::from(step) / 96.0) * radius)
+        .collect()
+}
+
 /// 画刻度圆环和中间的电源按钮，返回按钮是否被点击。
+/// 画法对应原版 connection_ring.dart。
+#[allow(clippy::too_many_arguments)]
 fn connection_ring(
     ui: &mut egui::Ui,
     size: f32,
@@ -341,43 +409,93 @@ fn connection_ring(
     accent: Color32,
     action: &str,
     enabled: bool,
+    busy: bool,
 ) -> bool {
+    use std::f32::consts::{FRAC_PI_2, TAU};
+    const TAIL: f32 = 0.24;
+    const FAULT_GAP: f32 = 0.22;
+
     let (rect, _) = ui.allocate_exact_size(Vec2::splat(size), Sense::hover());
     let center = rect.center();
     let outer = size / 2.0 - 1.0;
     let radius = outer - 17.0;
+    let knob = size * 0.235;
     let engaged = ring == Ring::Steady;
-    let button = Rect::from_center_size(center, Vec2::splat(size * 0.5));
+    let button = Rect::from_center_size(center, Vec2::splat(knob * 2.0));
     let response = ui.interact(button, ui.id().with("power"), Sense::click());
     let hovered = enabled && response.hovered() && ui.rect_contains_pointer(button);
-    let time = ui.input(|input| input.time) as f32;
+    // 扫描一圈 1.6 秒。
+    let head = (ui.input(|input| input.time) / 1.6).fract() as f32;
     let painter = ui.painter();
 
-    painter.circle_stroke(center, radius, Stroke::new(2.0_f32, TRACK));
-    if engaged {
-        painter.circle_stroke(center, radius, Stroke::new(2.8_f32, accent));
+    match ring {
+        Ring::Idle => {
+            painter.circle_stroke(center, radius, Stroke::new(2.0_f32, TRACK));
+        }
+        Ring::Scan => {
+            painter.circle_stroke(center, radius, Stroke::new(2.0_f32, TRACK));
+            // 渐隐的尾巴跟着亮点转。
+            let start = -FRAC_PI_2 + (head - TAIL) * TAU;
+            let step = TAIL * TAU / 40.0;
+            for part in 0..40_u8 {
+                let from = start + step * f32::from(part);
+                painter.line_segment(
+                    [
+                        center + Vec2::angled(from) * radius,
+                        center + Vec2::angled(from + step) * radius,
+                    ],
+                    Stroke::new(2.8_f32, mix(TRACK, accent, f32::from(part + 1) / 40.0)),
+                );
+            }
+        }
+        Ring::Steady => {
+            painter.circle_stroke(
+                center,
+                radius,
+                Stroke::new(14.0_f32, accent.gamma_multiply(0.05)),
+            );
+            painter.circle_stroke(
+                center,
+                radius,
+                Stroke::new(8.0_f32, accent.gamma_multiply(0.09)),
+            );
+            painter.circle_stroke(center, radius, Stroke::new(2.8_f32, accent));
+        }
+        Ring::Fault => {
+            painter.add(Shape::line(
+                arc(center, radius, -FRAC_PI_2 + FAULT_GAP, TAU - 2.0 * FAULT_GAP),
+                Stroke::new(2.8_f32, accent),
+            ));
+        }
     }
-    let head = (time / 1.6).fract();
+
     for tick in 0..60_u8 {
         let fraction = f32::from(tick) / 60.0;
-        let angle = fraction * std::f32::consts::TAU - std::f32::consts::FRAC_PI_2;
+        let angle = fraction * TAU;
         let length = if tick % 5 == 0 { 10.0 } else { 5.5 };
-        let lit = match ring {
-            Ring::Idle => false,
-            Ring::Scan => (head - fraction).rem_euclid(1.0) < 0.24,
-            Ring::Steady | Ring::Fault => true,
+        let intensity = match ring {
+            Ring::Idle => 0.0,
+            Ring::Scan => {
+                let behind = (head - fraction).rem_euclid(1.0);
+                if behind < TAIL { 1.0 - behind / TAIL } else { 0.0 }
+            }
+            Ring::Steady => 0.8,
+            Ring::Fault => {
+                if angle < FAULT_GAP || angle > TAU - FAULT_GAP {
+                    0.0
+                } else {
+                    0.7
+                }
+            }
         };
-        let direction = Vec2::angled(angle);
+        let direction = Vec2::angled(angle - FRAC_PI_2);
         painter.line_segment(
             [
                 center + direction * (outer - length),
                 center + direction * outer,
             ],
-            Stroke::new(1.5_f32, if lit { accent } else { TRACK }),
+            Stroke::new(1.5_f32, mix(TRACK, accent, intensity)),
         );
-    }
-    if ring == Ring::Scan {
-        ui.ctx().request_repaint();
     }
 
     let (fill, text) = if !enabled {
@@ -387,34 +505,46 @@ fn connection_ring(
     } else {
         (EMBER, Color32::WHITE)
     };
-    let painter = ui.painter();
-    painter.circle_filled(center, size * 0.25, fill);
-    if hovered {
-        painter.circle_stroke(center, size * 0.25 + 4.0, Stroke::new(2.0_f32, EMBER));
+    painter.circle_filled(center, knob, fill);
+    if engaged {
+        painter.circle_stroke(center, knob, Stroke::new(1.0_f32, TRACK));
     }
-    // 电源图标：上方留口的圆弧加一条竖线。
-    let icon_center = center - Vec2::new(0.0, 14.0);
-    let arc: Vec<Pos2> = (0..=28_u8)
-        .map(|step| {
-            let angle = -std::f32::consts::FRAC_PI_2 + 0.65 + f32::from(step) / 28.0 * 4.98;
-            icon_center + Vec2::angled(angle) * 11.0
-        })
-        .collect();
-    painter.add(Shape::line(arc, Stroke::new(2.4_f32, text)));
-    painter.line_segment(
-        [
-            icon_center - Vec2::new(0.0, 14.0),
-            icon_center - Vec2::new(0.0, 2.0),
-        ],
-        Stroke::new(2.4_f32, text),
-    );
+    if hovered {
+        painter.circle_stroke(center, knob + 4.0, Stroke::new(2.0_f32, EMBER));
+    }
+    let icon_center = center - Vec2::new(0.0, 11.0);
+    let stroke = Stroke::new(2.4_f32, text);
+    if busy {
+        // 处理中时图标换成转圈。
+        let time = ui.input(|input| input.time) as f32;
+        painter.add(Shape::line(
+            arc(icon_center, 10.0, time * 5.0, TAU * 0.72),
+            stroke,
+        ));
+    } else {
+        // 电源图标：上方留口的圆弧加一条竖线。
+        painter.add(Shape::line(
+            arc(icon_center, 10.0, -FRAC_PI_2 + 0.65, 4.98),
+            stroke,
+        ));
+        painter.line_segment(
+            [
+                icon_center - Vec2::new(0.0, 13.0),
+                icon_center - Vec2::new(0.0, 2.0),
+            ],
+            stroke,
+        );
+    }
     painter.text(
-        center + Vec2::new(0.0, 20.0),
+        center + Vec2::new(0.0, 17.0),
         Align2::CENTER_CENTER,
         action,
-        FontId::new(17.0, bold()),
+        FontId::new(15.0, bold()),
         text,
     );
+    if busy || ring == Ring::Scan {
+        ui.ctx().request_repaint();
+    }
     if hovered {
         ui.ctx().set_cursor_icon(egui::CursorIcon::PointingHand);
     }
@@ -446,6 +576,96 @@ fn choice_text(choice: Option<&Choice>) -> String {
     }
 }
 
+/// 首页状态下面的出口行。
+struct ExitLine {
+    code: Option<String>,
+    text: String,
+    detail: Option<String>,
+}
+
+/// 显示规则对应原版 home_exit_location.dart。
+fn exit_line(state: &State, choice: Option<&Choice>, pending: bool) -> ExitLine {
+    let region = state.snapshot.region.as_ref();
+    let searching = region.filter(|region| region.searching);
+    let phase = state.snapshot.phase();
+    let building = pending
+        || searching.is_some()
+        || matches!(
+            phase,
+            ConnectionPhase::Preparing
+                | ConnectionPhase::ConnectingHttp3
+                | ConnectionPhase::ConnectingHttp2
+                | ConnectionPhase::Reconnecting
+        );
+    let connected = matches!(phase, ConnectionPhase::Connected | ConnectionPhase::Degraded);
+    let mut line = ExitLine {
+        code: None,
+        text: choice_text(choice),
+        detail: None,
+    };
+    match choice {
+        Some(Choice::Region(saved)) => {
+            let target = searching
+                .map(|region| region.target_country.as_str())
+                .filter(|code| !code.is_empty())
+                .unwrap_or(saved);
+            if building {
+                line.code = Some(target.to_owned());
+                line.text = format!("正在寻找{}出口", label(target));
+                line.detail = searching.and_then(|region| {
+                    progress(region.attempts, region.max_attempts, region.deadline_unix_ms)
+                });
+            } else {
+                let code = region
+                    .map(|region| region.verified_country.as_str())
+                    .filter(|code| connected && !code.is_empty())
+                    .unwrap_or(saved);
+                line.code = Some(code.to_owned());
+                line.text = format!("WARP · {}", label(code));
+            }
+        }
+        Some(Choice::ChainCountry(code)) => line.code = Some(code.clone()),
+        Some(Choice::ChainNode { id, .. }) => {
+            line.code = state
+                .servers
+                .iter()
+                .find(|server| server.id == *id)
+                .map(|server| server.country_code.clone());
+        }
+        None | Some(Choice::Default) => {
+            // 默认出口连上后，显示实测到的国家。
+            let measured = state
+                .snapshot
+                .exit
+                .as_ref()
+                .and_then(|exit| exit.ipv4_location.as_ref().or(exit.ipv6_location.as_ref()))
+                .map(|location| location.country_code.as_str())
+                .filter(|code| connected && !code.is_empty());
+            if let Some(code) = measured {
+                line.code = Some(code.to_owned());
+                line.text = format!("WARP · {}", label(code));
+            }
+        }
+    }
+    line
+}
+
+/// “第 2/5 个节点 · 剩余 1:57”
+fn progress(attempts: u32, max: u32, deadline_unix_ms: u64) -> Option<String> {
+    let mut parts = Vec::new();
+    if max > 0 {
+        parts.push(format!("第 {}/{max} 个节点", attempts.clamp(1, max)));
+    }
+    if deadline_unix_ms > 0 {
+        let deadline = UNIX_EPOCH + Duration::from_millis(deadline_unix_ms);
+        let left = deadline
+            .duration_since(SystemTime::now())
+            .map_or(0, |left| left.as_secs());
+        parts.push(format!("剩余 {}:{:02}", left / 60, left % 60));
+    }
+    (!parts.is_empty()).then(|| parts.join(" · "))
+}
+
 /// 界面只给中文提示和错误码，不显示内核的英文报错。
 fn error_text(state: &State) -> Option<String> {
     if let Some(error) = &state.error {
@@ -460,12 +680,16 @@ fn error_text(state: &State) -> Option<String> {
 
 impl App {
     fn search_box(&mut self, ui: &mut egui::Ui) {
-        ui.add(
-            egui::TextEdit::singleline(&mut self.search)
-                .hint_text("搜索国家/地区")
-                .margin(Margin::symmetric(12, 10))
-                .desired_width(f32::INFINITY),
-        );
+        ui.scope(|ui| {
+            let widgets = &mut ui.visuals_mut().widgets;
+            widgets.inactive.bg_stroke = Stroke::new(1.0_f32, TRACK);
+            ui.add(
+                egui::TextEdit::singleline(&mut self.search)
+                    .hint_text("搜索国家/地区")
+                    .margin(Margin::symmetric(12, 10))
+                    .desired_width(f32::INFINITY),
+            );
+        });
     }
 
     fn matches(&self, code: &str) -> bool {
@@ -475,20 +699,15 @@ impl App {
             || label(code).to_lowercase().contains(&query)
     }
 
-    fn heading(&self, ui: &mut egui::Ui, state: &State, text: &str) {
-        ui.add_space(10.0);
-        ui.horizontal(|ui| {
-            ui.label(RichText::new(text).size(16.0).strong());
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                let working = !matches!(state.refresh_stage.as_str(), "" | "idle" | "complete")
-                    && !state.refresh_stage.eq_ignore_ascii_case("failed");
-                if working {
-                    ui.spinner();
-                } else if ui.button("刷新").clicked() {
-                    self.backend.refresh_directory();
-                }
-            });
-        });
+    fn refresh_button(&mut self, ui: &mut egui::Ui, state: &State) {
+        let working = !matches!(state.refresh_stage.as_str(), "" | "idle" | "complete")
+            && !state.refresh_stage.eq_ignore_ascii_case("failed");
+        if working {
+            ui.spinner();
+            ui.label(muted("正在更新节点"));
+        } else if ui.button("刷新节点").clicked() {
+            self.backend.refresh_directory();
+        }
     }
 
     fn ranked(&self, state: &State, count: fn(&wd_ipc::v1::VpnGateCountry) -> u32) -> Vec<(String, u32)> {
@@ -505,60 +724,54 @@ impl App {
     fn warp_rows(&mut self, ui: &mut egui::Ui, state: &State, saved: Option<&Choice>) -> Option<Choice> {
         let enabled = state.busy.is_none() && state.profile.is_some();
         let mut picked = None;
-        let is_default = saved == Some(&Choice::Default);
-        let (fill, border) = if is_default {
-            (SOFT, EMBER)
-        } else {
-            (Color32::WHITE, HAIRLINE)
-        };
-        if row(ui, enabled, fill, border, |ui| {
-            ui.vertical(|ui| {
-                ui.label(RichText::new("默认").strong());
-                ui.label(muted("WARP 按你的网络位置分配出口，不使用辅助节点。"));
-            });
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| radio(ui, is_default));
-        }) {
-            picked = Some(Choice::Default);
-        }
-        self.heading(ui, state, "选择国家或地区");
-        ui.label(muted("直连 Cloudflare WARP，出口位于所选国家\n辅助节点仅用于建立连接，随后断开，不转发你的流量。"));
-        if self.explain {
-            ui.label(muted("1. 经辅助节点建立 WARP 连接，Cloudflare 分配该国出口。\n2. 同一条连接迁回你的网络，直连官方端点。\n3. 断开辅助节点，核对出口国家，不符则换节点重连。"));
-        }
-        self.search_box(ui);
         let counts = self.ranked(state, |c| c.verified_count);
         let selected = |code: &str| matches!(saved, Some(Choice::Region(c)) if c == code);
-        let mut list = |ui: &mut egui::Ui, code: &str, n: u32| {
-            if country_row(ui, enabled, code, format!("{n} 个辅助节点"), selected(code)) {
-                picked = Some(Choice::Region(code.to_owned()));
-            }
+        let mut list = |ui: &mut egui::Ui, items: &[(String, u32)]| {
+            grid(ui, items, |ui, width, (code, n)| {
+                let detail = format!("{n} 个辅助节点");
+                if tile(ui, width, enabled, Some(code.as_str()), &label(code), &detail, selected(code)) {
+                    picked = Some(Choice::Region(code.clone()));
+                }
+            });
         };
-        let recent: Vec<(String, u32)> = if self.search.is_empty() {
-            self.recent
+        let mut default_picked = false;
+        if self.search.is_empty() {
+            let width = ui.available_width();
+            default_picked = tile(
+                ui,
+                width,
+                enabled,
+                None,
+                "默认",
+                "WARP 按你的网络位置分配出口，不使用辅助节点。",
+                saved == Some(&Choice::Default),
+            );
+            let recent: Vec<(String, u32)> = self
+                .recent
                 .iter()
                 .filter_map(|code| counts.iter().find(|(c, _)| c == code).cloned())
-                .collect()
+                .collect();
+            if !recent.is_empty() {
+                section(ui, "最近使用");
+                list(ui, &recent);
+            }
+        }
+        if !counts.is_empty() {
+            section(ui, "国家和地区");
+            list(ui, &counts);
         } else {
-            Vec::new()
-        };
-        if !recent.is_empty() {
-            ui.label(muted("最近使用"));
-            for (code, n) in &recent {
-                list(ui, code, *n);
-            }
-            ui.label(muted("所有国家和地区"));
-        }
-        for (code, n) in &counts {
-            if !recent.iter().any(|(c, _)| c == code) {
-                list(ui, code, *n);
-            }
-        }
-        if counts.is_empty() {
             ui.label(muted("暂无可用节点。节点要先通过隧道测试才会计数。"));
         }
+        if default_picked {
+            picked = Some(Choice::Default);
+        }
         self.failures(ui, state);
-        if ui.button(if self.explain { "收起说明" } else { "更多选项" }).clicked() {
+        ui.add_space(6.0);
+        if ui.button(if self.explain { "收起说明" } else { "工作原理" }).clicked() {
             self.explain = !self.explain;
+        }
+        if self.explain {
+            ui.label(muted("1. 经辅助节点建立 WARP 连接，Cloudflare 分配该国出口。\n2. 同一条连接迁回你的网络，直连官方端点。\n3. 断开辅助节点，核对出口国家，不符则换节点重连。"));
         }
         picked
     }
@@ -566,45 +779,45 @@ impl App {
     fn chain_rows(&mut self, ui: &mut egui::Ui, state: &State, saved: Option<&Choice>) -> Option<Choice> {
         let enabled = state.busy.is_none() && state.profile.is_some();
         let mut picked = None;
-        self.heading(ui, state, "VPN Gate");
-        ui.label(muted("经 WARP 连接志愿者节点作为最终出口。节点运营者能看到你访问的地址和未加密内容。"));
-        self.search_box(ui);
-        if ui.button(if self.manage { "按国家选择" } else { "管理链式代理" }).clicked() {
+        if ui.button(if self.manage { "按国家选择" } else { "指定节点" }).clicked() {
             self.manage = !self.manage;
         }
         if self.manage {
             let query = self.search.trim();
-            for server in state
+            let servers: Vec<_> = state
                 .servers
                 .iter()
                 .filter(|s| s.unsupported_reason.is_empty())
                 .filter(|s| self.matches(&s.country_code) || s.ip.contains(query))
-            {
+                .collect();
+            section(ui, "节点");
+            grid(ui, &servers, |ui, width, server| {
                 let selected = matches!(saved, Some(Choice::ChainNode { id, .. }) if *id == server.id);
-                let ping = server.ping_ms.map_or(String::new(), |ms| format!("{ms} ms"));
-                if row(ui, enabled, Color32::WHITE, Color32::TRANSPARENT, |ui| {
-                    ui.label(format!("{} · {}", label(&server.country_code), server.ip));
-                    ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                        radio(ui, selected);
-                        ui.label(muted(ping));
-                    });
-                }) {
+                let detail = match server.ping_ms {
+                    Some(ms) => format!("{} · {ms} ms", server.ip),
+                    None => server.ip.clone(),
+                };
+                let code = server.country_code.as_str();
+                if tile(ui, width, enabled, Some(code), &label(code), &detail, selected) {
                     picked = Some(Choice::ChainNode {
                         id: server.id.clone(),
                         sha256: server.config_sha256.clone(),
                     });
                 }
-            }
+            });
         } else {
-            for (code, n) in self.ranked(state, |c| c.server_count) {
-                let selected = matches!(saved, Some(Choice::ChainCountry(c)) if *c == code);
-                if country_row(ui, enabled, &code, format!("{n} 个节点"), selected) {
-                    picked = Some(Choice::ChainCountry(code));
+            let counts = self.ranked(state, |c| c.server_count);
+            section(ui, "国家和地区");
+            grid(ui, &counts, |ui, width, (code, n)| {
+                let selected = matches!(saved, Some(Choice::ChainCountry(c)) if c == code);
+                let detail = format!("{n} 个节点");
+                if tile(ui, width, enabled, Some(code.as_str()), &label(code), &detail, selected) {
+                    picked = Some(Choice::ChainCountry(code.clone()));
                 }
-            }
+            });
         }
         if state.countries.is_empty() {
-            ui.label(muted("还没有节点列表，点“刷新”。"));
+            ui.label(muted("还没有节点列表，点“刷新节点”。"));
         }
         self.failures(ui, state);
         picked
@@ -696,11 +909,9 @@ impl App {
         ui.horizontal(|ui| {
             ui.add_space(12.0);
             let (rect, _) = ui.allocate_exact_size(Vec2::splat(32.0), Sense::hover());
-            let painter = ui.painter();
-            painter.circle_filled(rect.center(), 15.0, EMBER);
-            painter.circle_stroke(rect.center(), 8.0, Stroke::new(2.0_f32, Color32::WHITE));
+            egui::Image::from_bytes("bytes://wd-icon.png", APP_ICON).paint_at(ui, rect);
             ui.add_space(8.0);
-            ui.label(heading("Usque", 18.0));
+            ui.label(heading("WD", 18.0));
         });
         ui.add_space(20.0);
         for (page, kind, text) in [(Page::Home, Icon::Home, "首页"), (Page::Exit, Icon::Pin, "出口")] {
@@ -754,32 +965,39 @@ impl App {
 
     fn hero(&mut self, ui: &mut egui::Ui, state: &State) {
         let phase = state.snapshot.phase();
-        let (status, color, ring) = match phase {
+        // 文案、颜色和圆环对应原版 connection_presentation.dart。
+        let (mut status, mut color, mut ring) = match phase {
             ConnectionPhase::Unspecified | ConnectionPhase::Disconnected => {
                 ("未连接", TRACK, Ring::Idle)
             }
-            ConnectionPhase::Preparing => ("准备中", EMBER, Ring::Scan),
+            ConnectionPhase::Preparing => ("正在准备安全隧道…", EMBER, Ring::Scan),
             ConnectionPhase::ConnectingHttp3 | ConnectionPhase::ConnectingHttp2 => {
-                ("连接中", EMBER, Ring::Scan)
+                ("正在连接…", EMBER, Ring::Scan)
             }
             ConnectionPhase::Connected => ("已连接", SUCCESS, Ring::Steady),
-            ConnectionPhase::Degraded => ("已连接（不稳定）", CAUTION, Ring::Steady),
-            ConnectionPhase::Reconnecting => ("重连中", CAUTION, Ring::Scan),
-            ConnectionPhase::Disconnecting => ("断开中", EMBER, Ring::Scan),
-            ConnectionPhase::Error => ("连接失败", DANGER, Ring::Fault),
+            ConnectionPhase::Degraded => ("已连接，部分网络受限", CAUTION, Ring::Steady),
+            ConnectionPhase::Reconnecting => ("正在重新连接…", CAUTION, Ring::Scan),
+            ConnectionPhase::Disconnecting => ("正在断开…", MUTED, Ring::Scan),
+            ConnectionPhase::Error => ("连接错误", DANGER, Ring::Fault),
         };
-        let connecting = state.busy == Some("正在连接");
-        let ring = if state.busy.is_some() && ring == Ring::Idle {
-            Ring::Scan
-        } else {
-            ring
-        };
+        // 刚点了连接、内核还没报告进度时，也按连接中显示。
+        let pending = state.busy == Some("正在连接")
+            && matches!(ring, Ring::Idle | Ring::Fault);
+        if pending {
+            (status, color, ring) = ("正在连接…", EMBER, Ring::Scan);
+        } else if state.busy.is_some() && ring == Ring::Idle {
+            ring = Ring::Scan;
+        }
         let registering = state.profile.is_some() && !state.identity_ready;
-        let disconnecting = !registering && (is_active(state) || connecting);
+        let disconnecting = !registering && (is_active(state) || pending);
         let (action, enabled) = if state.profile.is_none() {
             ("读取中", false)
         } else if registering {
             ("注册", self.accepted && state.busy.is_none())
+        } else if phase == ConnectionPhase::Disconnecting {
+            ("正在断开…", false)
+        } else if pending || (ring == Ring::Scan && disconnecting) {
+            ("取消", true)
         } else if disconnecting {
             ("断开", true)
         } else if phase == ConnectionPhase::Error {
@@ -788,11 +1006,17 @@ impl App {
             ("连接", state.busy.is_none())
         };
         let choice = state.profile.as_ref().map(current_choice);
-        let ring_color = if ring == Ring::Scan { EMBER } else { color };
+        // 忙碌但还没有阶段时灯是灰色的，扫描圆环改用主题色。
+        let ring_color = if ring == Ring::Scan && color == TRACK {
+            EMBER
+        } else {
+            color
+        };
 
         ui.horizontal(|ui| {
             ui.set_min_height(264.0);
-            if connection_ring(ui, 248.0, ring, ring_color, action, enabled) {
+            let busy = state.busy.is_some();
+            if connection_ring(ui, 248.0, ring, ring_color, action, enabled, busy) {
                 if registering {
                     self.backend.register();
                 } else if disconnecting {
@@ -803,22 +1027,35 @@ impl App {
             }
             ui.add_space(20.0);
             ui.vertical(|ui| {
-                ui.add_space(12.0);
-                ui.label(RichText::new("默认账号").size(14.0).color(MUTED));
+                ui.add_space(32.0);
                 ui.horizontal(|ui| {
                     let (rect, _) = ui.allocate_exact_size(Vec2::splat(12.0), Sense::hover());
+                    ui.painter()
+                        .circle_filled(rect.center(), 8.0, color.gamma_multiply(0.18));
                     ui.painter().circle_filled(rect.center(), 5.0, color);
                     ui.label(heading(status, 24.0));
                 });
                 ui.add_space(4.0);
-                let exit = ui.add(
-                    egui::Button::new(
-                        RichText::new(format!("{}  ›", choice_text(choice.as_ref()))).size(14.0),
-                    )
-                    .frame(false),
-                );
-                if exit.clicked() {
+                let line = exit_line(state, choice.as_ref(), pending);
+                let clicked = ui
+                    .horizontal(|ui| {
+                        if let Some((code, bytes)) =
+                            line.code.as_deref().and_then(|c| Some((c, flag(c)?)))
+                        {
+                            let (area, _) =
+                                ui.allocate_exact_size(Vec2::new(24.0, 16.0), Sense::hover());
+                            egui::Image::from_bytes(format!("bytes://flag-{code}.png"), bytes)
+                                .paint_at(ui, area);
+                        }
+                        let text = RichText::new(format!("{}  ›", line.text)).size(14.0);
+                        ui.add(egui::Button::new(text).frame(false)).clicked()
+                    })
+                    .inner;
+                if clicked {
                     self.page = Page::Exit;
+                }
+                if let Some(detail) = line.detail {
+                    ui.label(muted(detail));
                 }
                 ui.add_space(10.0);
                 let transport = state.snapshot.transport.to_ascii_lowercase();
@@ -838,7 +1075,14 @@ impl App {
                     .snapshot
                     .statistics
                     .as_ref()
-                    .filter(|_| is_active(state))
+                    .filter(|_| {
+                        matches!(
+                            phase,
+                            ConnectionPhase::Connected
+                                | ConnectionPhase::Degraded
+                                | ConnectionPhase::Reconnecting
+                        )
+                    })
                     .map_or("—".to_owned(), |statistics| {
                         let s = statistics.connected_seconds;
                         format!("{:02}:{:02}:{:02}", s / 3600, s / 60 % 60, s % 60)
@@ -850,17 +1094,8 @@ impl App {
                     readout(ui, "持续时间", &duration);
                 });
                 ui.add_space(10.0);
-                if let Some(region) = &state.snapshot.region {
-                    if region.searching {
-                        ui.label(muted(format!(
-                            "正在寻找辅助节点 {}/{}",
-                            region.attempts, region.max_attempts
-                        )));
-                    } else if !region.verified_country.is_empty() {
-                        ui.label(muted(format!("出口国家：{}", label(&region.verified_country))));
-                    }
-                }
-                if let Some(busy) = state.busy {
+                // 连接本身由上面的状态表示，这里只提示其他操作。
+                if let Some(busy) = state.busy.filter(|busy| *busy != "正在连接") {
                     ui.label(muted(busy));
                 }
                 if registering {
@@ -911,21 +1146,37 @@ impl App {
 
     fn traffic_card(&self, ui: &mut egui::Ui, state: &State) {
         let latest = self.traffic.back().copied();
-        ui.horizontal(|ui| {
-            ui.label(heading("实时流量", 16.0));
-            ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
-                for (title, color, value) in [
-                    ("↑ 上传", OUTBOUND, latest.map(|l| l.1)),
-                    ("↓ 下载", INBOUND, latest.map(|l| l.0)),
-                ] {
-                    ui.vertical(|ui| {
-                        ui.set_width(96.0);
-                        ui.label(RichText::new(title).size(13.0).color(color));
-                        ui.label(heading(value.map_or("—".to_owned(), rate), 16.0));
-                    });
-                }
-            });
-        });
+        // 两组读数画在固定位置，避免文字互相重叠。
+        let (header, _) =
+            ui.allocate_exact_size(Vec2::new(ui.available_width(), 44.0), Sense::hover());
+        let painter = ui.painter();
+        painter.text(
+            Pos2::new(header.left(), header.center().y),
+            Align2::LEFT_CENTER,
+            "实时流量",
+            FontId::new(16.0, bold()),
+            INK,
+        );
+        for (offset, title, color, value) in [
+            (240.0, "↓ 下载", INBOUND, latest.map(|l| l.0)),
+            (116.0, "↑ 上传", OUTBOUND, latest.map(|l| l.1)),
+        ] {
+            let left = header.right() - offset;
+            painter.text(
+                Pos2::new(left, header.top() + 9.0),
+                Align2::LEFT_CENTER,
+                title,
+                FontId::proportional(13.0),
+                color,
+            );
+            painter.text(
+                Pos2::new(left, header.top() + 32.0),
+                Align2::LEFT_CENTER,
+                value.map_or("—".to_owned(), rate),
+                FontId::new(16.0, bold()),
+                INK,
+            );
+        }
         let (rect, _) = ui.allocate_exact_size(
             Vec2::new(ui.available_width(), ui.available_height().max(100.0)),
             Sense::hover(),
@@ -971,39 +1222,49 @@ impl App {
     }
 
     fn exit_page(&mut self, ui: &mut egui::Ui, state: &State) {
-        let size = Vec2::new(ui.available_width().min(640.0), ui.available_height());
+        let size = Vec2::new(ui.available_width(), ui.available_height());
         let choice = state.profile.as_ref().map(current_choice);
         card(ui, size, |ui| {
             ui.set_max_height(size.y - 42.0);
-            ui.label(heading("出口", 20.0));
+            ui.horizontal(|ui| {
+                ui.label(heading("出口", 20.0));
+                ui.with_layout(Layout::right_to_left(Align::Center), |ui| {
+                    self.refresh_button(ui, state);
+                });
+            });
             ui.add_space(8.0);
             let saved_chain = matches!(
                 choice,
                 Some(Choice::ChainCountry(_) | Choice::ChainNode { .. })
             );
             let chain = self.chain.unwrap_or(saved_chain);
-            ui.columns(2, |columns| {
-                for (column, (value, text)) in columns
-                    .iter_mut()
-                    .zip([(false, "WARP"), (true, "链式代理")])
-                {
-                    let button = egui::Button::new(heading(text, 14.0).color(EMBER))
-                        .fill(if chain == value { SOFT_STRONG } else { Color32::WHITE })
-                        .stroke(Stroke::new(1.0_f32, HAIRLINE))
-                        .corner_radius(CornerRadius::same(10));
-                    let size = Vec2::new(column.available_width(), 42.0);
-                    if column.add_sized(size, button).clicked() {
+            let connected = is_active(state);
+            ui.horizontal(|ui| {
+                for (value, text) in [(false, "WARP"), (true, "链式代理")] {
+                    let button = egui::Button::new(
+                        heading(text, 14.0).color(if chain == value { EMBER } else { MUTED }),
+                    )
+                    .fill(if chain == value { SOFT_STRONG } else { Color32::WHITE })
+                    .stroke(Stroke::new(1.0_f32, HAIRLINE))
+                    .corner_radius(CornerRadius::same(10));
+                    if ui.add_sized(Vec2::new(140.0, 38.0), button).clicked() {
                         self.chain = Some(value);
                         self.search.clear();
                     }
                 }
+                ui.add_space(8.0);
+                ui.label(muted(if connected {
+                    "选择后立即重新连接。"
+                } else {
+                    "选择后立即保存，连接时使用。"
+                }));
             });
-            let connected = is_active(state);
-            ui.label(muted(if connected {
-                "选择后立即重新连接。"
+            ui.label(muted(if chain {
+                "经 WARP 连接志愿者节点作为最终出口。节点运营者能看到你访问的地址和未加密内容。"
             } else {
-                "选择后立即保存，连接时使用。"
+                "直连 Cloudflare WARP，出口位于所选国家。辅助节点仅用于建立连接，随后断开，不转发你的流量。"
             }));
+            self.search_box(ui);
             if let Some(error) = &state.error {
                 ui.label(RichText::new(error).size(13.0).color(DANGER));
             }

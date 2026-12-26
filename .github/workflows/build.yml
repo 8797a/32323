@@ -10,7 +10,6 @@ permissions:
 env:
   CARGO_TERM_COLOR: always
   CARGO_INCREMENTAL: "0"
-  CMAKE_GENERATOR: Ninja
 
 jobs:
   build:
@@ -31,17 +30,31 @@ jobs:
       - name: Rust
         run: rustup toolchain install 1.97.1 --profile minimal
 
-      - name: Build
-        run: cargo +1.97.1 build --release -p wd-exit -p wd-agent
+      - name: Build engine and agent
+        env:
+          CMAKE_GENERATOR: Ninja
+        run: cargo +1.97.1 build --release -p wd-engine -p wd-agent
+
+      - uses: subosito/flutter-action@v2
+        with:
+          channel: stable
+          flutter-version: 3.44.7
+
+      - name: Build interface
+        working-directory: apps/wd_gui
+        run: |
+          flutter pub get --enforce-lockfile
+          flutter build windows --release
 
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist | Out-Null
-          Copy-Item target/release/wd-exit.exe, target/release/wd-agent.exe, LICENSE.md dist
+          Copy-Item apps/wd_gui/build/windows/x64/runner/Release/* dist -Recurse
+          Copy-Item target/release/wd-engine.exe, target/release/wd-agent.exe, LICENSE.md dist
           Copy-Item third_party/wintun-0.14.1/wintun/bin/amd64/wintun.dll dist
           Copy-Item third_party/wintun-0.14.1/wintun/LICENSE.txt dist/wintun-LICENSE.txt
-          Copy-Item packaging/windows/* dist
+          Copy-Item packaging/windows/install.*, packaging/windows/uninstall.*, packaging/windows/repair-network.* dist
 
       - uses: actions/upload-artifact@v4
         with:

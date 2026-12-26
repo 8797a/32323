@@ -1,6 +1,6 @@
 # wd-exit
 
-从 WD（MIT，版权见 LICENSE.md）中取出的两个功能：WARP 出口地区、VPN Gate 链式代理。纯 Rust，界面用 egui。
+从 WD（MIT，版权见 LICENSE.md）中取出的两个功能：WARP 出口地区、VPN Gate 链式代理。引擎是 Rust，界面是原版的 Flutter 界面（`apps/wd_gui`）。需要先运行 `install.cmd`，或直接在解压目录里运行 `wd-exit.exe`。
 
 程序只开本地代理，不接管系统流量：
 

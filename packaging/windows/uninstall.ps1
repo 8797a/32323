@@ -7,7 +7,8 @@ if (-not $principal.IsInRole([Security.Principal.WindowsBuiltInRole]::Administra
 $service = 'WdExitAgent'
 $dir = Join-Path $env:ProgramW6432 'WdExit'
 $agent = Join-Path $dir 'wd-agent.exe'
-$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Usque.lnk'
+$oldShortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\Usque.lnk'
+$shortcut = Join-Path $env:ProgramData 'Microsoft\Windows\Start Menu\Programs\WD Exit.lnk'
 
 function Invoke-Checked($file, $arguments) {
     & $file $arguments | Out-Host
@@ -22,7 +23,7 @@ function Stop-Agent {
 }
 
 try {
-    if (Get-Process wd-exit -ErrorAction SilentlyContinue) { throw '请先关闭 Usque 再卸载' }
+    if (Get-Process wd-exit -ErrorAction SilentlyContinue) { throw '请先关闭 WD 再卸载' }
     if (Get-Service $service -ErrorAction SilentlyContinue) {
         Stop-Agent
         if (Test-Path $agent) {
@@ -33,7 +34,7 @@ try {
         }
         Invoke-Checked sc.exe @('delete', $service)
     }
-    Remove-Item $shortcut -Force -ErrorAction SilentlyContinue
+    Remove-Item $shortcut, $oldShortcut -Force -ErrorAction SilentlyContinue
     Set-Location $env:TEMP
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
     Write-Host '已卸载。' -ForegroundColor Green
