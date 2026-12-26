@@ -134,6 +134,20 @@ class _ExitPickerState extends State<_ExitPicker> {
   final _servers = <String, List<ProtonServer>?>{};
   final _serverLoads = <String>{};
 
+  /// The VPN Gate country whose nodes are unfolded under its row.
+  String? _openCountry;
+  var _gateNodes = <VpnGateServer>[];
+  var _gateOffset = 0;
+  var _gateMore = false;
+  var _gateLoading = false;
+  var _gateListFailed = false;
+  var _gateListRequest = 0;
+  var _gateWasRefreshing = false;
+
+  /// The node whose configuration is being downloaded before it is pinned.
+  VpnGateServer? _preparing;
+  String? _prepareError;
+
   bool get _regionSupported => app.engineCapabilities?.exitRegion == true;
   bool _available(ChainSource source) =>
       ChainSourcePicker.available(app.engineCapabilities, source);
@@ -169,6 +183,148 @@ class _ExitPickerState extends State<_ExitPicker> {
   void _sourcesChanged() {
     setState(() {});
     _nameServers();
+    // A new catalogue replaces node configurations; read the open list again.
+    final refreshed = _gateWasRefreshing && !_sources.refreshing;
+    _gateWasRefreshing = _sources.refreshing;
+    if (refreshed && _openCountry != null) unawaited(_loadNodes());
+  }
+
+  void _toggleCountry(String code) {
+    final open = _openCountry == code ? null : code;
+    setState(() {
+      _openCountry = open;
+      _gateNodes = [];
+      _prepareError = null;
+    });
+    if (open != null) unawaited(_loadNodes());
+  }
+
+  /// Reads the open country's nodes that passed a test in the last day, the
+  /// same ones its row counts. The Engine lists those first.
+  Future<void> _loadNodes({bool more = false}) async {
+    final code = _openCountry;
+    if (code == null) return;
+    final request = ++_gateListRequest;
+    final offset = more ? _gateOffset : 0;
+    setState(() {
+      _gateLoading = true;
+      _gateListFailed = false;
+    });
+    try {
+      final directory = await app.listVpnGate(
+        countryCode: code,
+        offset: offset,
+        limit: 100,
+      );
+      if (!mounted || request != _gateListRequest) return;
+      final now = DateTime.now();
+      bool verified(VpnGateServer server) {
+        final pool = server.pool;
+        final checked = pool?.checkedAt;
+        return server.unsupportedReason == null &&
+            pool != null &&
+            pool.inPool &&
+            pool.vpnStatus == VpnGateProbeStatus.verified &&
+            checked != null &&
+            now.difference(checked) <= const Duration(days: 1);
+      }
+
+      final nodes = more ? [..._gateNodes] : <VpnGateServer>[];
+      final addresses = {for (final node in nodes) node.ip};
+      for (final server in directory.servers) {
+        if (verified(server) && addresses.add(server.ip)) nodes.add(server);
+      }
+      setState(() {
+        _gateNodes = nodes;
+        _gateOffset = offset + directory.servers.length;
+        _gateMore =
+            directory.servers.isNotEmpty &&
+            _gateOffset < directory.total &&
+            directory.servers.last.pool?.vpnStatus ==
+                VpnGateProbeStatus.verified;
+        _gateLoading = false;
+      });
+    } on Object {
+      if (!mounted || request != _gateListRequest) return;
+      setState(() {
+        _gateLoading = false;
+        _gateListFailed = true;
+      });
+    }
+  }
+
+  Future<void> _nodeAction(
+    String action,
+    String operation,
+    VpnGateServer server,
+  ) => app.vpnGateNode(
+    VpnGateNodeRequest(
+      operationId: operation,
+      action: action,
+      serverId: server.id,
+      configSha256: server.configSha256,
+    ),
+  );
+
+  /// A pinned node needs its configuration downloaded and checked before it
+  /// can be saved.
+  Future<void> _pinNode(VpnGateServer server) async {
+    if (_preparing != null) return;
+    final account = app.activeProfile.id;
+    final intent = app.connectionIntent;
+    final operation = app.newVpnGateOperationId();
+    setState(() {
+      _preparing = server;
+      _prepareError = null;
+    });
+    try {
+      await _nodeAction('prepare', operation, server);
+      while (true) {
+        if (!mounted ||
+            account != app.activeProfile.id ||
+            intent != app.connectionIntent) {
+          await _nodeAction('cancel', operation, server);
+          return;
+        }
+        final progress = (await app.listVpnGate(
+          statusOnly: true,
+          limit: 1,
+        )).nodeProgress;
+        if (progress.operationId != operation) {
+          throw StateError('The node operation was replaced.');
+        }
+        if (progress.stage == 'complete') break;
+        if (progress.stage == 'cancelled') return;
+        if (progress.stage == 'failed') {
+          throw StateError(progress.error ?? 'Node preparation failed.');
+        }
+        await Future<void>.delayed(const Duration(milliseconds: 400));
+      }
+      if (!mounted) return;
+      final choice = ChainExit.gate(
+        VpnGateSettings(
+          enabled: true,
+          serverId: server.id,
+          configSha256: server.configSha256,
+        ),
+      );
+      if (!widget.embedded) {
+        _pick(choice);
+        return;
+      }
+      if (await applyExitChoice(context, app, choice)) {
+        // Names the pinned node on the row above the countries.
+        if (mounted) await _sources.readGate();
+      } else {
+        await _nodeAction('release', app.newVpnGateOperationId(), server);
+      }
+    } on Object {
+      if (mounted) {
+        setState(() => _prepareError = app.strings.get('gate_prepare_error'));
+      }
+    } finally {
+      if (mounted) setState(() => _preparing = null);
+    }
   }
 
   /// The account names only the server of its last connection. Another choice
@@ -761,6 +917,7 @@ class _ExitPickerState extends State<_ExitPicker> {
         ? _sources.savedServer
         : null;
     final downloaded = _sources.gateDownloaded;
+    final pinnable = app.engineCapabilities?.vpnGatePoolFavorites == true;
     final blocked =
         node?.requiresUdp == true && profile.dataPlane == DataPlaneMode.l4Proxy;
     return [
@@ -791,7 +948,7 @@ class _ExitPickerState extends State<_ExitPicker> {
       else ...[
         if (_sources.gateFailed) _nothing(s.get('gate_fetch_error')),
         if (counts.length > 8) _searchField(s),
-        for (final code in _listed(s, counts, inUse))
+        for (final code in _listed(s, counts, inUse)) ...[
           ExitChoiceTile(
             key: ValueKey('exit-gate-$code'),
             leading: CountryFlag(
@@ -805,7 +962,9 @@ class _ExitPickerState extends State<_ExitPicker> {
                       .get('exit_nodes_count')
                       .replaceAll('{n}', '${counts[code]}'),
             selected: code == inUse,
-            onTap: locked || code == inUse
+            onTap: pinnable
+                ? () => _toggleCountry(code)
+                : locked || code == inUse
                 ? null
                 : () => _pick(
                     ChainExit.gate(
@@ -813,8 +972,101 @@ class _ExitPickerState extends State<_ExitPicker> {
                     ),
                   ),
           ),
+          if (pinnable && _openCountry == code)
+            Padding(
+              padding: const EdgeInsetsDirectional.only(start: 32),
+              child: Column(
+                crossAxisAlignment: CrossAxisAlignment.stretch,
+                children: _nodeRows(s, code, code == inUse, active, locked),
+              ),
+            ),
+        ],
       ],
     ];
+  }
+
+  /// The choices under an unfolded country: any of its nodes, or one of them.
+  List<Widget> _nodeRows(
+    AppStrings s,
+    String code,
+    bool countryInUse,
+    bool active,
+    bool locked,
+  ) {
+    final profile = app.activeProfile;
+    return [
+      ExitChoiceTile(
+        key: ValueKey('exit-gate-any-$code'),
+        title: s.proton('automatic_server'),
+        selected: countryInUse,
+        onTap: locked || countryInUse || _preparing != null
+            ? null
+            : () => _pick(
+                ChainExit.gate(
+                  VpnGateSettings(enabled: true, country: code),
+                ),
+              ),
+      ),
+      if (_prepareError case final error?) _nothing(error),
+      for (final server in _gateNodes)
+        _nodeTile(s, server, profile, active, locked),
+      if (_gateLoading)
+        const LinearProgressIndicator()
+      else if (_gateListFailed)
+        ExitLinkTile(
+          title: s.get('gate_fetch_error'),
+          value: s.get('retry'),
+          icon: LucideIcons.refreshCw,
+          onTap: () => _loadNodes(),
+        )
+      else if (_gateMore)
+        ExitLinkTile(
+          key: const ValueKey('exit-gate-more'),
+          title: s.get('gate_next'),
+          icon: LucideIcons.chevronDown,
+          onTap: () => _loadNodes(more: true),
+        )
+      else if (_gateNodes.isEmpty)
+        _nothing(s.get('region_no_nodes')),
+    ];
+  }
+
+  Widget _nodeTile(
+    AppStrings s,
+    VpnGateServer server,
+    WDProfile profile,
+    bool active,
+    bool locked,
+  ) {
+    final selected = active && server.matches(profile.vpnGate);
+    final blocked =
+        server.requiresUdp && profile.dataPlane == DataPlaneMode.l4Proxy;
+    final preparing = _preparing == server;
+    final latency = server.pool?.httpsMs;
+    final speed = server.speedBps;
+    return ExitChoiceTile(
+      key: ValueKey('exit-gate-server-${server.id}-${server.configSha256}'),
+      leading: preparing
+          ? const SizedBox.square(
+              dimension: 16,
+              child: CircularProgressIndicator(strokeWidth: 2),
+            )
+          : const Icon(LucideIcons.server, size: 16),
+      title: server.ip,
+      subtitle: preparing
+          ? s.get('gate_preparing')
+          : [
+              ?server.protocol?.toUpperCase(),
+              if (latency != null) '$latency ms',
+              if (speed != null && speed > 0)
+                '${(speed / 1000000).toStringAsFixed(1)} Mbps',
+              if (blocked) s.chain('requires_connect_ip'),
+            ].join(' · '),
+      selected: selected,
+      onTap: locked || blocked || selected || _preparing != null
+          ? null
+          : () => unawaited(_pinNode(server)),
+    );
   }
 }
 
@@ -838,3 +1090,4 @@ class ExitPickerPage extends StatelessWidget {
     );
   }
 }
+
