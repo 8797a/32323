@@ -44,7 +44,7 @@ jobs:
         working-directory: apps/wd_gui
         run: |
           flutter pub get --enforce-lockfile
-          flutter build windows --release
+          flutter build windows --release -v
 
       - name: Package
         shell: pwsh
