@@ -382,6 +382,16 @@ impl App {
     }
 
     fn failures(&self, ui: &mut egui::Ui, state: &State) {
+        // 内核会依次尝试多个下载地址，前面的失败、后面的成功是正常情况，
+        // 只有全部失败时才提示。
+        if !state.refresh_stage.eq_ignore_ascii_case("failed") {
+            return;
+        }
+        ui.label(muted(if state.countries.is_empty() {
+            "节点列表下载失败，请点“刷新”重试。"
+        } else {
+            "节点列表刷新失败，当前显示的是上次缓存的列表。"
+        }));
         for failure in state.refresh_failures.iter().take(3) {
             ui.label(muted(failure.clone()));
         }
