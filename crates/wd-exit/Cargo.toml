@@ -19,6 +19,10 @@ wd-core = { path = "../wd-core" }
 wd-engine = { path = "../wd-engine" }
 wd-ipc = { path = "../wd-ipc" }
 
+[target.'cfg(windows)'.dependencies]
+windows-sys.workspace = true
+winreg = "0.55"
+
 [target.'cfg(target_os = "linux")'.dependencies]
 wd-platform = { path = "../wd-platform" }
 

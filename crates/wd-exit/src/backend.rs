@@ -33,7 +33,6 @@ pub struct State {
     pub countries: Vec<v1::VpnGateCountry>,
     pub servers: Vec<v1::VpnGateServer>,
     pub refresh_stage: String,
-    pub refresh_failures: Vec<String>,
     /// 正在执行的操作，期间不接受新操作。
     pub busy: Option<&'static str>,
     pub error: Option<String>,
@@ -52,7 +51,7 @@ pub struct Backend {
 }
 
 /// 单独的数据目录，不和原版 WD 混用。
-fn config_path() -> PathBuf {
+pub fn config_path() -> PathBuf {
     let var = |name: &str| std::env::var_os(name).map(PathBuf::from);
     let base = if cfg!(windows) {
         var("APPDATA")
@@ -287,7 +286,7 @@ impl Core {
         };
         let response = self.service.handle(request).await;
         match response.error {
-            Some(error) => Err(format!("{}（{}）", error.message, error.code)),
+            Some(error) => Err(format!("操作失败，请重试。（{}）", error.code)),
             None => Ok(response.payload),
         }
     }
@@ -373,14 +372,13 @@ impl Core {
         state.countries = directory.countries.clone();
         state.servers = directory.servers.clone();
         state.refresh_stage = directory.refresh_stage.clone();
-        state.refresh_failures = directory.refresh_failures.clone();
         Some(total)
     }
 
     async fn refresh(&self) {
         let request = v1::RefreshVpnGateRequest { cancel: false };
-        if let Err(error) = self.call(Request::RefreshVpnGate(request.into())).await {
-            self.state.lock().unwrap().error = Some(format!("节点列表刷新失败：{error}"));
+        if self.call(Request::RefreshVpnGate(request.into())).await.is_err() {
+            self.state.lock().unwrap().error = Some("节点列表刷新失败，请稍后重试。".into());
         }
     }
 }
