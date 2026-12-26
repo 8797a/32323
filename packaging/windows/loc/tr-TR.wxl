@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization
+  xmlns="http://wixtoolset.org/schemas/v4/wxl"
+  Culture="tr-TR">
+  <String
+    Id="WDRemoveDataTitle"
+    Value="Kaldırma seçenekleri" />
+  <String
+    Id="WDRemoveDataDescription"
+    Value="İleride yeniden kurulum için verilerin tutulup tutulmayacağını seçin." />
+  <String
+    Id="WDRemoveDataCheckbox"
+    Value="Bu Windows kullanıcısının profillerini, ayarlarını, günlüklerini, önbelleklerini ve WARP kimliklerini sil." />
+  <String
+    Id="WDRemoveDataWarning"
+    Value="Bu işlem geri alınamaz. Yerel verileri tutmak için seçeneği işaretlemeyin. Diğer Windows kullanıcıları etkilenmez." />
+  <String
+    Id="WDRepairTitle"
+    Value="Onarım desteklenmiyor" />
+  <String
+    Id="WDRepairDescription"
+    Value="Onarım, ayrıcalıklı ağ kurtarma durumunu kesintiye uğratabilir. WD’yu kaldırmak için Kaldır’ı seçin, ardından yeniden kurun; silmeyi açıkça seçmezseniz kullanıcı verileri tutulur. Daha yeni bir sürümün kurulumu da desteklenir." />
+  <String
+    Id="WDRepairOk"
+    Value="Tamam" />
+</WixLocalization>

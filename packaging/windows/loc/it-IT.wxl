@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization
+  xmlns="http://wixtoolset.org/schemas/v4/wxl"
+  Culture="it-IT">
+  <String
+    Id="WDRemoveDataTitle"
+    Value="Opzioni di disinstallazione" />
+  <String
+    Id="WDRemoveDataDescription"
+    Value="Scegliere se conservare i dati per una reinstallazione futura." />
+  <String
+    Id="WDRemoveDataCheckbox"
+    Value="Elimina profili, impostazioni, registri, cache e identità WARP di questo utente Windows." />
+  <String
+    Id="WDRemoveDataWarning"
+    Value="L’operazione non può essere annullata. Lascia deselezionata l’opzione per conservare i dati locali. Gli altri utenti Windows non sono interessati." />
+  <String
+    Id="WDRepairTitle"
+    Value="La riparazione non è supportata" />
+  <String
+    Id="WDRepairDescription"
+    Value="La riparazione potrebbe interrompere lo stato di ripristino di rete privilegiato. Scegli Rimuovi per disinstallare WD, quindi reinstallalo; i dati utente vengono conservati salvo selezione esplicita dell’eliminazione. È supportata anche l’installazione di una versione più recente." />
+  <String
+    Id="WDRepairOk"
+    Value="OK" />
+</WixLocalization>

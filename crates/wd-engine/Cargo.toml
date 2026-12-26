@@ -1,0 +1,62 @@
+[package]
+name = "wd-engine"
+description = "Unprivileged WD engine process"
+version.workspace = true
+edition.workspace = true
+rust-version.workspace = true
+license.workspace = true
+repository.workspace = true
+
+[features]
+macos-test-tun = []
+default = ["wireguard"]
+wireguard = ["wd-transport/wireguard"]
+
+[[bin]]
+name = "wd-engine"
+path = "src/main.rs"
+
+[dependencies]
+async-trait.workspace = true
+base64.workspace = true
+reqwest.workspace = true
+tokio-rustls.workspace = true
+bytes.workspace = true
+clap.workspace = true
+ipnet.workspace = true
+serde.workspace = true
+serde_json.workspace = true
+ring.workspace = true
+sha2.workspace = true
+tempfile.workspace = true
+thiserror.workspace = true
+tokio = { workspace = true, features = ["process"] }
+tokio-util.workspace = true
+tracing.workspace = true
+tracing-subscriber.workspace = true
+wd-core = { path = "../wd-core" }
+wd-geo = { path = "../wd-geo" }
+wd-ipc = { path = "../wd-ipc" }
+wd-platform = { path = "../wd-platform" }
+wd-transport = { path = "../wd-transport" }
+uuid.workspace = true
+zeroize.workspace = true
+
+[target.'cfg(windows)'.dependencies]
+windows-sys = { workspace = true, features = ["Win32_System_JobObjects", "Win32_Security_Isolation"] }
+
+[target.'cfg(any(target_os = "macos", target_os = "linux"))'.dependencies]
+libc.workspace = true
+
+[target.'cfg(target_os = "macos")'.dependencies]
+core-foundation.workspace = true
+wd-macos-runtime = { path = "../wd-macos-runtime" }
+tokio = { workspace = true, features = ["process"] }
+
+[dev-dependencies]
+tokio = { workspace = true, features = ["test-util"] }
+p256.workspace = true
+
+[lints]
+workspace = true
+

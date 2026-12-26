@@ -1,0 +1,26 @@
+<?xml version="1.0" encoding="utf-8"?>
+<WixLocalization
+  xmlns="http://wixtoolset.org/schemas/v4/wxl"
+  Culture="en-US">
+  <String
+    Id="WDRemoveDataTitle"
+    Value="Uninstall options" />
+  <String
+    Id="WDRemoveDataDescription"
+    Value="Choose whether to keep data for a future reinstall." />
+  <String
+    Id="WDRemoveDataCheckbox"
+    Value="Delete profiles, settings, logs, caches, and WARP identities for this Windows user." />
+  <String
+    Id="WDRemoveDataWarning"
+    Value="This cannot be undone. Leave this option unchecked to keep local data. Other Windows users are not affected." />
+  <String
+    Id="WDRepairTitle"
+    Value="Repair is not supported" />
+  <String
+    Id="WDRepairDescription"
+    Value="Repair could interrupt privileged network recovery state. Choose Remove to uninstall WD, then reinstall it; user data is kept unless you explicitly select deletion. Installing a newer release is also supported." />
+  <String
+    Id="WDRepairOk"
+    Value="OK" />
+</WixLocalization>

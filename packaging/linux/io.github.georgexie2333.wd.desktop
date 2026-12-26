@@ -1,0 +1,10 @@
+[Desktop Entry]
+Type=Application
+Name=WD
+Comment=Desktop client compatible with Cloudflare WARP
+Exec=wd %u
+Icon=io.github.georgexie2333.wd
+Terminal=false
+Categories=Network;
+MimeType=x-scheme-handler/com.cloudflare.warp;
+StartupNotify=true
