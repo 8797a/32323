@@ -38,29 +38,29 @@ const MAX_SAFE_INTEGER: u64 = 9_007_199_254_740_991;
 
 #[derive(Debug, Clone, thiserror::Error, PartialEq, Eq)]
 pub enum DirectoryError {
-    #[error("VPN Gate directory exceeds its size limit")]
+    #[error("server list exceeds its size limit")]
     SizeLimit,
-    #[error("VPN Gate directory has an invalid schema or checksum")]
+    #[error("server list has an invalid schema or checksum")]
     InvalidDirectory,
-    #[error("VPN Gate mirror schema version is unsupported")]
+    #[error("server list mirror schema version is unsupported")]
     UnsupportedVersion,
-    #[error("VPN Gate selection changed; refresh and select the server again")]
+    #[error("node selection changed; refresh and select the server again")]
     StaleSelection,
-    #[error("VPN Gate server configuration is unsupported")]
+    #[error("node configuration is unsupported")]
     UnsupportedProfile,
-    #[error("VPN Gate cache could not be read or written")]
+    #[error("server list cache could not be read or written")]
     CacheIo,
-    #[error("VPN Gate directory request failed")]
+    #[error("server list request failed")]
     Request,
-    #[error("VPN Gate directory request timed out")]
+    #[error("server list request timed out")]
     Timeout,
-    #[error("VPN Gate directory refresh was cancelled")]
+    #[error("server list refresh was cancelled")]
     Cancelled,
-    #[error("VPN Gate directory sources and WARP fallback are unavailable")]
+    #[error("server list sources and WARP fallback are unavailable")]
     Unavailable,
-    #[error("VPN Gate favorite changed; reload before updating it")]
+    #[error("favorite changed; reload before updating it")]
     FavoriteChanged,
-    #[error("VPN Gate favorites storage is full")]
+    #[error("favorites storage is full")]
     FavoriteLimit,
 }
 

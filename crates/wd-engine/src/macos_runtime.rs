@@ -501,7 +501,7 @@ pub(crate) fn provider_node(
         None => Ok(None),
         Some(wd_transport::GateSelection::Fixed(node)) => Ok(Some(*node)),
         Some(wd_transport::GateSelection::Country(_)) => Err(
-            ControlServiceError::FeatureUnavailable("VPN Gate country selection is unavailable"),
+            ControlServiceError::FeatureUnavailable("node country selection is unavailable"),
         ),
     }
 }

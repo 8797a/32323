@@ -124,7 +124,6 @@ class ExitRegionSources extends ChangeNotifier {
       yield 'IPv6';
     }
     if (_proton.containsKey(code)) yield 'Proton VPN';
-    if (_gate.containsKey(code)) yield 'VPN Gate';
   }
 
   void _publish() {
@@ -230,7 +229,8 @@ class ExitRegionSources extends ChangeNotifier {
         await _progress(0);
         return;
       }
-      if (!refresh && !stale) {
+      // Without a list yet, the first one is downloaded without being asked.
+      if (!refresh && !stale && fetched != null) {
         refreshing = false;
         _publish();
         return;

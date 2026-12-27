@@ -104,6 +104,11 @@ class ChainSourcePicker extends StatelessWidget {
     );
   }
 
+  /// Every choice needs a name, including the one whose source has none.
+  String _optionLabel(ChainSource option) => option == ChainSource.vpnGate
+      ? controller.strings.get('gate_servers')
+      : controller.strings.chainSourceLabel(option);
+
   Widget _sheetOption(BuildContext context, ChainSource option) {
     final theme = Theme.of(context);
     final selected = option == source;
@@ -121,7 +126,7 @@ class ChainSourcePicker extends StatelessWidget {
         selected: selected,
         enabled: enabled,
         leading: ChainSourceIcon(source: option, size: 18, color: foreground),
-        title: Text(controller.strings.chainSourceLabel(option)),
+        title: Text(_optionLabel(option)),
         trailing: selected ? const Icon(LucideIcons.check, size: 16) : null,
         subtitle: enabled
             ? null
@@ -159,7 +164,7 @@ class ChainSourcePicker extends StatelessWidget {
             children: [
               Flexible(
                 child: Text(
-                  strings.chainSourceLabel(option),
+                  _optionLabel(option),
                   maxLines: 1,
                   overflow: TextOverflow.ellipsis,
                 ),

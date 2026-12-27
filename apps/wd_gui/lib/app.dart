@@ -6,13 +6,18 @@ import 'core/app_strings.dart';
 import 'core/wd_theme.dart';
 import 'models/app_models.dart';
 import 'screens/auto_setup_screen.dart';
+import 'screens/login_screen.dart';
 import 'screens/shell_screen.dart';
+import 'services/account_service.dart';
 import 'services/engine_client.dart';
 import 'services/engine_client_factory.dart';
 import 'services/gui_startup_observation.dart';
 import 'services/platform_shell_bridge.dart';
+import 'services/relay_account_service.dart';
 import 'services/update_downloader.dart';
+import 'state/account_controller.dart';
 import 'state/app_controller.dart';
+import 'state/usage_reporter.dart';
 import 'state/window_frame.dart';
 import 'widgets/controller_selector.dart';
 import 'widgets/setup_handoff.dart';
@@ -36,26 +41,31 @@ class WDBootstrap extends StatefulWidget {
     super.key,
     this.engine,
     this.updateDownloader,
+    this.accountService,
     this.builder,
   });
 
   final EngineClient? engine;
   final UpdateDownloader? updateDownloader;
   final TransitionBuilder? builder;
+  final AccountService? accountService;
 
   @override
   State<WDBootstrap> createState() => _WDBootstrapState();
 }
 
-class _WDBootstrapState extends State<WDBootstrap>
-    with WidgetsBindingObserver {
+class _WDBootstrapState extends State<WDBootstrap> with WidgetsBindingObserver {
   late final AppController controller;
   late final PlatformShellBridge shellBridge;
+  late final AccountController account;
+  late final UsageReporter usage;
   bool _waitingForFirstShow = defaultTargetPlatform == TargetPlatform.windows;
 
   @override
   void initState() {
     super.initState();
+    account = AccountController(widget.accountService ?? RelayAccountService())
+      ..restore();
     controller = AppController(
       widget.engine ?? createDefaultEngineClient(),
       updateDownloader: widget.updateDownloader,
@@ -63,6 +73,18 @@ class _WDBootstrapState extends State<WDBootstrap>
     controller.noteSystemLocale(
       WidgetsBinding.instance.platformDispatcher.locale,
     );
+    usage = UsageReporter(
+      account,
+      readSnapshot: () async =>
+          controller.initialized ? await controller.readSnapshot() : null,
+      stopConnection: (reason) async {
+        await controller.disconnect();
+        controller.refuseConnection(reason);
+      },
+      text: (zh, en) => controller.strings.catalogId.startsWith('zh') ? zh : en,
+    )..start();
+    controller.connectionGate = usage.checkBeforeConnect;
+    account.beforeSignOut = usage.flush;
     if (defaultTargetPlatform == TargetPlatform.windows ||
         defaultTargetPlatform == TargetPlatform.macOS) {
       // The native visibility query also covers an initially hidden --background
@@ -113,14 +135,23 @@ class _WDBootstrapState extends State<WDBootstrap>
   void dispose() {
     WidgetsBinding.instance.removeObserver(this);
     shellBridge.dispose();
+    usage.dispose();
     controller.dispose();
+    account.dispose();
     super.dispose();
   }
 
   @override
   Widget build(BuildContext context) {
     return TvInputHost(
-      child: ControllerSelector<_BootstrapView>(
+      child: AccountScope(account: account, child: _buildApp()),
+    );
+  }
+
+  Widget _buildApp() {
+    return ListenableBuilder(
+      listenable: account,
+      builder: (context, _) => ControllerSelector<_BootstrapView>(
         controller: controller,
         observeWhenHidden: true,
         selector: (controller) => (
@@ -202,11 +233,14 @@ class _WDBootstrapState extends State<WDBootstrap>
                 child: widget.builder?.call(context, content) ?? content,
               );
             },
-            home: !view.initialized
+            home: !view.initialized || !account.restored
                 ? _LoadingScreen(
                     controller: controller,
                     error: view.startupError,
                   )
+                : account.user == null
+                // Sign-in comes before first-run setup.
+                ? LoginScreen(controller: controller, account: account)
                 : SetupHandoff(
                     complete: view.onboardingComplete,
                     setup: (_) => AutoSetupScreen(controller: controller),

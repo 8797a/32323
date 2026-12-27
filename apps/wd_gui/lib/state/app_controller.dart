@@ -32,7 +32,7 @@ class _AdsRulesWork {
 }
 
 /// A one-shot navigation request, consumed by the shell's leave protection.
-enum ProfilesDestination { root, accounts, subscriptions }
+enum ProfilesDestination { root, subscriptions }
 
 enum ProfilesTab { scenes, subscriptions }
 
@@ -435,8 +435,6 @@ class AppController extends ChangeNotifier {
 
   void openProfiles() => _requestProfiles(ProfilesDestination.root);
 
-  void openAccounts() => _requestProfiles(ProfilesDestination.accounts);
-
   /// Consume before asking to leave, so cancelling cannot replay the request.
   ProfilesDestination? takeProfilesDestination() {
     final destination = _profilesDestination;
@@ -712,6 +710,20 @@ class AppController extends ChangeNotifier {
   bool _startupUpdateCheckStarted = false;
   bool _disposed = false;
   int _connectionIntent = 0;
+
+  /// Set by the account layer: why a new connection may not start, or null.
+  Future<String?> Function()? connectionGate;
+  bool _checkingGate = false;
+
+  /// Shows why the account layer refused or ended a connection.
+  void refuseConnection(String reason) {
+    lastError = reason;
+    _lastErrorFromConnection = false;
+    _notifyListeners();
+  }
+
+  /// The engine's state as it is now, also while the window is hidden.
+  Future<EngineSnapshot> readSnapshot() => _engine.snapshot();
   int? _lostObservationIntent;
   bool _unexpectedDisconnect = false;
   bool get unexpectedDisconnect => _unexpectedDisconnect;
@@ -1532,7 +1544,7 @@ class AppController extends ChangeNotifier {
       final launchTarget = await _engine.consumeLaunchTarget();
       if (_disposed || dataGeneration != _dataGeneration) return;
       if (launchTarget == 'profiles') {
-        openAccounts();
+        openProfiles();
       }
     } on Object {
       // A launcher shortcut is optional and must not block initialization.
@@ -2473,6 +2485,28 @@ class AppController extends ChangeNotifier {
     bool background = false,
   }) async {
     if (_disposed || _clearing || _exitCleanup != null) return;
+    final gate = connectionGate;
+    if (gate != null) {
+      if (_checkingGate) return;
+      _checkingGate = true;
+      final intent = _connectionIntent;
+      final String? refusal;
+      try {
+        refusal = await gate();
+      } finally {
+        _checkingGate = false;
+      }
+      if (_disposed ||
+          _clearing ||
+          _exitCleanup != null ||
+          intent != _connectionIntent) {
+        return;
+      }
+      if (refusal != null) {
+        refuseConnection(refusal);
+        return;
+      }
+    }
     final start = _ConnectionCommand(
       ++_connectionIntent,
       _pendingConnection?.latest ?? snapshot,
@@ -2854,10 +2888,7 @@ class AppController extends ChangeNotifier {
   Future<void> _refreshProfileCatalog() async {
     if (_clearing) return;
     final generation = _dataGeneration;
-    final catalog = await _engine.importLegacyProfiles(
-      const <WDProfile>[],
-      '',
-    );
+    final catalog = await _engine.importLegacyProfiles(const <WDProfile>[], '');
     if (_disposed || generation != _dataGeneration || _clearing) return;
     _profilesLoaded = true;
     profiles = catalog.profiles;

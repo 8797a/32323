@@ -6148,7 +6148,7 @@ pub enum ControlServiceError {
     ScenarioUnavailable(&'static str),
     #[error("{0}")]
     VpnGate(wd_core::vpngate::DirectoryError),
-    #[error("the VPN Gate owner changed; refresh the draft before retrying")]
+    #[error("the chain exit owner changed; refresh the draft before retrying")]
     VpnGateOwnerStale,
     #[error("invalid request: {0}")]
     InvalidRequest(String),
@@ -6187,7 +6187,7 @@ pub enum ControlServiceError {
     #[error("macOS background service could not confirm network cleanup: {0}")]
     MacAgentRecovery(std::io::Error),
     #[cfg(target_os = "macos")]
-    #[error("VPN protection is retained. Disconnect before downloading VPN Gate data.")]
+    #[error("VPN protection is retained. Disconnect before downloading the server list.")]
     MacWarpConnectionRequired,
     #[cfg(target_os = "linux")]
     #[error("{0}")]

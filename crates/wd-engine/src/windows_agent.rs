@@ -2608,9 +2608,9 @@ impl WindowsVpnRuntime {
             let path = tunnel.path();
             self.pump_failure_tx.send_replace(Some(match error {
                 WindowsVpnError::Transport(error) => {
-                    WindowsPumpFailure::transport("VPN Gate switch failed", error, path)
+                    WindowsPumpFailure::transport("chain node switch failed", error, path)
                 }
-                _ => WindowsPumpFailure::agent("VPN Gate final network configuration failed"),
+                _ => WindowsPumpFailure::agent("chain node final network configuration failed"),
             }));
         }
         self.listeners = if result.is_ok() {

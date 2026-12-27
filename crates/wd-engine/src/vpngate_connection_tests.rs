@@ -761,7 +761,7 @@ async fn live_saved_vpngate_handshake_without_tun() {
                 .vpn_gate
                 .selection
                 .as_ref()
-                .expect("saved VPN Gate node"),
+                .expect("saved node"),
         )
         .unwrap();
     profile.vpn_gate.enabled = true;

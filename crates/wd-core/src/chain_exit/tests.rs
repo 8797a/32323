@@ -170,7 +170,7 @@ fn labels_and_protocol_capabilities_are_explicit() {
             "WireGuard",
             "WARP via WireGuard",
             "Proton VPN",
-            "VPN Gate",
+            "Server list",
             "HTTP",
             "SOCKS5"
         ]

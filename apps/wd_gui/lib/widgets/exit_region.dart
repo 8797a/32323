@@ -17,8 +17,11 @@ import 'wd_dialog.dart';
 String regionLabel(AppStrings strings, ExitRegionSettings? region) {
   if (region == null || !region.enabled) return strings.get('off');
   if (region.automatic) return strings.countryName(region.country);
-  final helper = region.custom?.source.label ?? 'VPN Gate';
-  return "${strings.get('region_manual')} · $helper";
+  final helper = region.custom?.source.label ?? '';
+  return [
+    strings.get('region_manual'),
+    if (helper.isNotEmpty) helper,
+  ].join(' · ');
 }
 
 String observedHelperLabel(AppStrings strings, String code) {
@@ -48,7 +51,7 @@ String regionRuntimeHint(AppStrings s, WDProfile profile) => [
 String regionSourceLabel(String kind) => switch (kind) {
   'ipv6' => 'IPv6',
   'proton' => 'Proton VPN',
-  'vpngate' => 'VPN Gate',
+  'vpngate' => '',
   'openvpn' => 'OpenVPN',
   'wireguard' => 'WireGuard',
   'socks5' => 'SOCKS5',

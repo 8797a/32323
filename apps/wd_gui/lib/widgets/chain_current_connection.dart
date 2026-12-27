@@ -181,23 +181,15 @@ class ChainCurrentConnection extends StatelessWidget {
                 const SizedBox(width: 8),
                 Expanded(
                   child: Text(
-                    '${strings.chainSourceLabel(current.source)} · ${current.name}',
+                    [
+                      strings.chainSourceLabel(current.source),
+                      current.name,
+                    ].where((part) => part.isNotEmpty).join(' · '),
                   ),
                 ),
               ],
             )
           else if (gateServer != null) ...[
-            Row(
-              children: [
-                Icon(
-                  LucideIcons.globe,
-                  size: 18,
-                  color: theme.colorScheme.onSurfaceVariant,
-                ),
-                const SizedBox(width: 8),
-                const Expanded(child: Text('VPN Gate')),
-              ],
-            ),
             VpnGateNodeIdentity(server: gateServer),
           ],
           if (current?.source.isProxy == true &&

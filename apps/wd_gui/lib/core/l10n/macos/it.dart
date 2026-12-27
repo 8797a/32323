@@ -56,7 +56,7 @@ const kMacDesktopIt = <String, String>{
   "macos_proxy_failed":
       "Impossibile applicare il proxy di sistema. Controlla il servizio di rete attivo e riprova.",
   "macos_warp_connection_required":
-      "La protezione VPN è ancora attiva. Riprova la disconnessione e aggiorna VPN Gate. La connessione WD temporanea mantiene le impostazioni di concatenamento salvate.",
+      "La protezione VPN è ancora attiva. Riprova la disconnessione e aggiorna l’elenco dei server. La connessione WD temporanea mantiene le impostazioni di concatenamento salvate.",
   "macos_output_unavailable":
       "Controlla la disponibilità di TUN in Impostazioni → Servizio in background di macOS.",
   "macos_proxy_unavailable":

@@ -74,7 +74,7 @@ const kMacDesktopEn = <String, String>{
   'macos_proxy_failed':
       'The system proxy could not be applied. Check the active network service and retry.',
   'macos_warp_connection_required':
-      'VPN protection is still retained. Retry Disconnect, then refresh VPN Gate; its temporary WD connection keeps your saved chain settings.',
+      'VPN protection is still retained. Retry Disconnect, then refresh the server list; its temporary WD connection keeps your saved chain settings.',
   'macos_output_unavailable':
       'Check TUN availability in Settings → macOS background service.',
   'macos_proxy_unavailable':
@@ -131,7 +131,7 @@ const kMacDesktopZhCN = <String, String>{
   'macos_proxy_recovery': '系统代理仍待恢复。请重试“断开并退出”以完成清理；取消授权后仍可再次重试。',
   'macos_proxy_failed': '未能应用系统代理，请检查当前网络服务后重试。',
   'macos_warp_connection_required':
-      'VPN 保护仍被保留。请重试“断开”后刷新 VPN Gate；临时 WD 连接会保留已保存的链式代理设置。',
+      'VPN 保护仍被保留。请重试“断开”后刷新服务器列表；临时 WD 连接会保留已保存的链式代理设置。',
   'macos_output_unavailable': '请在“设置 → macOS 后台服务”查看 TUN 的可用状态。',
   'macos_proxy_unavailable': '请在设置中安装或修复 macOS 后台服务，以使用系统代理。',
   'macos_kill_switch_unavailable': '断网保护需要系统 TUN。请在“设置 → macOS 后台服务”查看状态。',
@@ -185,7 +185,7 @@ const kMacDesktopZhHant = <String, String>{
   'macos_proxy_recovery': '系統代理仍待恢復。請重試「中斷並結束」以完成清理；取消授權後仍可再次重試。',
   'macos_proxy_failed': '未能套用系統代理，請檢查目前網路服務後重試。',
   'macos_warp_connection_required':
-      'VPN 保護仍被保留。請重試「中斷」後重新整理 VPN Gate；臨時 WD 連線會保留已儲存的鏈式代理設定。',
+      'VPN 保護仍被保留。請重試「中斷」後重新整理伺服器清單；臨時 WD 連線會保留已儲存的鏈式代理設定。',
   'macos_output_unavailable': '請在「設定 → macOS 背景服務」查看 TUN 的可用狀態。',
   'macos_proxy_unavailable': '請在設定中安裝或修復 macOS 背景服務，以使用系統代理。',
   'macos_kill_switch_unavailable': '斷網保護需要系統 TUN。請在「設定 → macOS 背景服務」查看狀態。',

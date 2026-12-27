@@ -1548,7 +1548,7 @@ pub(crate) fn validate_ip_packet(packet: &[u8]) -> Result<(), TransportError> {
 pub enum TransportError {
     #[error("WARP exit region: {0}")]
     ExitRegion(#[from] crate::exit_region::RegionError),
-    #[error("VPN Gate connection failed ({0:?})")]
+    #[error("chain node connection failed ({0:?})")]
     VpnGate(wd_core::vpngate::GateFailure),
     #[error("L4 data plane unavailable ({})", .0.code.as_str())]
     L4(Box<TransportFailure>),

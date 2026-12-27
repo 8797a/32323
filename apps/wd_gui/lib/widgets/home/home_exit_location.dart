@@ -262,7 +262,7 @@ class ExitLocationView {
       label: label,
       countryCode: code,
       showFlag: code != null || measured,
-      badge: label == source ? null : source,
+      badge: source.isEmpty || label == source ? null : source,
       detail: detail == null || detail.isEmpty || detail == label
           ? null
           : detail,

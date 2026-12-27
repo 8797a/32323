@@ -770,7 +770,7 @@ impl GateDriver {
             tracing::info!(
                 gate_event = "STOP_REQUESTED",
                 gate_driver_id = self.diagnostic_id,
-                "VPN Gate stop requested"
+                "chain node stop requested"
             );
         }
         self.cancellation.cancel();
@@ -835,14 +835,14 @@ impl GateDriver {
             tracing::info!(
                 gate_event = "TASK_JOIN_STARTED",
                 gate_driver_id = self.diagnostic_id,
-                "Waiting for VPN Gate task shutdown"
+                "Waiting for chain node task shutdown"
             );
             let stopped = task.await.unwrap_or(false);
             tracing::info!(
                 gate_event = "TASK_JOIN_FINISHED",
                 gate_driver_id = self.diagnostic_id,
                 elapsed_ms = started.elapsed().as_millis() as u64,
-                "VPN Gate task shutdown finished"
+                "chain node task shutdown finished"
             );
             return stopped && renewal_stopped;
         }
@@ -975,7 +975,7 @@ impl Actor {
                 tracing::info!(
                     gate_event = "COUNTRY_NODE_LOST",
                     ?reason,
-                    "VPN Gate node was lost"
+                    "chain node was lost"
                 );
                 Err(GateFailure::Transport)
             }
@@ -1014,19 +1014,19 @@ impl Actor {
             gate_event = "NATIVE_STOP_REQUESTED",
             gate_driver_id = self.diagnostic_id,
             protocol_generation = self.generation,
-            "VPN Gate native stop requested"
+            "chain node native stop requested"
         );
         if let Some(connection) = self.connection.take() {
             tracing::info!(
                 gate_event = "TRANSPORT_JOIN_STARTED",
                 gate_driver_id = self.diagnostic_id,
-                "Waiting for VPN Gate transport shutdown"
+                "Waiting for chain node transport shutdown"
             );
             connection.shutdown().await;
             tracing::info!(
                 gate_event = "TRANSPORT_JOIN_FINISHED",
                 gate_driver_id = self.diagnostic_id,
-                "VPN Gate transport shutdown finished"
+                "chain node transport shutdown finished"
             );
         }
         for task in self.packet_tasks.drain(..) {
@@ -1039,10 +1039,10 @@ impl Actor {
                 gate_event = "NATIVE_STOP_FINISHED",
                 gate_driver_id = self.diagnostic_id,
                 elapsed_ms = started.elapsed().as_millis() as u64,
-                "VPN Gate native worker exited"
+                "chain node native worker exited"
             ),
             Err(error) => {
-                tracing::warn!(gate_event = "NATIVE_STOP_FAILED", gate_driver_id = self.diagnostic_id, worker_pending = *error == wd_openvpn::Error::ShutdownTimeout, failure_kind = ?error, elapsed_ms = started.elapsed().as_millis() as u64, "VPN Gate native shutdown did not complete successfully")
+                tracing::warn!(gate_event = "NATIVE_STOP_FAILED", gate_driver_id = self.diagnostic_id, worker_pending = *error == wd_openvpn::Error::ShutdownTimeout, failure_kind = ?error, elapsed_ms = started.elapsed().as_millis() as u64, "chain node native shutdown did not complete successfully")
             }
         }
         shutdown != Err(wd_openvpn::Error::ShutdownTimeout)
@@ -1093,7 +1093,7 @@ impl Actor {
                     else { std::future::pending().await }
                 } => return Ok(()),
                 event = self.native.next_event() => self.event(event.map_err(|error| {
-                    tracing::warn!(gate_event = "NATIVE_EVENT_FAILED", failure_kind = ?error, "VPN Gate native event could not be decoded");
+                    tracing::warn!(gate_event = "NATIVE_EVENT_FAILED", failure_kind = ?error, "chain node native event could not be decoded");
                     GateFailure::Transport
                 })?).await?,
                 changed = self.underlay_health.changed() => {
@@ -1187,7 +1187,7 @@ impl Actor {
             } if generation == self.generation => {
                 // The C ABI supplies library enum labels only, never free-form
                 // peer info, certificate subjects, endpoints or configuration.
-                tracing::info!(gate_event = %name, error, fatal, "VPN Gate protocol event");
+                tracing::info!(gate_event = %name, error, fatal, "chain node protocol event");
                 // OpenVPN reports CONNECTING for the first packet it receives,
                 // and WireGuard CONNECTED for the handshake response.
                 if matches!(name.as_str(), "CONNECTING" | "CONNECTED") {
@@ -1493,9 +1493,9 @@ impl Actor {
                     attempt: 0,
                     reconnect_count: self.reconnect_count,
                     reason: if platform_admitted {
-                        "VPN Gate reconnecting".into()
+                        "chain node reconnecting".into()
                     } else {
-                        "VPN Gate platform configuration pending".into()
+                        "chain node platform configuration pending".into()
                     },
                     failure: TransportError::VpnGate(GateFailure::Transport).failure(None, None),
                 }
@@ -1755,12 +1755,12 @@ impl Connection {
                     .connect_carrier(remote, &cancel, Instant::now() + Duration::from_secs(15))
                     .await
                     .map_err(|error| {
-                        tracing::warn!(gate_event = "TCP_DIAL_FAILED", failure_kind = ?error, "VPN Gate WARP dial failed");
+                        tracing::warn!(gate_event = "TCP_DIAL_FAILED", failure_kind = ?error, "chain node WARP dial failed");
                         std::io::Error::from(error)
                     })?;
                 tracing::info!(
                     gate_event = "TCP_CONNECTED",
-                    "VPN Gate WARP transport ready"
+                    "chain node WARP transport ready"
                 );
                 input
                     .transport_connected(generation)
@@ -1773,7 +1773,7 @@ impl Connection {
                     let mut scratch = Vec::new();
                     loop {
                         let packet = read_frame_into(&mut reader, &mut scratch).await.inspect_err(|error| {
-                            tracing::warn!(gate_event = "TCP_READ_FAILED", io_error_kind = ?error.kind(), "VPN Gate framed transport failed");
+                            tracing::warn!(gate_event = "TCP_READ_FAILED", io_error_kind = ?error.kind(), "chain node framed transport failed");
                         })?;
                         received_frames.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
                         input
@@ -1793,7 +1793,7 @@ impl Connection {
                             .map_err(|_| std::io::ErrorKind::ConnectionAborted)?;
                         let n = batch.len();
                         write_frames(&mut writer, batch.drain(..)).await.inspect_err(|error| {
-                            tracing::warn!(gate_event = "TCP_WRITE_FAILED", io_error_kind = ?error.kind(), "VPN Gate framed transport failed");
+                            tracing::warn!(gate_event = "TCP_WRITE_FAILED", io_error_kind = ?error.kind(), "chain node framed transport failed");
                         })?;
                         sent_frames.fetch_add(n as u64, std::sync::atomic::Ordering::Relaxed);
                     }
@@ -1805,7 +1805,7 @@ impl Connection {
                     gate_event = "TCP_CLOSED",
                     sent_frames = sent_frames.load(std::sync::atomic::Ordering::Relaxed),
                     received_frames = received_frames.load(std::sync::atomic::Ordering::Relaxed),
-                    "VPN Gate transport ended"
+                    "chain node transport ended"
                 );
                 result
             };

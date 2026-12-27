@@ -211,13 +211,13 @@ fn now_ms() -> i64 {
 
 #[derive(Debug, Clone, Copy, PartialEq, Eq, thiserror::Error)]
 pub enum CountryError {
-    #[error("the country has no usable VPN Gate node")]
+    #[error("the country has no usable node")]
     NoNodes,
-    #[error("the VPN Gate directory is unavailable")]
+    #[error("the server list is unavailable")]
     Directory,
-    #[error("every VPN Gate node in the country failed")]
+    #[error("every node in the country failed")]
     Exhausted,
-    #[error("the VPN Gate connection was cancelled")]
+    #[error("the node connection was cancelled")]
     Cancelled,
 }
 

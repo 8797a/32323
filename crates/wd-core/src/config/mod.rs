@@ -1827,7 +1827,7 @@ pub enum ConfigError {
     InvalidBypassDomain(usize),
     #[error("chain_exit capability is required to replace an imported exit")]
     ChainExitCapabilityRequired,
-    #[error("VPN Gate requires a valid pinned server selection")]
+    #[error("the server list exit requires a valid pinned server selection")]
     InvalidVpnGateSelection,
     #[error("invalid WARP exit region or conflicting chain")]
     InvalidExitRegion,

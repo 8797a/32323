@@ -271,7 +271,8 @@ class ChainSelectionText extends StatelessWidget {
   Widget build(BuildContext context) {
     final selection = view.selection;
     final spans = <InlineSpan>[
-      if (showSource) TextSpan(text: strings.chainSourceLabel(view.source)),
+      if (showSource && strings.chainSourceLabel(view.source).isNotEmpty)
+        TextSpan(text: strings.chainSourceLabel(view.source)),
     ];
     if (selection != null) {
       if (spans.isNotEmpty) spans.add(const TextSpan(text: ' · '));

@@ -160,7 +160,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
     final view = ExitLocationView.of(app);
     final source = snapshot.region?.source ?? '';
     final details = [
-      if (source.isNotEmpty)
+      if (regionSourceLabel(source).isNotEmpty)
         s.get('region_via').replaceAll('{source}', regionSourceLabel(source)),
     ];
     return ContentGroup(
@@ -335,12 +335,11 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
     if (mounted) await _sources.readProton();
   }
 
-  Widget _sourceGroup({required bool setup}) {
+  Widget _sourceGroup() {
     final s = app.strings;
     String available(int count) => "${s.get('gate_servers')} · $count";
     return ContentGroup(
       title: s.get('region_sources'),
-      hint: setup ? s.get('region_setup') : null,
       children: [
         if (app.engineCapabilities?.chainProtonVpn == true)
           LinkRow(
@@ -359,15 +358,13 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
           ),
         LinkRow(
           key: const ValueKey('region-gate-setup'),
-          title: 'VPN Gate',
-          icon: _sources.gateDownloaded
-              ? LucideIcons.refreshCw
-              : LucideIcons.download,
+          title: s.get('gate_refresh'),
+          icon: LucideIcons.refreshCw,
           subtitle: _sources.gateFailed
               ? s.get('gate_fetch_error')
               : _sources.gateDownloaded
-              ? "${available(_sources.gateTotal)} · ${s.get('gate_refresh')}"
-              : s.get('region_get_gate'),
+              ? available(_sources.gateTotal)
+              : null,
           details: _sources.refreshing
               ? const Padding(
                   padding: EdgeInsets.only(top: 6),
@@ -481,7 +478,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
                   // Sources come first, so say what they are for before any
                   // is downloaded or signed in.
                   RegionExplainer(strings: s, initiallyExpanded: true),
-                  _sourceGroup(setup: true),
+                  _sourceGroup(),
                 ],
               ),
       );
@@ -490,7 +487,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
     final helperLabel = source == null
         ? _gate == null
               ? s.get('gate_not_selected')
-              : _name ?? 'VPN Gate'
+              : _name ?? ''
         : [
             _name,
             s.chainSourceLabel(source),
@@ -499,7 +496,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
               _custom!.protonServerId!.isEmpty
                   ? s.proton('automatic_server')
                   : _protonServer ?? s.get('not_available'),
-          ].nonNulls.join(' · ');
+          ].nonNulls.where((part) => part.isNotEmpty).join(' · ');
     return UnsavedChangesGuard(
       strings: s,
       dirty: _dirty,
@@ -618,7 +615,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
                     key: const ValueKey('region-node'),
                     icon: LucideIcons.server,
                     title: s.get('region_helper'),
-                    subtitle: helperLabel,
+                    subtitle: helperLabel.isEmpty ? null : helperLabel,
                     details:
                         !_scene &&
                             !_dirty &&
@@ -664,7 +661,7 @@ class _ExitRegionScreenState extends State<ExitRegionScreen> {
                 key: const ValueKey('region-transport-hint'),
               ),
             ],
-            _sourceGroup(setup: false),
+            _sourceGroup(),
           ],
         ),
       ),
@@ -759,8 +756,7 @@ class _CountryPickerState extends State<_CountryPicker> {
                 prefixIcon: const Icon(LucideIcons.search),
                 suffixIcon: IconButton(
                   key: const ValueKey('region-refresh'),
-                  tooltip:
-                      "VPN Gate · ${s.get(sources.gateDownloaded ? 'gate_refresh' : 'region_get_gate')}",
+                  tooltip: s.get('gate_refresh'),
                   icon: const Icon(LucideIcons.refreshCw),
                   onPressed: sources.refreshing
                       ? null

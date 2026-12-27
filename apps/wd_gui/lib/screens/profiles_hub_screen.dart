@@ -24,20 +24,16 @@ import '../widgets/profiles_status.dart';
 import '../widgets/proton_vpn_panel.dart' show loadCachedProtonServers;
 import '../widgets/wd_dialog.dart';
 import '../widgets/zero_trust_endpoint_warning.dart';
-import 'profiles_screen.dart'
-    show AccountsPage, AccountsScreen, AddAccountButton;
 import 'scenario_editor_screen.dart';
 
 class ProfilesScreen extends StatefulWidget {
   const ProfilesScreen({
     required this.controller,
     this.gateObservation = false,
-    this.onOpenAccounts,
     super.key,
   });
   final bool gateObservation;
   final AppController controller;
-  final VoidCallback? onOpenAccounts;
   @override
   State<ProfilesScreen> createState() => _ProfilesScreenState();
 }
@@ -806,19 +802,6 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
     );
   }
 
-  void _openAccounts() {
-    if (widget.onOpenAccounts case final open?) {
-      open();
-      return;
-    }
-    Navigator.of(context).push<void>(
-      MaterialPageRoute<void>(
-        settings: const RouteSettings(name: '/profiles/accounts'),
-        builder: (_) => AccountsPage(controller: app),
-      ),
-    );
-  }
-
   Widget _createButton() {
     final scenes = app.scenarios;
     return FilledButton.icon(
@@ -973,13 +956,6 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
         subtitle: strings.get('profiles_subtitle'),
         contentWidth: 880,
         actions: [
-          if (available || subsSupported)
-            TextButton.icon(
-              key: const ValueKey('profiles-manage-accounts'),
-              onPressed: _openAccounts,
-              icon: const Icon(LucideIcons.users, size: 18),
-              label: Text(strings.get('profiles_manage_accounts')),
-            ),
           if (subsTab) ...[
             if (subsCatalog == null || subsCatalog.subscriptions.isNotEmpty)
               FilledButton.icon(
@@ -1043,19 +1019,12 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                 onAddSubscription: _addSubscription,
               )
             else ...[
-              if (available)
-                _listHeading(state)
-              else ...[
-                // Without scenes there is nothing to switch to, only Accounts.
+              if (available) ...[
+                _listHeading(state),
+                const SizedBox(height: 8),
+                _scenes(),
+              ] else
                 HintText(strings.get('scenario_unsupported')),
-                const SizedBox(height: 16),
-                Align(
-                  alignment: AlignmentDirectional.centerEnd,
-                  child: AddAccountButton(controller: app),
-                ),
-              ],
-              SizedBox(height: available ? 8 : 16),
-              if (!available) AccountsScreen(controller: app) else _scenes(),
             ],
           ],
         ),
@@ -1948,8 +1917,8 @@ String scenarioValueLabel(
       if (field == 'vpn_gate') {
         final country = VpnGateSettings.fromMap(value).country;
         return country.isEmpty
-            ? 'VPN Gate'
-            : 'VPN Gate · ${strings.countryName(country)}';
+            ? strings.get('on')
+            : strings.countryName(country);
       }
       final source = value['source'] as String?;
       final label =
@@ -1959,7 +1928,11 @@ String scenarioValueLabel(
               .firstOrNull ??
           strings.get('not_available');
       final name = exitNames[value['profile_id']];
-      final base = name == null ? label : '$label · $name';
+      final base = label.isEmpty
+          ? '${name ?? strings.get('on')}'
+          : name == null
+          ? label
+          : '$label · $name';
       final serverId = value['proton_server_id'];
       if (source == 'proton_vpn' && serverId is String) {
         final serverName = serverId.isEmpty

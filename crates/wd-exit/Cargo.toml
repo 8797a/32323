@@ -1,6 +1,6 @@
 [package]
 name = "wd-exit"
-description = "WARP exit region and VPN Gate chain proxy, extracted from WD"
+description = "WARP exit region and chain proxy, extracted from WD"
 version.workspace = true
 edition.workspace = true
 rust-version.workspace = true

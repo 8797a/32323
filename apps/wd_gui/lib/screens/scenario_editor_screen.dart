@@ -117,8 +117,9 @@ class _ScenarioEditorScreenState extends State<ScenarioEditorScreen> {
         : _draft.chainEnabled
         ? strings.chainSourceLabel(_draft.chainSource)
         : 'WD';
-    final base =
-        '$exit · ${scenarioEndpointLabel(strings, _draft, subscriptionNames: {for (final sub in app.endpointSubscriptions.catalog?.subscriptions ?? const <EndpointSubscription>[]) sub.id: sub.name})}';
+    final endpoint =
+        scenarioEndpointLabel(strings, _draft, subscriptionNames: {for (final sub in app.endpointSubscriptions.catalog?.subscriptions ?? const <EndpointSubscription>[]) sub.id: sub.name});
+    final base = exit.isEmpty ? endpoint : '$exit · $endpoint';
     final taken = {
       for (final scene in app.scenarios.catalog?.scenarios ?? const [])
         scene.name,

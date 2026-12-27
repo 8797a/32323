@@ -56,7 +56,7 @@ const kMacDesktopDe = <String, String>{
   "macos_proxy_failed":
       "Der Systemproxy konnte nicht eingerichtet werden. Prüfe den aktiven Netzwerkdienst und versuche es erneut.",
   "macos_warp_connection_required":
-      "Der VPN-Schutz ist noch aktiv. Versuche erneut, die Verbindung zu trennen, und aktualisiere dann VPN Gate. Die temporäre WD-Verbindung behält deine gespeicherten Einstellungen für die Proxy-Kette bei.",
+      "Der VPN-Schutz ist noch aktiv. Versuche erneut, die Verbindung zu trennen, und aktualisiere dann die Serverliste. Die temporäre WD-Verbindung behält deine gespeicherten Einstellungen für die Proxy-Kette bei.",
   "macos_output_unavailable":
       "Prüfe unter Einstellungen → macOS-Hintergrunddienst, ob TUN verfügbar ist.",
   "macos_proxy_unavailable":

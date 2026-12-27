@@ -11,7 +11,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Temporary server",
     'region_manual': "Choose server",
     'region_automatic':
-        "Tries available built-in IPv6, Proton VPN and VPN Gate servers in parallel and uses the first connection that is ready. Up to 5 servers in 120 seconds.",
+        "Tries available built-in IPv6, Proton VPN and other servers in parallel and uses the first connection that is ready. Up to 5 servers in 120 seconds.",
     'region_direct': "Connect directly to this server",
     'region_direct_warning':
         "The server can see your network address. Leave this off to connect through MASQUE.",
@@ -24,7 +24,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "No server led to a WD exit in the chosen country. The connection stopped.",
     'region_sources': "Server sources",
     'region_setup':
-        "Set up Proton VPN or download the VPN Gate list to continue. Connecting to WD first can help with registration and downloads.",
+        "Set up Proton VPN or download the server list to continue. Connecting to WD first can help with registration and downloads.",
     'region_get_gate': "Download server list",
     'region_unknown': "Region unknown",
     'region_observed': "Server region at setup",
@@ -49,7 +49,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manual",
     'region_clear_retry': "Use default exit and reconnect",
     'region_privacy':
-        "Choosing a country may contact Proton VPN and volunteer VPN Gate servers at the same time, even when another source is used.",
+        "Choosing a country may contact Proton VPN and volunteer servers at the same time, even when another source is used.",
     'region_direct_warp': "Direct to WD",
     'region_explain_title':
         "Direct to WD, exiting in the country you choose",
@@ -57,7 +57,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Temporary servers only help set up the connection, then disconnect. They never carry your traffic.",
     'region_explain_more': "How it works",
     'region_step_setup':
-        "A temporary server (built-in IPv6, Proton VPN or VPN Gate) opens the WD connection, so Cloudflare assigns an exit in that country.",
+        "A temporary server (such as built-in IPv6 or Proton VPN) opens the WD connection, so Cloudflare assigns an exit in that country.",
     'region_step_migrate':
         "The same WD connection then moves back to your network and talks to Cloudflare's official endpoint directly.",
     'region_step_release':
@@ -89,7 +89,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "辅助节点",
     'region_manual': "手动指定",
     'region_automatic':
-        "同时尝试可用的内置 IPv6、Proton VPN 和 VPN Gate 辅助节点，使用最先就绪的连接。每轮最多 5 个节点，最长 120 秒。",
+        "同时尝试可用的内置 IPv6、Proton VPN 等辅助节点，使用最先就绪的连接。每轮最多 5 个节点，最长 120 秒。",
     'region_direct': "直连此节点",
     'region_direct_warning': "直连时节点能看到本机网络地址。关闭此项可通过 MASQUE 连接。",
     'region_socks': "SOCKS5 需要支持 UDP。本机代理可填写 localhost。SOCKS5 密码以明文发送。",
@@ -99,7 +99,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_wrong_country': "没有辅助节点能提供所选地区的 WD 出口，已停止连接。",
     'region_sources': "辅助节点来源",
     'region_setup':
-        "请先设置 Proton VPN 或下载 VPN Gate 服务器列表，完成任一项即可继续。建议先连接普通 WD，方便注册和下载。",
+        "请先设置 Proton VPN 或下载服务器列表，完成任一项即可继续。建议先连接普通 WD，方便注册和下载。",
     'region_get_gate': "下载服务器列表",
     'region_unknown': "地区未知",
     'region_observed': "辅助节点地区（建连时）",
@@ -121,13 +121,13 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_remaining': "加密剩余 · 预估完成 {time}",
     'region_badge_manual': "手动",
     'region_clear_retry': "改用默认出口并重连",
-    'region_privacy': "按地区选择时，可能同时联系 Proton VPN 和 VPN Gate 志愿者节点，即使最终使用的是其他来源。",
+    'region_privacy': "按地区选择时，可能同时联系 Proton VPN 和志愿者节点，即使最终使用的是其他来源。",
     'region_direct_warp': "直连 WD",
     'region_explain_title': "直连 WD，出口位于所选地区",
     'region_explain_summary': "辅助节点仅用于建立连接，随后断开，不转发你的流量。",
     'region_explain_more': "工作原理",
     'region_step_setup':
-        "先借助辅助节点（内置 IPv6、Proton VPN 或 VPN Gate）建立 WD 连接，使 Cloudflare 分配该地区的出口。",
+        "先借助辅助节点（如内置 IPv6、Proton VPN）建立 WD 连接，使 Cloudflare 分配该地区的出口。",
     'region_step_migrate': "随后同一条 WD 连接迁回你的网络，直连 Cloudflare 官方端点。",
     'region_step_release': '辅助节点断开，WD 开始承载流量。随后核验出口地区，不符时自动切换到其他辅助节点并重新连接。',
     'region_vs_chain': "与链式代理相比",
@@ -154,7 +154,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "輔助節點",
     'region_manual': "手動指定",
     'region_automatic':
-        "同時嘗試可用的內建 IPv6、Proton VPN 和 VPN Gate 輔助節點，使用最先就緒的連線。每輪最多 5 個節點，最長 120 秒。",
+        "同時嘗試可用的內建 IPv6、Proton VPN 等輔助節點，使用最先就緒的連線。每輪最多 5 個節點，最長 120 秒。",
     'region_direct': "直接連線至此節點",
     'region_direct_warning': '直接連線時，節點能看到你的網路位址。關閉此選項可透過 MASQUE 連線。',
     'region_socks': "SOCKS5 需支援 UDP。本機代理可填寫 localhost。SOCKS5 密碼以明文傳送。",
@@ -164,7 +164,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_wrong_country': "沒有輔助節點能提供所選地區的 WD 出口，已停止連線。",
     'region_sources': "輔助節點來源",
     'region_setup':
-        "請先設定 Proton VPN 或下載 VPN Gate 伺服器清單，完成其中一項即可繼續。建議先連線至一般 WD，方便註冊和下載。",
+        "請先設定 Proton VPN 或下載伺服器清單，完成其中一項即可繼續。建議先連線至一般 WD，方便註冊和下載。",
     'region_get_gate': "下載伺服器清單",
     'region_unknown': "地區不明",
     'region_observed': "輔助節點地區（連線時）",
@@ -186,13 +186,13 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_remaining': "加密剩餘 · 預估完成 {time}",
     'region_badge_manual': "手動",
     'region_clear_retry': "改用預設出口並重新連線",
-    'region_privacy': "按地區選擇時，可能同時聯絡 Proton VPN 和 VPN Gate 志願者節點，即使最後使用的是其他來源。",
+    'region_privacy': "按地區選擇時，可能同時聯絡 Proton VPN 和志願者節點，即使最後使用的是其他來源。",
     'region_direct_warp': "直連 WD",
     'region_explain_title': "直連 WD，出口位於所選地區",
     'region_explain_summary': "輔助節點僅用於建立連線，隨後中斷，不轉送你的流量。",
     'region_explain_more': "運作方式",
     'region_step_setup':
-        "先透過輔助節點（內建 IPv6、Proton VPN 或 VPN Gate）建立 WD 連線，讓 Cloudflare 分配該地區的出口。",
+        "先透過輔助節點（如內建 IPv6、Proton VPN）建立 WD 連線，讓 Cloudflare 分配該地區的出口。",
     'region_step_migrate': "隨後同一條 WD 連線遷回你的網路，直連 Cloudflare 官方端點。",
     'region_step_release': '輔助節點中斷，WD 開始承載流量。隨後驗證出口地區，不符時自動切換到其他輔助節點並重新連線。',
     'region_vs_chain': "與鏈式代理相比",
@@ -219,7 +219,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "輔助節點",
     'region_manual': "手動指定",
     'region_automatic':
-        "同時嘗試可用的內置 IPv6、Proton VPN 和 VPN Gate 輔助節點，使用最先就緒的連線。每輪最多 5 個節點，最長 120 秒。",
+        "同時嘗試可用的內置 IPv6、Proton VPN 等輔助節點，使用最先就緒的連線。每輪最多 5 個節點，最長 120 秒。",
     'region_direct': "直接連接此節點",
     'region_direct_warning': '直接連線時節點可看到你的網絡地址。關閉此選項可經 MASQUE 連線。',
     'region_socks': "SOCKS5 須支援 UDP。本機代理可填寫 localhost。SOCKS5 密碼以明文傳送。",
@@ -229,7 +229,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_wrong_country': "沒有輔助節點能提供所選地區的 WD 出口，已停止連線。",
     'region_sources': "輔助節點來源",
     'region_setup':
-        "請先設定 Proton VPN 或下載 VPN Gate 伺服器清單，完成其中一項即可繼續。建議先連接一般 WD，方便註冊及下載。",
+        "請先設定 Proton VPN 或下載伺服器清單，完成其中一項即可繼續。建議先連接一般 WD，方便註冊及下載。",
     'region_get_gate': "下載伺服器清單",
     'region_unknown': "地區不明",
     'region_observed': "輔助節點地區（連線時）",
@@ -251,13 +251,13 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_remaining': "加密剩餘 · 預估完成 {time}",
     'region_badge_manual': "手動",
     'region_clear_retry': "改用預設出口並重新連線",
-    'region_privacy': "按地區選擇時，可能同時聯絡 Proton VPN 及 VPN Gate 義工節點，即使最後使用的是其他來源。",
+    'region_privacy': "按地區選擇時，可能同時聯絡 Proton VPN 及義工節點，即使最後使用的是其他來源。",
     'region_direct_warp': "直連 WD",
     'region_explain_title': "直連 WD，出口位於所選地區",
     'region_explain_summary': "輔助節點僅用於建立連線，隨後中斷，不會轉送你的流量。",
     'region_explain_more': "運作方式",
     'region_step_setup':
-        "先經輔助節點（內置 IPv6、Proton VPN 或 VPN Gate）建立 WD 連線，令 Cloudflare 分配該地區的出口。",
+        "先經輔助節點（如內置 IPv6、Proton VPN）建立 WD 連線，令 Cloudflare 分配該地區的出口。",
     'region_step_migrate': "隨後同一條 WD 連線轉回你的網絡，直連 Cloudflare 官方端點。",
     'region_step_release': '輔助節點中斷，WD 開始承載流量。隨後驗證出口地區，不符時自動切換到其他輔助節點並重新連線。',
     'region_vs_chain': "與鏈式代理相比",
@@ -284,7 +284,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "一時サーバー",
     'region_manual': "手動で選択",
     'region_automatic':
-        "利用可能な内蔵 IPv6、Proton VPN、VPN Gate の一時サーバーを同時に試し、最初に準備できた接続を使います。120 秒以内に最大 5 台を試します。",
+        "利用可能な内蔵 IPv6、Proton VPN などの一時サーバーを同時に試し、最初に準備できた接続を使います。120 秒以内に最大 5 台を試します。",
     'region_direct': "このサーバーに直接接続",
     'region_direct_warning':
         "直接接続するとサーバーにネットワークアドレスが伝わります。オフにすると MASQUE を経由します。",
@@ -296,7 +296,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_wrong_country': "選んだ国の WD 出口に到達できるサーバーがないため、接続を停止しました。",
     'region_sources': "サーバーの提供元",
     'region_setup':
-        "Proton VPN を設定するか、VPN Gate のサーバー一覧をダウンロードしてください。先に WD に接続すると登録やダウンロードが成功しやすくなります。",
+        "Proton VPN を設定するか、サーバー一覧をダウンロードしてください。先に WD に接続すると登録やダウンロードが成功しやすくなります。",
     'region_get_gate': "サーバー一覧をダウンロード",
     'region_unknown': "地域不明",
     'region_observed': "接続時のサーバー地域",
@@ -319,13 +319,13 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "手動",
     'region_clear_retry': "既定の出口で再接続",
     'region_privacy':
-        "国で指定すると、最終的に別の提供元が使われる場合でも、Proton VPN と VPN Gate のボランティアサーバーに同時に接続することがあります。",
+        "国で指定すると、最終的に別の提供元が使われる場合でも、Proton VPN とボランティアサーバーに同時に接続することがあります。",
     'region_direct_warp': "WD に直接接続",
     'region_explain_title': "WD に直接接続、出口は選んだ国に",
     'region_explain_summary': "一時サーバーは接続の確立を手伝うだけで、その後切断されます。通信を中継することはありません。",
     'region_explain_more': "仕組み",
     'region_step_setup':
-        "一時サーバー（内蔵 IPv6、Proton VPN、VPN Gate）を経由して WD 接続を開き、Cloudflare にその国の出口を割り当てさせます。",
+        "一時サーバー（内蔵 IPv6、Proton VPN など）を経由して WD 接続を開き、Cloudflare にその国の出口を割り当てさせます。",
     'region_step_migrate':
         "続いて同じ WD 接続をお使いのネットワークに戻し、Cloudflare の公式エンドポイントへ直接接続します。",
     'region_step_release':
@@ -355,7 +355,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "임시 서버",
     'region_manual': "수동 선택",
     'region_automatic':
-        "사용 가능한 내장 IPv6, Proton VPN, VPN Gate 임시 서버를 동시에 시도하고 가장 먼저 준비된 연결을 사용합니다. 120초 이내에 최대 5개 서버를 시도합니다.",
+        "사용 가능한 내장 IPv6, Proton VPN 등 임시 서버를 동시에 시도하고 가장 먼저 준비된 연결을 사용합니다. 120초 이내에 최대 5개 서버를 시도합니다.",
     'region_direct': "이 서버에 직접 연결",
     'region_direct_warning': "직접 연결하면 서버에 네트워크 주소가 노출됩니다. 끄면 MASQUE를 사용합니다.",
     'region_socks':
@@ -366,7 +366,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_wrong_country': "선택한 국가의 WD 출구로 이어지는 서버가 없어 연결을 중지했습니다.",
     'region_sources': "서버 출처",
     'region_setup':
-        "Proton VPN을 설정하거나 VPN Gate 서버 목록을 다운로드하세요. 먼저 WD에 연결하면 가입 및 다운로드에 도움이 됩니다.",
+        "Proton VPN을 설정하거나 서버 목록을 다운로드하세요. 먼저 WD에 연결하면 가입 및 다운로드에 도움이 됩니다.",
     'region_get_gate': "서버 목록 다운로드",
     'region_unknown': "지역 알 수 없음",
     'region_observed': "연결 시 서버 지역",
@@ -389,13 +389,13 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "수동",
     'region_clear_retry': "기본 출구로 다시 연결",
     'region_privacy':
-        "국가를 지정하면 최종적으로 다른 출처가 사용되더라도 Proton VPN과 VPN Gate 자원봉사 서버에 동시에 연결할 수 있습니다.",
+        "국가를 지정하면 최종적으로 다른 출처가 사용되더라도 Proton VPN과 자원봉사 서버에 동시에 연결할 수 있습니다.",
     'region_direct_warp': "WD에 직접 연결",
     'region_explain_title': "WD에 직접 연결, 선택한 국가에서 출구",
     'region_explain_summary': "임시 서버는 연결 설정만 돕고 곧 끊어지며 트래픽을 중계하지 않습니다.",
     'region_explain_more': "작동 방식",
     'region_step_setup':
-        "임시 서버(내장 IPv6, Proton VPN 또는 VPN Gate)를 통해 WD 연결을 열어 Cloudflare가 해당 국가의 출구를 할당하게 합니다.",
+        "임시 서버(내장 IPv6, Proton VPN 등)를 통해 WD 연결을 열어 Cloudflare가 해당 국가의 출구를 할당하게 합니다.",
     'region_step_migrate':
         "이어서 같은 WD 연결을 내 네트워크로 옮겨 Cloudflare 공식 엔드포인트에 직접 연결합니다.",
     'region_step_release':
@@ -427,7 +427,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Servidor temporal",
     'region_manual': "Elegir servidor",
     'region_automatic':
-        "Prueba en paralelo los servidores IPv6 integrados, Proton VPN y VPN Gate disponibles y usa la primera conexión lista. Hasta 5 servidores en 120 segundos.",
+        "Prueba en paralelo los servidores IPv6 integrados, Proton VPN y otros disponibles y usa la primera conexión lista. Hasta 5 servidores en 120 segundos.",
     'region_direct': "Conectar directamente con este servidor",
     'region_direct_warning':
         "El servidor verá tu dirección de red. Desactiva esta opción para usar MASQUE.",
@@ -440,7 +440,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Ningún servidor llevó a una salida de WD en el país elegido. Se detuvo la conexión.",
     'region_sources': "Fuentes de servidores",
     'region_setup':
-        "Configura Proton VPN o descarga la lista de VPN Gate. Conectarte primero a WD puede facilitar el registro y la descarga.",
+        "Configura Proton VPN o descarga la lista de servidores. Conectarte primero a WD puede facilitar el registro y la descarga.",
     'region_get_gate': "Descargar lista de servidores",
     'region_unknown': "Región desconocida",
     'region_observed': "Región del servidor al conectar",
@@ -465,7 +465,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manual",
     'region_clear_retry': "Usar la salida predeterminada y reconectar",
     'region_privacy':
-        "Al elegir un país, se puede contactar a la vez con Proton VPN y con servidores voluntarios de VPN Gate, aunque al final se use otra fuente.",
+        "Al elegir un país, se puede contactar a la vez con Proton VPN y con servidores voluntarios, aunque al final se use otra fuente.",
     'region_direct_warp': "Directo a WD",
     'region_explain_title':
         "Directo a WD, con salida en el país que elijas",
@@ -473,7 +473,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Los servidores temporales solo ayudan a establecer la conexión y luego se desconectan. Nunca transportan tu tráfico.",
     'region_explain_more': "Cómo funciona",
     'region_step_setup':
-        "Un servidor temporal (IPv6 integrado, Proton VPN o VPN Gate) abre la conexión WD para que Cloudflare asigne una salida en ese país.",
+        "Un servidor temporal (como IPv6 integrado o Proton VPN) abre la conexión WD para que Cloudflare asigne una salida en ese país.",
     'region_step_migrate':
         "Después, la misma conexión WD vuelve a tu red y se comunica directamente con el endpoint oficial de Cloudflare.",
     'region_step_release':
@@ -507,7 +507,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Servidor temporário",
     'region_manual': "Escolher servidor",
     'region_automatic':
-        "Testa em paralelo os servidores IPv6 integrados, Proton VPN e VPN Gate disponíveis e usa a primeira conexão pronta. Até 5 servidores em 120 segundos.",
+        "Testa em paralelo os servidores IPv6 integrados, Proton VPN e outros disponíveis e usa a primeira conexão pronta. Até 5 servidores em 120 segundos.",
     'region_direct': "Conectar diretamente a este servidor",
     'region_direct_warning':
         "O servidor verá seu endereço de rede. Desative para usar MASQUE.",
@@ -520,7 +520,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Nenhum servidor levou a uma saída do WD no país escolhido. A conexão foi interrompida.",
     'region_sources': "Fontes de servidores",
     'region_setup':
-        "Configure o Proton VPN ou baixe a lista do VPN Gate para continuar. Conectar-se primeiro ao WD pode facilitar o cadastro e o download.",
+        "Configure o Proton VPN ou baixe a lista de servidores para continuar. Conectar-se primeiro ao WD pode facilitar o cadastro e o download.",
     'region_get_gate': "Baixar lista de servidores",
     'region_unknown': "Região desconhecida",
     'region_observed': "Região do servidor ao conectar",
@@ -546,7 +546,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manual",
     'region_clear_retry': "Usar a saída padrão e reconectar",
     'region_privacy':
-        "Ao escolher um país, o app pode contatar ao mesmo tempo o Proton VPN e servidores voluntários do VPN Gate, mesmo que outra fonte seja usada no fim.",
+        "Ao escolher um país, o app pode contatar ao mesmo tempo o Proton VPN e servidores voluntários, mesmo que outra fonte seja usada no fim.",
     'region_direct_warp': "Direto ao WD",
     'region_explain_title':
         "Direto ao WD, com saída no país escolhido",
@@ -554,7 +554,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Os servidores temporários só ajudam a estabelecer a conexão e depois se desconectam. Nunca transportam seu tráfego.",
     'region_explain_more': "Como funciona",
     'region_step_setup':
-        "Um servidor temporário (IPv6 integrado, Proton VPN ou VPN Gate) abre a conexão WD para que a Cloudflare atribua uma saída nesse país.",
+        "Um servidor temporário (como IPv6 integrado ou Proton VPN) abre a conexão WD para que a Cloudflare atribua uma saída nesse país.",
     'region_step_migrate':
         "Em seguida, a mesma conexão WD volta para sua rede e fala diretamente com o endpoint oficial da Cloudflare.",
     'region_step_release':
@@ -588,7 +588,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Serveur temporaire",
     'region_manual': "Choisir un serveur",
     'region_automatic':
-        "Essaie en parallèle les serveurs IPv6 intégrés, Proton VPN et VPN Gate disponibles et utilise la première connexion prête. Jusqu’à 5 serveurs en 120 secondes.",
+        "Essaie en parallèle les serveurs IPv6 intégrés, Proton VPN et autres disponibles et utilise la première connexion prête. Jusqu’à 5 serveurs en 120 secondes.",
     'region_direct': "Connexion directe à ce serveur",
     'region_direct_warning':
         "Le serveur verra votre adresse réseau. Désactivez cette option pour utiliser MASQUE.",
@@ -601,7 +601,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Aucun serveur n’a mené à une sortie WD dans le pays choisi. Connexion interrompue.",
     'region_sources': "Sources des serveurs",
     'region_setup':
-        "Configurez Proton VPN ou téléchargez la liste VPN Gate pour continuer. Une connexion préalable à WD peut faciliter l’inscription et le téléchargement.",
+        "Configurez Proton VPN ou téléchargez la liste des serveurs pour continuer. Une connexion préalable à WD peut faciliter l’inscription et le téléchargement.",
     'region_get_gate': "Télécharger la liste des serveurs",
     'region_unknown': "Région inconnue",
     'region_observed': "Région du serveur à la connexion",
@@ -627,7 +627,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manuel",
     'region_clear_retry': "Utiliser la sortie par défaut et se reconnecter",
     'region_privacy':
-        "Choisir un pays peut contacter simultanément Proton VPN et des serveurs bénévoles VPN Gate, même si une autre source est finalement utilisée.",
+        "Choisir un pays peut contacter simultanément Proton VPN et des serveurs bénévoles, même si une autre source est finalement utilisée.",
     'region_direct_warp': "Directement vers WD",
     'region_explain_title':
         "Directement vers WD, avec une sortie dans le pays choisi",
@@ -635,7 +635,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Les serveurs temporaires aident seulement à établir la connexion, puis se déconnectent. Ils ne transportent jamais votre trafic.",
     'region_explain_more': "Fonctionnement",
     'region_step_setup':
-        "Un serveur temporaire (IPv6 intégré, Proton VPN ou VPN Gate) ouvre la connexion WD pour que Cloudflare attribue une sortie dans ce pays.",
+        "Un serveur temporaire (comme l’IPv6 intégré ou Proton VPN) ouvre la connexion WD pour que Cloudflare attribue une sortie dans ce pays.",
     'region_step_migrate':
         "La même connexion WD revient ensuite sur votre réseau et communique directement avec le point de terminaison officiel de Cloudflare.",
     'region_step_release':
@@ -669,7 +669,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Tijdelijke server",
     'region_manual': "Server kiezen",
     'region_automatic':
-        "Probeert beschikbare ingebouwde IPv6-, Proton VPN- en VPN Gate-servers tegelijk en gebruikt de eerste verbinding die klaar is. Maximaal 5 servers in 120 seconden.",
+        "Probeert beschikbare ingebouwde IPv6-, Proton VPN- en andere servers tegelijk en gebruikt de eerste verbinding die klaar is. Maximaal 5 servers in 120 seconden.",
     'region_direct': "Rechtstreeks verbinden met deze server",
     'region_direct_warning':
         "De server ziet je netwerkadres. Schakel dit uit om MASQUE te gebruiken.",
@@ -684,7 +684,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Geen enkele server leidde naar een WD-uitgang in het gekozen land. De verbinding is gestopt.",
     'region_sources': "Serverbronnen",
     'region_setup':
-        "Stel Proton VPN in of download de serverlijst van VPN Gate. Maak eerst verbinding met WD om het registreren en downloaden te vergemakkelijken.",
+        "Stel Proton VPN in of download de serverlijst. Maak eerst verbinding met WD om het registreren en downloaden te vergemakkelijken.",
     'region_get_gate': "Serverlijst downloaden",
     'region_unknown': "Regio onbekend",
     'region_observed': "Serverregio bij verbinding",
@@ -710,7 +710,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Handmatig",
     'region_clear_retry': "Standaarduitgang gebruiken en opnieuw verbinden",
     'region_privacy':
-        "Bij het kiezen van een land kunnen Proton VPN en vrijwillige VPN Gate-servers tegelijk worden benaderd, ook als uiteindelijk een andere bron wordt gebruikt.",
+        "Bij het kiezen van een land kunnen Proton VPN en vrijwillige servers tegelijk worden benaderd, ook als uiteindelijk een andere bron wordt gebruikt.",
     'region_direct_warp': "Rechtstreeks naar WD",
     'region_explain_title':
         "Rechtstreeks naar WD, met een uitgang in het gekozen land",
@@ -718,7 +718,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Tijdelijke servers helpen alleen de verbinding op te zetten en verbreken daarna. Ze vervoeren nooit je verkeer.",
     'region_explain_more': "Hoe het werkt",
     'region_step_setup':
-        "Een tijdelijke server (ingebouwde IPv6, Proton VPN of VPN Gate) opent de WD-verbinding, zodat Cloudflare een uitgang in dat land toewijst.",
+        "Een tijdelijke server (zoals ingebouwde IPv6 of Proton VPN) opent de WD-verbinding, zodat Cloudflare een uitgang in dat land toewijst.",
     'region_step_migrate':
         "Daarna gaat dezelfde WD-verbinding terug naar je netwerk en praat rechtstreeks met het officiële Cloudflare-eindpunt.",
     'region_step_release':
@@ -752,7 +752,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Geçici sunucu",
     'region_manual': "Sunucu seç",
     'region_automatic':
-        "Kullanılabilir yerleşik IPv6, Proton VPN ve VPN Gate sunucularını aynı anda dener ve ilk hazır olan bağlantıyı kullanır. 120 saniyede en fazla 5 sunucu.",
+        "Kullanılabilir yerleşik IPv6, Proton VPN ve diğer sunucuları aynı anda dener ve ilk hazır olan bağlantıyı kullanır. 120 saniyede en fazla 5 sunucu.",
     'region_direct': "Bu sunucuya doğrudan bağlan",
     'region_direct_warning':
         "Sunucu ağ adresinizi görebilir. MASQUE kullanmak için kapatın.",
@@ -765,7 +765,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Hiçbir sunucu seçilen ülkede bir WD çıkışı sağlamadı. Bağlantı durduruldu.",
     'region_sources': "Sunucu kaynakları",
     'region_setup':
-        "Devam etmek için Proton VPN’i ayarlayın veya VPN Gate sunucu listesini indirin. Önce WD’a bağlanmak kaydı ve indirmeyi kolaylaştırabilir.",
+        "Devam etmek için Proton VPN’i ayarlayın veya sunucu listesini indirin. Önce WD’a bağlanmak kaydı ve indirmeyi kolaylaştırabilir.",
     'region_get_gate': "Sunucu listesini indir",
     'region_unknown': "Bölge bilinmiyor",
     'region_observed': "Bağlantı anındaki sunucu bölgesi",
@@ -791,7 +791,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Elle",
     'region_clear_retry': "Varsayılan çıkışla yeniden bağlan",
     'region_privacy':
-        "Ülke seçildiğinde, sonunda başka bir kaynak kullanılsa bile Proton VPN ve gönüllü VPN Gate sunucularıyla aynı anda iletişim kurulabilir.",
+        "Ülke seçildiğinde, sonunda başka bir kaynak kullanılsa bile Proton VPN ve gönüllü sunucularla aynı anda iletişim kurulabilir.",
     'region_direct_warp': "Doğrudan WD'a",
     'region_explain_title':
         "Doğrudan WD'a, çıkış seçtiğiniz ülkede",
@@ -799,7 +799,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Geçici sunucular yalnızca bağlantının kurulmasına yardım eder, ardından bağlantıyı keser. Trafiğinizi asla taşımaz.",
     'region_explain_more': "Nasıl çalışır",
     'region_step_setup':
-        "Geçici bir sunucu (yerleşik IPv6, Proton VPN veya VPN Gate) WD bağlantısını açar; böylece Cloudflare o ülkede bir çıkış atar.",
+        "Geçici bir sunucu (yerleşik IPv6 veya Proton VPN gibi) WD bağlantısını açar; böylece Cloudflare o ülkede bir çıkış atar.",
     'region_step_migrate':
         "Ardından aynı WD bağlantısı ağınıza geri taşınır ve Cloudflare'ın resmi uç noktasıyla doğrudan konuşur.",
     'region_step_release':
@@ -833,7 +833,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Временный сервер",
     'region_manual': "Выбрать сервер",
     'region_automatic':
-        "Параллельно пробует доступные встроенные IPv6, серверы Proton VPN и VPN Gate и использует первое готовое подключение. До 5 серверов за 120 секунд.",
+        "Параллельно пробует доступные встроенные IPv6, серверы Proton VPN и другие и использует первое готовое подключение. До 5 серверов за 120 секунд.",
     'region_direct': "Подключаться к серверу напрямую",
     'region_direct_warning':
         "Сервер будет видеть ваш сетевой адрес. Отключите для подключения через MASQUE.",
@@ -846,7 +846,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Ни один сервер не дал выход WD в выбранной стране. Подключение остановлено.",
     'region_sources': "Источники серверов",
     'region_setup':
-        "Настройте Proton VPN или загрузите список VPN Gate. Если сначала подключиться к WD, регистрация и загрузка могут пройти проще.",
+        "Настройте Proton VPN или загрузите список серверов. Если сначала подключиться к WD, регистрация и загрузка могут пройти проще.",
     'region_get_gate': "Загрузить список серверов",
     'region_unknown': "Регион неизвестен",
     'region_observed': "Регион сервера при подключении",
@@ -872,7 +872,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Вручную",
     'region_clear_retry': "Выход по умолчанию и переподключение",
     'region_privacy':
-        "При выборе страны приложение может одновременно связываться с Proton VPN и волонтёрскими серверами VPN Gate, даже если в итоге используется другой источник.",
+        "При выборе страны приложение может одновременно связываться с Proton VPN и волонтёрскими серверами, даже если в итоге используется другой источник.",
     'region_direct_warp': "Напрямую к WD",
     'region_explain_title':
         "Напрямую к WD, с выходом в выбранной стране",
@@ -880,7 +880,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Временные серверы только помогают установить подключение и затем отключаются. Они никогда не передают ваш трафик.",
     'region_explain_more': "Как это работает",
     'region_step_setup':
-        "Временный сервер (встроенный IPv6, Proton VPN или VPN Gate) открывает подключение WD, чтобы Cloudflare назначил выход в этой стране.",
+        "Временный сервер (например, встроенный IPv6 или Proton VPN) открывает подключение WD, чтобы Cloudflare назначил выход в этой стране.",
     'region_step_migrate':
         'Затем то же подключение WD возвращается в вашу сеть и работает напрямую с официальной конечной точкой Cloudflare.',
     'region_step_release':
@@ -914,7 +914,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Temporärer Server",
     'region_manual': "Server wählen",
     'region_automatic':
-        "Testet verfügbare integrierte IPv6-, Proton-VPN- und VPN-Gate-Server parallel und nutzt die erste bereite Verbindung. Bis zu 5 Server in 120 Sekunden.",
+        "Testet verfügbare integrierte IPv6-, Proton-VPN- und andere Server parallel und nutzt die erste bereite Verbindung. Bis zu 5 Server in 120 Sekunden.",
     'region_direct': "Direkt mit diesem Server verbinden",
     'region_direct_warning':
         'Der Server sieht deine Netzwerkadresse. Für MASQUE deaktivieren.',
@@ -928,7 +928,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Kein Server führte zu einem WD-Ausgang im gewählten Land. Die Verbindung wurde beendet.",
     'region_sources': "Serverquellen",
     'region_setup':
-        "Richte Proton VPN ein oder lade die Serverliste von VPN Gate herunter. Eine vorherige Verbindung mit WD kann die Registrierung und den Download erleichtern.",
+        "Richte Proton VPN ein oder lade die Serverliste herunter. Eine vorherige Verbindung mit WD kann die Registrierung und den Download erleichtern.",
     'region_get_gate': "Serverliste herunterladen",
     'region_unknown': "Region unbekannt",
     'region_observed': "Serverregion beim Verbindungsaufbau",
@@ -954,7 +954,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manuell",
     'region_clear_retry': "Standardausgang verwenden und neu verbinden",
     'region_privacy':
-        "Bei der Länderwahl können Proton VPN und ehrenamtliche VPN-Gate-Server gleichzeitig kontaktiert werden, auch wenn am Ende eine andere Quelle genutzt wird.",
+        "Bei der Länderwahl können Proton VPN und ehrenamtliche Server gleichzeitig kontaktiert werden, auch wenn am Ende eine andere Quelle genutzt wird.",
     'region_direct_warp': "Direkt zu WD",
     'region_explain_title':
         "Direkt zu WD, mit Ausgang im gewählten Land",
@@ -962,7 +962,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Temporäre Server helfen nur beim Verbindungsaufbau und trennen sich dann. Sie transportieren nie deinen Datenverkehr.",
     'region_explain_more': "So funktioniert es",
     'region_step_setup':
-        "Ein temporärer Server (integriertes IPv6, Proton VPN oder VPN Gate) öffnet die WD-Verbindung, damit Cloudflare einen Ausgang in diesem Land zuweist.",
+        "Ein temporärer Server (etwa integriertes IPv6 oder Proton VPN) öffnet die WD-Verbindung, damit Cloudflare einen Ausgang in diesem Land zuweist.",
     'region_step_migrate':
         "Danach wechselt dieselbe WD-Verbindung zurück in dein Netzwerk und spricht direkt mit dem offiziellen Cloudflare-Endpunkt.",
     'region_step_release':
@@ -996,7 +996,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "سرور موقت",
     'region_manual': "انتخاب سرور",
     'region_automatic':
-        "سرورهای موجود IPv6 داخلی، Proton VPN و VPN Gate را هم‌زمان امتحان می‌کند و از نخستین اتصال آماده استفاده می‌کند. حداکثر ۵ سرور در ۱۲۰ ثانیه.",
+        "سرورهای موجود IPv6 داخلی، Proton VPN و سرورهای دیگر را هم‌زمان امتحان می‌کند و از نخستین اتصال آماده استفاده می‌کند. حداکثر ۵ سرور در ۱۲۰ ثانیه.",
     'region_direct': "اتصال مستقیم به این سرور",
     'region_direct_warning':
         "سرور نشانی شبکه شما را می‌بیند. برای استفاده از MASQUE این گزینه را خاموش کنید.",
@@ -1009,7 +1009,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "هیچ سروری به خروجی WD در کشور انتخابی نرسید. اتصال متوقف شد.",
     'region_sources': "منابع سرور",
     'region_setup':
-        "برای ادامه، Proton VPN را راه‌اندازی کنید یا فهرست سرورهای VPN Gate را بگیرید. اتصال اولیه به WD می‌تواند ثبت‌نام و دریافت فهرست را آسان‌تر کند.",
+        "برای ادامه، Proton VPN را راه‌اندازی کنید یا فهرست سرورها را بگیرید. اتصال اولیه به WD می‌تواند ثبت‌نام و دریافت فهرست را آسان‌تر کند.",
     'region_get_gate': "دریافت فهرست سرورها",
     'region_unknown': "منطقه نامشخص",
     'region_observed': "منطقهٔ سرور هنگام اتصال",
@@ -1035,7 +1035,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "دستی",
     'region_clear_retry': "استفاده از خروجی پیش‌فرض و اتصال دوباره",
     'region_privacy':
-        "با انتخاب کشور، ممکن است هم‌زمان با Proton VPN و سرورهای داوطلب VPN Gate تماس گرفته شود، حتی اگر در نهایت منبع دیگری استفاده شود.",
+        "با انتخاب کشور، ممکن است هم‌زمان با Proton VPN و سرورهای داوطلب تماس گرفته شود، حتی اگر در نهایت منبع دیگری استفاده شود.",
     'region_direct_warp': "اتصال مستقیم به WD",
     'region_explain_title':
         "اتصال مستقیم به WD، با خروجی در کشور انتخابی",
@@ -1043,7 +1043,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "سرورهای موقت فقط به برقراری اتصال کمک می‌کنند و سپس قطع می‌شوند. آن‌ها هرگز ترافیک شما را منتقل نمی‌کنند.",
     'region_explain_more': "نحوه کار",
     'region_step_setup':
-        "یک سرور موقت (IPv6 داخلی، Proton VPN یا VPN Gate) اتصال WD را باز می‌کند تا Cloudflare خروجی آن کشور را اختصاص دهد.",
+        "یک سرور موقت (IPv6 داخلی، Proton VPN و مانند آن) اتصال WD را باز می‌کند تا Cloudflare خروجی آن کشور را اختصاص دهد.",
     'region_step_migrate':
         "سپس همان اتصال WD به شبکه شما برمی‌گردد و مستقیم با نقطه پایانی رسمی Cloudflare کار می‌کند.",
     'region_step_release':
@@ -1077,7 +1077,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "خادم مؤقت",
     'region_manual': "اختيار خادم",
     'region_automatic':
-        "يجرّب بالتوازي خوادم IPv6 المدمجة وProton VPN وVPN Gate المتاحة، ويستخدم أول اتصال جاهز. حتى 5 خوادم خلال 120 ثانية.",
+        "يجرّب بالتوازي خوادم IPv6 المدمجة وProton VPN وغيرها المتاحة، ويستخدم أول اتصال جاهز. حتى 5 خوادم خلال 120 ثانية.",
     'region_direct': "اتصال مباشر بهذا الخادم",
     'region_direct_warning':
         "سيرى الخادم عنوان شبكتك. عطّل الخيار لاستخدام MASQUE.",
@@ -1090,7 +1090,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         'لم يصل أي خادم إلى مخرج WD في البلد المختار. توقف الاتصال.',
     'region_sources': "مصادر الخوادم",
     'region_setup':
-        "أعدّ Proton VPN أو نزّل قائمة خوادم VPN Gate للمتابعة. قد يساعد الاتصال أولًا بشبكة WD في التسجيل والتنزيل.",
+        "أعدّ Proton VPN أو نزّل قائمة الخوادم للمتابعة. قد يساعد الاتصال أولًا بشبكة WD في التسجيل والتنزيل.",
     'region_get_gate': "تنزيل قائمة الخوادم",
     'region_unknown': "المنطقة غير معروفة",
     'region_observed': "منطقة الخادم عند الاتصال",
@@ -1114,7 +1114,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "يدوي",
     'region_clear_retry': "استخدام المخرج الافتراضي وإعادة الاتصال",
     'region_privacy':
-        'عند اختيار بلد، قد يتم الاتصال بخوادم Proton VPN وخوادم VPN Gate التطوعية في الوقت نفسه، حتى لو استُخدم مصدر آخر في النهاية.',
+        'عند اختيار بلد، قد يتم الاتصال بخوادم Proton VPN والخوادم التطوعية في الوقت نفسه، حتى لو استُخدم مصدر آخر في النهاية.',
     'region_direct_warp': "اتصال مباشر بـ WD",
     'region_explain_title':
         'اتصال مباشر بـ WD، مع مخرج في البلد الذي تختاره',
@@ -1122,7 +1122,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "تساعد الخوادم المؤقتة فقط في إنشاء الاتصال ثم تنقطع، ولا تنقل حركة مرورك أبدًا.",
     'region_explain_more': "طريقة العمل",
     'region_step_setup':
-        'يفتح خادم مؤقت (IPv6 المدمج أو Proton VPN أو VPN Gate) اتصال WD لكي تخصص Cloudflare مخرجًا في ذلك البلد.',
+        'يفتح خادم مؤقت (IPv6 المدمج أو Proton VPN مثلًا) اتصال WD لكي تخصص Cloudflare مخرجًا في ذلك البلد.',
     'region_step_migrate':
         "بعد ذلك يعود اتصال WD نفسه إلى شبكتك ويتواصل مباشرة مع نقطة النهاية الرسمية لـ Cloudflare.",
     'region_step_release':
@@ -1156,7 +1156,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Server sementara",
     'region_manual': "Pilih server",
     'region_automatic':
-        "Mencoba server IPv6 bawaan, Proton VPN, dan VPN Gate yang tersedia secara paralel, lalu memakai koneksi pertama yang siap. Hingga 5 server dalam 120 detik.",
+        "Mencoba server IPv6 bawaan, Proton VPN, dan server lain yang tersedia secara paralel, lalu memakai koneksi pertama yang siap. Hingga 5 server dalam 120 detik.",
     'region_direct': "Hubungkan langsung ke server ini",
     'region_direct_warning':
         "Server dapat melihat alamat jaringan Anda. Nonaktifkan untuk menggunakan MASQUE.",
@@ -1170,7 +1170,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         'Tidak ada server yang mengarah ke pintu keluar WD di negara pilihan. Koneksi dihentikan.',
     'region_sources': "Sumber server",
     'region_setup':
-        "Siapkan Proton VPN atau unduh daftar server VPN Gate. Menghubungkan WD terlebih dahulu dapat mempermudah pendaftaran dan pengunduhan.",
+        "Siapkan Proton VPN atau unduh daftar server. Menghubungkan WD terlebih dahulu dapat mempermudah pendaftaran dan pengunduhan.",
     'region_get_gate': "Unduh daftar server",
     'region_unknown': "Wilayah tidak diketahui",
     'region_observed': "Wilayah server saat terhubung",
@@ -1196,7 +1196,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manual",
     'region_clear_retry': 'Gunakan pintu keluar default dan sambungkan ulang',
     'region_privacy':
-        "Saat memilih negara, aplikasi dapat menghubungi Proton VPN dan server sukarelawan VPN Gate secara bersamaan, meskipun sumber lain yang akhirnya dipakai.",
+        "Saat memilih negara, aplikasi dapat menghubungi Proton VPN dan server sukarelawan secara bersamaan, meskipun sumber lain yang akhirnya dipakai.",
     'region_direct_warp': "Langsung ke WD",
     'region_explain_title':
         'Langsung ke WD, dengan pintu keluar di negara pilihan',
@@ -1204,7 +1204,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Server sementara hanya membantu membuat koneksi, lalu terputus. Server ini tidak pernah membawa lalu lintas Anda.",
     'region_explain_more': "Cara kerja",
     'region_step_setup':
-        'Server sementara (IPv6 bawaan, Proton VPN, atau VPN Gate) membuka koneksi WD agar Cloudflare memberikan pintu keluar di negara itu.',
+        'Server sementara (seperti IPv6 bawaan atau Proton VPN) membuka koneksi WD agar Cloudflare memberikan pintu keluar di negara itu.',
     'region_step_migrate':
         "Koneksi WD yang sama lalu kembali ke jaringan Anda dan berkomunikasi langsung dengan endpoint resmi Cloudflare.",
     'region_step_release':
@@ -1239,7 +1239,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Server temporaneo",
     'region_manual': "Scegli server",
     'region_automatic':
-        "Prova in parallelo i server IPv6 integrati, Proton VPN e VPN Gate disponibili e usa la prima connessione pronta. Fino a 5 server in 120 secondi.",
+        "Prova in parallelo i server IPv6 integrati, Proton VPN e altri disponibili e usa la prima connessione pronta. Fino a 5 server in 120 secondi.",
     'region_direct': "Connessione diretta al server",
     'region_direct_warning':
         "Il server vedrà il tuo indirizzo di rete. Disattiva per usare MASQUE.",
@@ -1253,7 +1253,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Nessun server ha portato a un’uscita WD nel paese scelto. Connessione interrotta.",
     'region_sources': "Origini dei server",
     'region_setup':
-        "Configura Proton VPN o scarica l’elenco dei server VPN Gate per continuare. Connettersi prima a WD può facilitare la registrazione e il download.",
+        "Configura Proton VPN o scarica l’elenco dei server per continuare. Connettersi prima a WD può facilitare la registrazione e il download.",
     'region_get_gate': "Scarica elenco server",
     'region_unknown': "Regione sconosciuta",
     'region_observed': "Regione del server alla connessione",
@@ -1279,7 +1279,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Manuale",
     'region_clear_retry': "Usa l’uscita predefinita e riconnetti",
     'region_privacy':
-        "Scegliendo un paese, si possono contattare contemporaneamente Proton VPN e server volontari di VPN Gate, anche se alla fine viene usata un’altra fonte.",
+        "Scegliendo un paese, si possono contattare contemporaneamente Proton VPN e server volontari, anche se alla fine viene usata un’altra fonte.",
     'region_direct_warp': "Direttamente a WD",
     'region_explain_title':
         "Direttamente a WD, con uscita nel paese scelto",
@@ -1287,7 +1287,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "I server temporanei aiutano solo a stabilire la connessione e poi si disconnettono. Non trasportano mai il tuo traffico.",
     'region_explain_more': "Come funziona",
     'region_step_setup':
-        "Un server temporaneo (IPv6 integrato, Proton VPN o VPN Gate) apre la connessione WD, così Cloudflare assegna un’uscita in quel paese.",
+        "Un server temporaneo (come IPv6 integrato o Proton VPN) apre la connessione WD, così Cloudflare assegna un’uscita in quel paese.",
     'region_step_migrate':
         "La stessa connessione WD torna poi sulla tua rete e comunica direttamente con l’endpoint ufficiale di Cloudflare.",
     'region_step_release':
@@ -1321,7 +1321,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Serwer tymczasowy",
     'region_manual': "Wybierz serwer",
     'region_automatic':
-        "Równolegle próbuje dostępnych wbudowanych serwerów IPv6, Proton VPN i VPN Gate i używa pierwszego gotowego połączenia. Do 5 serwerów w 120 sekund.",
+        "Równolegle próbuje dostępnych wbudowanych serwerów IPv6, Proton VPN i innych i używa pierwszego gotowego połączenia. Do 5 serwerów w 120 sekund.",
     'region_direct': "Połącz z serwerem bezpośrednio",
     'region_direct_warning':
         "Serwer zobaczy Twój adres sieciowy. Wyłącz, aby używać MASQUE.",
@@ -1334,7 +1334,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Żaden serwer nie prowadził do wyjścia WD w wybranym kraju. Połączenie przerwano.",
     'region_sources': "Źródła serwerów",
     'region_setup':
-        "Skonfiguruj Proton VPN lub pobierz listę serwerów VPN Gate. Wcześniejsze połączenie z WD może ułatwić rejestrację i pobieranie.",
+        "Skonfiguruj Proton VPN lub pobierz listę serwerów. Wcześniejsze połączenie z WD może ułatwić rejestrację i pobieranie.",
     'region_get_gate': "Pobierz listę serwerów",
     'region_unknown': "Nieznany region",
     'region_observed': "Region serwera podczas łączenia",
@@ -1360,7 +1360,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Ręcznie",
     'region_clear_retry': "Użyj domyślnego wyjścia i połącz ponownie",
     'region_privacy':
-        "Przy wyborze kraju aplikacja może jednocześnie łączyć się z Proton VPN i wolontariackimi serwerami VPN Gate, nawet jeśli ostatecznie zostanie użyte inne źródło.",
+        "Przy wyborze kraju aplikacja może jednocześnie łączyć się z Proton VPN i wolontariackimi serwerami, nawet jeśli ostatecznie zostanie użyte inne źródło.",
     'region_direct_warp': "Bezpośrednio do WD",
     'region_explain_title':
         "Bezpośrednio do WD, z wyjściem w wybranym kraju",
@@ -1368,7 +1368,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Serwery tymczasowe tylko pomagają nawiązać połączenie, a potem się rozłączają. Nigdy nie przenoszą Twojego ruchu.",
     'region_explain_more': "Jak to działa",
     'region_step_setup':
-        "Serwer tymczasowy (wbudowane IPv6, Proton VPN lub VPN Gate) otwiera połączenie WD, aby Cloudflare przydzielił wyjście w tym kraju.",
+        "Serwer tymczasowy (np. wbudowane IPv6 lub Proton VPN) otwiera połączenie WD, aby Cloudflare przydzielił wyjście w tym kraju.",
     'region_step_migrate':
         "Następnie to samo połączenie WD wraca do Twojej sieci i komunikuje się bezpośrednio z oficjalnym punktem końcowym Cloudflare.",
     'region_step_release':
@@ -1402,7 +1402,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "เซิร์ฟเวอร์ชั่วคราว",
     'region_manual': "เลือกเซิร์ฟเวอร์",
     'region_automatic':
-        "ลองเซิร์ฟเวอร์ IPv6 ในตัว, Proton VPN และ VPN Gate ที่ใช้ได้พร้อมกัน แล้วใช้การเชื่อมต่อแรกที่พร้อม สูงสุด 5 เซิร์ฟเวอร์ภายใน 120 วินาที",
+        "ลองเซิร์ฟเวอร์ IPv6 ในตัว, Proton VPN และอื่น ๆ ที่ใช้ได้พร้อมกัน แล้วใช้การเชื่อมต่อแรกที่พร้อม สูงสุด 5 เซิร์ฟเวอร์ภายใน 120 วินาที",
     'region_direct': "เชื่อมต่อเซิร์ฟเวอร์นี้โดยตรง",
     'region_direct_warning':
         "เซิร์ฟเวอร์จะเห็นที่อยู่เครือข่ายของคุณ ปิดตัวเลือกนี้เพื่อใช้ MASQUE",
@@ -1415,7 +1415,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         'ไม่มีเซิร์ฟเวอร์ที่ให้ทางออก WD ในประเทศที่เลือก จึงหยุดการเชื่อมต่อ',
     'region_sources': "แหล่งเซิร์ฟเวอร์",
     'region_setup':
-        "ตั้งค่า Proton VPN หรือดาวน์โหลดรายชื่อเซิร์ฟเวอร์ VPN Gate เพื่อดำเนินการต่อ การเชื่อมต่อ WD ก่อนอาจช่วยให้ลงทะเบียนและดาวน์โหลดได้ง่ายขึ้น",
+        "ตั้งค่า Proton VPN หรือดาวน์โหลดรายชื่อเซิร์ฟเวอร์ เพื่อดำเนินการต่อ การเชื่อมต่อ WD ก่อนอาจช่วยให้ลงทะเบียนและดาวน์โหลดได้ง่ายขึ้น",
     'region_get_gate': "ดาวน์โหลดรายชื่อเซิร์ฟเวอร์",
     'region_unknown': "ไม่ทราบภูมิภาค",
     'region_observed': "ภูมิภาคของเซิร์ฟเวอร์ขณะเชื่อมต่อ",
@@ -1440,7 +1440,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "ด้วยตนเอง",
     'region_clear_retry': 'ใช้ทางออกเริ่มต้นแล้วเชื่อมต่อใหม่',
     'region_privacy':
-        "เมื่อเลือกประเทศ แอปอาจติดต่อ Proton VPN และเซิร์ฟเวอร์อาสาสมัครของ VPN Gate พร้อมกัน แม้สุดท้ายจะใช้แหล่งอื่น",
+        "เมื่อเลือกประเทศ แอปอาจติดต่อ Proton VPN และเซิร์ฟเวอร์อาสาสมัคร พร้อมกัน แม้สุดท้ายจะใช้แหล่งอื่น",
     'region_direct_warp': "เชื่อมต่อ WD โดยตรง",
     'region_explain_title':
         'เชื่อมต่อ WD โดยตรง พร้อมทางออกในประเทศที่เลือก',
@@ -1448,7 +1448,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "เซิร์ฟเวอร์ชั่วคราวช่วยแค่ตั้งค่าการเชื่อมต่อแล้วตัดการเชื่อมต่อ และไม่เคยรับส่งข้อมูลของคุณ",
     'region_explain_more': "วิธีการทำงาน",
     'region_step_setup':
-        'เซิร์ฟเวอร์ชั่วคราว (IPv6 ในตัว, Proton VPN หรือ VPN Gate) เปิดการเชื่อมต่อ WD เพื่อให้ Cloudflare กำหนดทางออกในประเทศนั้น',
+        'เซิร์ฟเวอร์ชั่วคราว (เช่น IPv6 ในตัว หรือ Proton VPN) เปิดการเชื่อมต่อ WD เพื่อให้ Cloudflare กำหนดทางออกในประเทศนั้น',
     'region_step_migrate':
         "จากนั้นการเชื่อมต่อ WD เดิมจะย้ายกลับมายังเครือข่ายของคุณและเชื่อมต่อกับปลายทางทางการของ Cloudflare โดยตรง",
     'region_step_release':
@@ -1482,7 +1482,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Тимчасовий сервер",
     'region_manual': "Вибрати сервер",
     'region_automatic':
-        "Паралельно пробує доступні вбудовані IPv6, сервери Proton VPN і VPN Gate та використовує перше готове підключення. До 5 серверів за 120 секунд.",
+        "Паралельно пробує доступні вбудовані IPv6, сервери Proton VPN та інші та використовує перше готове підключення. До 5 серверів за 120 секунд.",
     'region_direct': "Підключатися до сервера напряму",
     'region_direct_warning':
         "Сервер бачитиме вашу мережеву адресу. Вимкніть для використання MASQUE.",
@@ -1495,7 +1495,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Жоден сервер не дав вихід WD у вибраній країні. З’єднання припинено.",
     'region_sources': "Джерела серверів",
     'region_setup':
-        "Налаштуйте Proton VPN або завантажте список серверів VPN Gate. Якщо спочатку підключитися до WD, реєстрація й завантаження можуть пройти легше.",
+        "Налаштуйте Proton VPN або завантажте список серверів. Якщо спочатку підключитися до WD, реєстрація й завантаження можуть пройти легше.",
     'region_get_gate': "Завантажити список серверів",
     'region_unknown': "Регіон невідомий",
     'region_observed': "Регіон сервера під час підключення",
@@ -1521,7 +1521,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Вручну",
     'region_clear_retry': "Типовий вихід і повторне підключення",
     'region_privacy':
-        "Під час вибору країни застосунок може одночасно звертатися до Proton VPN і волонтерських серверів VPN Gate, навіть якщо зрештою використано інше джерело.",
+        "Під час вибору країни застосунок може одночасно звертатися до Proton VPN і волонтерських серверів, навіть якщо зрештою використано інше джерело.",
     'region_direct_warp': "Напряму до WD",
     'region_explain_title':
         "Напряму до WD, з виходом у вибраній країні",
@@ -1529,7 +1529,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Тимчасові сервери лише допомагають встановити підключення, а потім відключаються. Вони ніколи не передають ваш трафік.",
     'region_explain_more': "Як це працює",
     'region_step_setup':
-        "Тимчасовий сервер (вбудований IPv6, Proton VPN або VPN Gate) відкриває підключення WD, щоб Cloudflare призначив вихід у цій країні.",
+        "Тимчасовий сервер (вбудований IPv6, Proton VPN тощо) відкриває підключення WD, щоб Cloudflare призначив вихід у цій країні.",
     'region_step_migrate':
         'Потім те саме підключення WD повертається у вашу мережу й працює напряму з офіційною кінцевою точкою Cloudflare.',
     'region_step_release':
@@ -1563,7 +1563,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_helper': "Máy chủ tạm thời",
     'region_manual': "Chọn máy chủ",
     'region_automatic':
-        "Thử song song các máy chủ IPv6 tích hợp, Proton VPN và VPN Gate hiện có, rồi dùng kết nối đầu tiên sẵn sàng. Tối đa 5 máy chủ trong 120 giây.",
+        "Thử song song các máy chủ IPv6 tích hợp, Proton VPN và máy chủ khác hiện có, rồi dùng kết nối đầu tiên sẵn sàng. Tối đa 5 máy chủ trong 120 giây.",
     'region_direct': "Kết nối trực tiếp tới máy chủ này",
     'region_direct_warning':
         "Máy chủ sẽ thấy địa chỉ mạng của bạn. Tắt để dùng MASQUE.",
@@ -1576,7 +1576,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         'Không có máy chủ nào dẫn tới lối ra WD ở quốc gia đã chọn. Đã dừng kết nối.',
     'region_sources': "Nguồn máy chủ",
     'region_setup':
-        "Thiết lập Proton VPN hoặc tải danh sách máy chủ VPN Gate để tiếp tục. Kết nối WD trước có thể giúp đăng ký và tải xuống dễ hơn.",
+        "Thiết lập Proton VPN hoặc tải danh sách máy chủ để tiếp tục. Kết nối WD trước có thể giúp đăng ký và tải xuống dễ hơn.",
     'region_get_gate': "Tải danh sách máy chủ",
     'region_unknown': "Chưa rõ khu vực",
     'region_observed': "Khu vực máy chủ khi kết nối",
@@ -1601,7 +1601,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
     'region_badge_manual': "Thủ công",
     'region_clear_retry': 'Dùng lối ra mặc định và kết nối lại',
     'region_privacy':
-        "Khi chọn quốc gia, ứng dụng có thể liên hệ đồng thời Proton VPN và các máy chủ tình nguyện của VPN Gate, kể cả khi cuối cùng dùng nguồn khác.",
+        "Khi chọn quốc gia, ứng dụng có thể liên hệ đồng thời Proton VPN và các máy chủ tình nguyện, kể cả khi cuối cùng dùng nguồn khác.",
     'region_direct_warp': "Kết nối thẳng tới WD",
     'region_explain_title':
         'Kết nối thẳng tới WD, lối ra ở quốc gia bạn chọn',
@@ -1609,7 +1609,7 @@ const kExitRegionCatalogs = <String, Map<String, String>>{
         "Máy chủ tạm thời chỉ giúp thiết lập kết nối rồi ngắt. Chúng không bao giờ chuyển lưu lượng của bạn.",
     'region_explain_more': "Cách hoạt động",
     'region_step_setup':
-        'Một máy chủ tạm thời (IPv6 tích hợp, Proton VPN hoặc VPN Gate) mở kết nối WD để Cloudflare cấp lối ra ở quốc gia đó.',
+        'Một máy chủ tạm thời (IPv6 tích hợp, Proton VPN chẳng hạn) mở kết nối WD để Cloudflare cấp lối ra ở quốc gia đó.',
     'region_step_migrate':
         "Sau đó chính kết nối WD này chuyển về mạng của bạn và giao tiếp trực tiếp với điểm cuối chính thức của Cloudflare.",
     'region_step_release':

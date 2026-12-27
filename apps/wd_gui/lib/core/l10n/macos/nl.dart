@@ -56,7 +56,7 @@ const kMacDesktopNl = <String, String>{
   "macos_proxy_failed":
       "De systeemproxy kon niet worden ingesteld. Controleer de actieve netwerkvoorziening en probeer het opnieuw.",
   "macos_warp_connection_required":
-      "De VPN-beveiliging is nog actief. Probeer de verbinding opnieuw te verbreken en vernieuw VPN Gate. De tijdelijke WD-verbinding behoudt je opgeslagen keteninstellingen.",
+      "De VPN-beveiliging is nog actief. Probeer de verbinding opnieuw te verbreken en vernieuw de serverlijst. De tijdelijke WD-verbinding behoudt je opgeslagen keteninstellingen.",
   "macos_output_unavailable":
       "Controleer de beschikbaarheid van TUN via Instellingen → macOS-achtergrondvoorziening.",
   "macos_proxy_unavailable":

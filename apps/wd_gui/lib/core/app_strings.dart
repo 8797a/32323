@@ -52,7 +52,7 @@ class AppStrings {
       : account.name;
 
   String get vpnGateUnsupported =>
-      get('l4_unsupported').replaceAll('L4', 'VPN Gate');
+      (kChainCatalogs[catalogId] ?? kChainEn)['unsupported']!;
 
   String? windowsRecoveryError(String? code, {String? details}) {
     final message =

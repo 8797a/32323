@@ -7,7 +7,9 @@ import 'package:lucide_icons_flutter/lucide_icons.dart';
 
 import '../core/wd_theme.dart';
 import '../models/app_models.dart';
+import '../state/account_controller.dart';
 import '../state/app_controller.dart';
+import '../widgets/account_cover.dart';
 import '../widgets/animated_index_stack.dart';
 import '../widgets/controller_selector.dart';
 import '../widgets/desktop_shortcuts.dart';
@@ -15,6 +17,7 @@ import '../widgets/section_navigator.dart';
 import '../widgets/tv_input_scope.dart';
 import '../widgets/tv_shell_navigation.dart';
 import '../widgets/wd_logo.dart';
+import 'account_screen.dart';
 import 'appearance_screen.dart';
 import 'exit_screen.dart';
 import 'home_screen.dart';
@@ -309,6 +312,25 @@ class _ShellScreenState extends State<ShellScreen> {
     }
   }
 
+  /// Opens the account page on the Settings section, keeping the rail.
+  Future<void> _openAccount(AccountController account) async {
+    if (!await _selectSection(AppSection.settings) || !mounted) return;
+    unawaited(account.refresh());
+    WidgetsBinding.instance.addPostFrameCallback((_) async {
+      final section = _sectionNavigators[AppSection.settings]?.currentState;
+      if (section == null || !await section.closeSubpages() || !mounted) return;
+      unawaited(
+        section.navigator?.push(
+          MaterialPageRoute<void>(
+            builder: (_) =>
+                AccountScreen(controller: controller, account: account),
+          ),
+        ),
+      );
+    });
+    WidgetsBinding.instance.ensureVisualUpdate();
+  }
+
   final _destinationKeys = <AppSection, GlobalKey<TooltipState>>{
     for (final section in AppSection.values) section: GlobalKey<TooltipState>(),
   };
@@ -509,13 +531,28 @@ class _ShellScreenState extends State<ShellScreen> {
                 child: Row(
                   children: <Widget>[
                     if (useRail) ...<Widget>[
-                      Focus(
-                        canRequestFocus: false,
-                        onKeyEvent: (_, event) =>
-                            _handleNavigationKey(event, vertical: true),
-                        child: rail(
-                          (index) => unawaited(_selectSection(sections[index])),
-                        ),
+                      Column(
+                        crossAxisAlignment: CrossAxisAlignment.start,
+                        children: <Widget>[
+                          Expanded(
+                            child: Focus(
+                              canRequestFocus: false,
+                              onKeyEvent: (_, event) =>
+                                  _handleNavigationKey(event, vertical: true),
+                              child: rail(
+                                (index) => unawaited(
+                                  _selectSection(sections[index]),
+                                ),
+                              ),
+                            ),
+                          ),
+                          _RailAvatar(
+                            extended: extended,
+                            account: AccountScope.maybeOf(context),
+                            onOpen: (account) =>
+                                unawaited(_openAccount(account)),
+                          ),
+                        ],
                       ),
                       VerticalDivider(
                         width: 1,
@@ -636,6 +673,45 @@ class _RailLeading extends StatelessWidget {
               ),
             ),
           ],
+        ),
+      ),
+    );
+  }
+}
+
+/// The user avatar at the foot of the rail, on the destination icons' axis.
+class _RailAvatar extends StatelessWidget {
+  const _RailAvatar({
+    required this.extended,
+    required this.account,
+    required this.onOpen,
+  });
+
+  final bool extended;
+  final AccountController? account;
+  final ValueChanged<AccountController> onOpen;
+
+  @override
+  Widget build(BuildContext context) {
+    final current = account;
+    return Padding(
+      padding: EdgeInsetsDirectional.only(
+        start: extended ? _destinationPadding.left : 0,
+        bottom: 24,
+      ),
+      child: SizedBox(
+        width: _railMinWidth,
+        child: Center(
+          child: InkWell(
+            key: const ValueKey('shell-user-avatar'),
+            customBorder: const CircleBorder(),
+            onTap: current == null ? null : () => onOpen(current),
+            child: AccountAvatar(
+              size: 40,
+              name: current?.user?.name,
+              icon: LucideIcons.userRound,
+            ),
+          ),
         ),
       ),
     );

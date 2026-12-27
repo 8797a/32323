@@ -55,7 +55,7 @@ const kMacDesktopEs = <String, String>{
   "macos_proxy_failed":
       "No se pudo aplicar el proxy del sistema. Comprueba el servicio de red activo y vuelve a intentarlo.",
   "macos_warp_connection_required":
-      "La protección VPN sigue activa. Intenta desconectar de nuevo y actualiza VPN Gate. La conexión WD temporal conserva los ajustes de cadena guardados.",
+      "La protección VPN sigue activa. Intenta desconectar de nuevo y actualiza la lista de servidores. La conexión WD temporal conserva los ajustes de cadena guardados.",
   "macos_output_unavailable":
       "Comprueba la disponibilidad de TUN en Ajustes → Servicio en segundo plano de macOS.",
   "macos_proxy_unavailable":

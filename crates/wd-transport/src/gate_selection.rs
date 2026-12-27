@@ -187,7 +187,7 @@ where
                 attempt,
                 total,
                 ?reason,
-                "VPN Gate node failed; continuing with the next one"
+                "chain node failed; continuing with the next one"
             );
             status.send_modify(|s| s.attempt_failures.push(reason));
             break;

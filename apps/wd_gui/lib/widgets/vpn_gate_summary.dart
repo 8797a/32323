@@ -141,7 +141,7 @@ class VpnGateSelectionBar extends StatelessWidget {
               mainAxisSize: MainAxisSize.min,
               children: [
                 Text(
-                  '${strings.chain('draft')}: VPN Gate',
+                  strings.chain('draft'),
                   style: theme.textTheme.labelLarge,
                 ),
                 const SizedBox(height: 2),

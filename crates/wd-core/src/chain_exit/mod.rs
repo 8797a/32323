@@ -54,7 +54,7 @@ impl ChainSource {
             Self::WireguardCustom => "WireGuard",
             Self::WarpWireguard => "WARP via WireGuard",
             Self::ProtonVpn => "Proton VPN",
-            Self::VpnGate => "VPN Gate",
+            Self::VpnGate => "Server list",
             Self::HttpProxy => "HTTP",
             Self::Socks5Proxy => "SOCKS5",
         }

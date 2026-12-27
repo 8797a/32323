@@ -44,7 +44,7 @@ jobs:
         working-directory: apps/wd_gui
         run: |
           flutter pub get --enforce-lockfile
-          flutter build windows --release
+          flutter build windows --release "--dart-define=WD_RELAY_URL=${{ vars.WD_RELAY_URL }}"
 
       - name: Package
         shell: pwsh

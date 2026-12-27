@@ -1031,7 +1031,7 @@ Map<String, Object?> _decodeVpnGate(_ProtoReader reader, String kind) {
         _ => 16,
       };
       if (list.length > limit) {
-        throw const FormatException('VPN Gate metadata exceeds its bound');
+        throw const FormatException('Server list metadata exceeds its bound');
       }
     } else {
       result[key] = value;

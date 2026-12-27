@@ -802,14 +802,14 @@ fn udp_selections_are_rejected_in_l4_proxy_mode() {
     struct Unused;
     impl crate::chain_exit::store::ProfileCipher for Unused {
         fn seal(&self, _: uuid::Uuid, _: &[u8]) -> Result<Vec<u8>, crate::chain_exit::ImportError> {
-            unreachable!("VPN Gate selections store no secrets")
+            unreachable!("node selections store no secrets")
         }
         fn open(
             &self,
             _: uuid::Uuid,
             _: &[u8],
         ) -> Result<Zeroizing<Vec<u8>>, crate::chain_exit::ImportError> {
-            unreachable!("VPN Gate selections store no secrets")
+            unreachable!("node selections store no secrets")
         }
     }
     let f = Fixture::new();

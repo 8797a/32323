@@ -43,7 +43,7 @@ const kMacDesktopKo = <String, String>{
       "시스템 프록시 복원이 보류 중입니다. ‘연결 해제 후 종료’를 다시 시도해 정리를 마치세요. 권한 요청을 취소해도 다시 시도할 수 있습니다.",
   "macos_proxy_failed": "시스템 프록시를 적용할 수 없습니다. 활성 네트워크 서비스를 확인하고 다시 시도하세요.",
   "macos_warp_connection_required":
-      "VPN 보호가 유지되고 있습니다. 연결 해제를 다시 시도한 뒤 VPN Gate를 새로 고치세요. 임시 WD 연결은 저장된 체인 설정을 유지합니다.",
+      "VPN 보호가 유지되고 있습니다. 연결 해제를 다시 시도한 뒤 서버 목록을 새로 고치세요. 임시 WD 연결은 저장된 체인 설정을 유지합니다.",
   "macos_output_unavailable": "설정 → macOS 백그라운드 서비스에서 TUN을 사용할 수 있는지 확인하세요.",
   "macos_proxy_unavailable":
       "시스템 프록시를 사용하려면 설정에서 macOS 백그라운드 서비스를 설치하거나 복구하세요.",

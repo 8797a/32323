@@ -70,7 +70,7 @@ class EncryptionStatus extends StatelessWidget {
           const SizedBox(width: WDSpace.xs - 2),
           Flexible(
             child: Text(
-              strings.languageCode == 'zh' ? '加密成功' : 'Encrypted',
+              strings.languageCode == 'zh' ? '传输加密' : 'Encrypted',
               style: theme.textTheme.bodySmall?.copyWith(
                 color: color,
                 fontWeight: FontWeight.w600,

@@ -9,6 +9,7 @@ import '../core/app_strings.dart';
 import '../core/connection_presentation.dart';
 import '../core/wd_theme.dart';
 import '../models/app_models.dart';
+import '../services/account_service.dart';
 import '../services/engine_client.dart';
 import 'preview_engine.dart';
 import 'preview_update_downloader.dart';
@@ -90,6 +91,7 @@ class _PreviewAppState extends State<PreviewApp> {
           key: ValueKey(_generation),
           engine: _engine,
           updateDownloader: PreviewUpdateDownloader(_engine),
+          accountService: DemoAccountService(),
           builder: _buildPreview,
         );
 

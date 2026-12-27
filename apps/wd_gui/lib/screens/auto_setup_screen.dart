@@ -3,10 +3,9 @@ import 'dart:async';
 import 'package:flutter/material.dart';
 
 import '../state/app_controller.dart';
-import 'terms_screen.dart';
 
-/// First run without a wizard: accepts the terms, registers the account and
-/// opens Home. Only a failure needs the user.
+/// First run without a wizard, after sign-in: registers the account and opens
+/// Home. Only a failure needs the user.
 class AutoSetupScreen extends StatefulWidget {
   const AutoSetupScreen({required this.controller, super.key});
 
@@ -91,19 +90,6 @@ class _AutoSetupScreenState extends State<AutoSetupScreen> {
               const SizedBox(height: 16),
               Text(app.strings.get('app_loading')),
             ],
-            const SizedBox(height: 24),
-            Text(
-              '使用本软件即表示接受服务条款',
-              style: Theme.of(context).textTheme.bodySmall,
-              textAlign: TextAlign.center,
-            ),
-            TextButton(
-              key: const ValueKey('setup-terms'),
-              onPressed: () => Navigator.of(context).push(
-                MaterialPageRoute<void>(builder: (_) => const TermsScreen()),
-              ),
-              child: const Text('服务条款'),
-            ),
           ],
         ),
       ),

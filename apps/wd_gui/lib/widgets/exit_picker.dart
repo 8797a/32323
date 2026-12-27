@@ -343,7 +343,7 @@ class _ExitPickerState extends State<_ExitPicker> {
                 value: _Side.chain,
                 icon: largeText ? null : const Icon(LucideIcons.link, size: 18),
                 label: Text(
-                  s.chain('title'),
+                  s.get('exit_side_fixed_ip'),
                   key: const ValueKey('exit-side-chain'),
                 ),
               ),
@@ -466,25 +466,10 @@ class _ExitPickerState extends State<_ExitPicker> {
         )
       : IconButton(
           key: const ValueKey('exit-gate-refresh'),
-          tooltip: "VPN Gate · ${s.get('gate_refresh')}",
+          tooltip: s.get('gate_refresh'),
           icon: const Icon(LucideIcons.refreshCw, size: 18),
           onPressed: () => _sources.readGate(refresh: true),
         );
-
-  Widget _download(AppStrings s) => LinkRow(
-    key: const ValueKey('exit-gate-download'),
-    icon: LucideIcons.download,
-    title: s.get('region_get_gate'),
-    subtitle: _sources.gateFailed ? s.get('gate_fetch_error') : 'VPN Gate',
-    details: _sources.refreshing
-        ? const Padding(
-            padding: EdgeInsets.only(top: 6),
-            child: LinearProgressIndicator(),
-          )
-        : null,
-    padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-    onTap: _sources.refreshing ? null : () => _sources.readGate(refresh: true),
-  );
 
   Widget _searchField(AppStrings s) => Padding(
     padding: const EdgeInsets.symmetric(vertical: 4),
@@ -574,19 +559,23 @@ class _ExitPickerState extends State<_ExitPicker> {
     rows.add(
       _heading(
         s.get('region_choose'),
-        trailing: setUp ? _refresh(s) : null,
+        trailing: _refresh(s),
         section: true,
       ),
     );
     if (!setUp) {
       return rows
-        ..add(_nothing(s.get('region_setup')))
-        ..addAll([
-          if (_sources.loading)
-            const LinearProgressIndicator()
-          else
-            _download(s),
-        ]);
+        ..add(
+          _sources.loading || _sources.refreshing
+              ? const LinearProgressIndicator()
+              : _nothing(
+                  s.get(
+                    _sources.gateFailed
+                        ? 'gate_fetch_error'
+                        : 'region_no_nodes',
+                  ),
+                ),
+        );
     }
     final recent = _search.text.isEmpty
         ? app.recentRegions.where((code) => code != target).take(5).toList()
@@ -649,7 +638,7 @@ class _ExitPickerState extends State<_ExitPicker> {
     final blocked =
         node?.requiresUdp == true && profile.dataPlane == DataPlaneMode.l4Proxy;
     return [
-      _heading('VPN Gate', trailing: downloaded ? _refresh(s) : null),
+      _heading('', trailing: _refresh(s)),
       if (gate.hasSelection)
         ExitChoiceTile(
           key: const ValueKey('exit-gate-node'),
@@ -669,10 +658,10 @@ class _ExitPickerState extends State<_ExitPicker> {
               ? null
               : () => _pick(ChainExit.gate(gate.copyWith(enabled: true))),
         ),
-      if (_sources.loading)
+      if (_sources.loading || !downloaded && _sources.refreshing)
         const LinearProgressIndicator()
       else if (!downloaded)
-        _download(s)
+        _nothing(s.get('gate_fetch_error'))
       else ...[
         if (_sources.gateFailed) _nothing(s.get('gate_fetch_error')),
         if (counts.length > 8) _searchField(s),
