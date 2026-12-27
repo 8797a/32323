@@ -2,7 +2,7 @@
 const Map<String, String> kJaCatalog = <String, String>{
   'dns_doh_url': 'DoH URL',
   'dns_invalid_doh_url': '有効な HTTPS DNS URL を入力してください',
-  'zt_mesh_inbound': 'WARP-to-WARP の着信を許可',
+  'zt_mesh_inbound': 'WD-to-WD の着信を許可',
   'zt_mesh_hint': '既定の Mesh IP 範囲のみ。適用後に再接続します。',
   'zt_mesh_warning':
       '組織内の他のデバイスが Cloudflare 経由でこの端末のサービスにアクセスし、TCP、UDP、ping を使用できるようになります。事前にファイアウォールと組織のポリシーを確認してください。',
@@ -12,11 +12,11 @@ const Map<String, String> kJaCatalog = <String, String>{
   'zt_private_requires':
       'VPN、CONNECT-IP、Kill Switch が必要です。DNS とプロキシの DNS はどちらもトンネル経由にし、チェーンプロキシをオフにしてください。',
   'zt_mesh_status': 'デバイス IP · Cloudflare Mesh の到達性は未確認',
-  'warp_exit_ip': 'WARP 出口の IP バージョン',
+  'warp_exit_ip': 'WD 出口の IP バージョン',
   'dual_stack': 'デュアルスタック（IPv4 と IPv6）',
   'warp_exit_ip_hint':
-      'WARP 出口のみに適用されます。エンドポイントの IP 設定、直接接続、チェーンプロキシの出口には影響しません。',
-  'warp_dns_type': 'WARP DNS',
+      'WD 出口のみに適用されます。エンドポイントの IP 設定、直接接続、チェーンプロキシの出口には影響しません。',
+  'warp_dns_type': 'WD DNS',
   'warp_dns_bootstrap_optional': '任意',
   'warp_dns_plain': '通常の DNS',
   'warp_dns_unsupported': '暗号化 DNS は利用不可',
@@ -24,7 +24,7 @@ const Map<String, String> kJaCatalog = <String, String>{
   'warp_dns_invalid_name': 'サーバー名を入力',
   'warp_dns_invalid_path': '有効なパスを入力',
   'warp_dns_invalid_bootstrap': 'IP アドレスを 1〜8 個入力',
-  'warp_dns_ipv4_required': 'WARP が IPv4 のみの場合、DNS に少なくとも 1 つの IPv4 アドレスが必要です。',
+  'warp_dns_ipv4_required': 'WD が IPv4 のみの場合、DNS に少なくとも 1 つの IPv4 アドレスが必要です。',
 
   'disable_quic': "QUIC を無効化",
   'disable_quic_managed': '現在の接続が自動的に管理します',
@@ -104,14 +104,14 @@ const Map<String, String> kJaCatalog = <String, String>{
   'new_profile': 'アカウントを追加',
   'profile_name': 'アカウント名',
   'profile_name_too_long': '64文字以内で入力してください。',
-  'configure_identity': 'WARP アカウントを設定',
+  'configure_identity': 'WD アカウントを設定',
   'identity_ready': 'アカウントは利用可能',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'アカウントを設定してください',
   'identity_invalid': 'アカウントの再設定が必要',
-  'identity_setup_failed': 'WARP アカウントを設定できませんでした。再試行してください。',
-  'use_license_key': "WARP ライセンスキーを使用",
-  'warp_license_key': "WARP ライセンスキー",
+  'identity_setup_failed': 'WD アカウントを設定できませんでした。再試行してください。',
+  'use_license_key': "WD ライセンスキーを使用",
+  'warp_license_key': "WD ライセンスキー",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': '組織アカウントでサインイン',
   'zero_trust_team': '組織のチーム名',
@@ -120,13 +120,13 @@ const Map<String, String> kJaCatalog = <String, String>{
   'zero_trust_open_login': '組織のログインを開く',
   'zero_trust_browser_failed': 'システムのブラウザーを開けませんでした。',
   'zero_trust_manual_callback':
-      'ログイン後に WD に戻ってください。自動で反映されない場合は、ログイン画面で WARP を開くためのリンクをコピーし、下に貼り付けてください。',
+      'ログイン後に WD に戻ってください。自動で反映されない場合は、ログイン画面で WD を開くためのリンクをコピーし、下に貼り付けてください。',
   'zero_trust_callback_received': 'ログイン結果を受信しました。続けてアカウント設定を完了してください。',
   'zero_trust_callback': 'ログイン後に戻るためのリンク',
   'zero_trust_callback_required':
       'ログイン画面のリンクを省略せずに貼り付けるか、ログイン画面を開いて再度ログインしてください。',
   'zero_trust_callback_invalid':
-      'このリンクは現在の組織のログインに対応していません。ログイン画面を開き直し、WARP を開くリンク全体をコピーしてください。',
+      'このリンクは現在の組織のログインに対応していません。ログイン画面を開き直し、WD を開くリンク全体をコピーしてください。',
   'zero_trust_paste_clipboard': 'クリップボードから入力',
   'zero_trust_clipboard_empty': 'クリップボードにログイン用の戻りリンクがありません。',
   'zero_trust_scope_note':
@@ -161,7 +161,7 @@ const Map<String, String> kJaCatalog = <String, String>{
   'delete': '削除',
   'delete_profile': 'アカウントを削除しますか？',
   'delete_profile_body':
-      "このアカウントと WARP ログイン情報をこの端末から削除しますか？ライセンスキーが紐付けられている場合は、その解除も試みます。",
+      "このアカウントと WD ログイン情報をこの端末から削除しますか？ライセンスキーが紐付けられている場合は、その解除も試みます。",
   'delete_zero_trust_profile_body':
       'この端末のアカウントとログイン情報を削除します。組織の Zero Trust 管理画面にも端末記録が残るため、管理者に削除を依頼してください。',
   'license_not_applicable': '組織アカウント · 試験的',
@@ -257,12 +257,12 @@ const Map<String, String> kJaCatalog = <String, String>{
   'update_confirm_body': '更新のインストール中、VPN とプロキシ接続は一時的に切断されます。',
   'update_package_unavailable': 'この端末用のインストーラーがありません。リリースページからダウンロードしてください。',
   'notice': '完了',
-  'identity': 'WARP アカウント',
+  'identity': 'WD アカウント',
   'identity_and_license': 'アカウントとライセンス',
-  'license_cleanup_pending': '古い WARP デバイス登録はまだ削除されていません。',
+  'license_cleanup_pending': '古い WD デバイス登録はまだ削除されていません。',
   'copy_license': 'ライセンスキーをコピー',
   'change_license': 'ライセンスキーを変更',
-  'unbind_license': 'WARP Free に戻す',
+  'unbind_license': 'WD Free に戻す',
   'export_warp_secret': 'config.json をエクスポート',
   'close': '閉じる',
   'advanced': '高度なネットワーク設定',
@@ -363,14 +363,14 @@ const Map<String, String> kJaCatalog = <String, String>{
   'license': 'ライセンス',
   'clear_all_data': 'すべてのデータを消去',
   'clear_all_data_help':
-      '接続を切断し、この端末の全アカウント、WARP ログイン情報、設定、キャッシュ、診断記録を完全に削除します。',
+      '接続を切断し、この端末の全アカウント、WD ログイン情報、設定、キャッシュ、診断記録を完全に削除します。',
   'clear_all_data_confirm':
       'この操作は取り消せません。WD は接続を切断して全アカウントとログイン情報を削除し、初期設定に戻ります。',
   'clear_all_data_complete': 'WD のローカルデータをすべて消去しました。',
   'unofficial':
-      'Cloudflare® WARP® サービスと互換性のある非公式クライアントです。WD は Cloudflare, Inc. と提携しておらず、同社からの支援や推奨も受けていません。',
+      'Cloudflare® WD® サービスと互換性のある非公式クライアントです。WD は Cloudflare, Inc. と提携しておらず、同社からの支援や推奨も受けていません。',
   'trademark_attribution':
-      'Cloudflare および WARP は、米国およびその他の法域における Cloudflare, Inc. の商標または登録商標です。',
+      'Cloudflare および WD は、米国およびその他の法域における Cloudflare, Inc. の商標または登録商標です。',
   'welcome_title': 'WD へようこそ',
   'setup_progress': 'セットアップ手順 {current} / {total}',
   'get_started': '始める',
@@ -381,10 +381,10 @@ const Map<String, String> kJaCatalog = <String, String>{
   'terms_body':
       'WD は独立したクライアントです。個人向け WARP や試験的な Zero Trust 登録の利用には、引き続き Cloudflare の利用規約とプライバシーポリシーが適用されます。',
   'terms_accept': 'これらの条件を理解し、同意します。',
-  'identity_title': '個人用 WARP アカウントを設定',
-  'register_new': '無料の WARP アカウントを作成',
-  'manual_secret': 'WARP Secret を入力',
-  'warp_secret': 'WARP Secret',
+  'identity_title': '個人用 WD アカウントを設定',
+  'register_new': '無料の WD アカウントを作成',
+  'manual_secret': 'WD Secret を入力',
+  'warp_secret': 'WD Secret',
   'show_secret': 'シークレットを表示',
   'hide_secret': 'シークレットを隠す',
   'finish_setup': 'セットアップを完了',
@@ -548,7 +548,7 @@ const Map<String, String> kJaCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 が GOAWAY を受信しました',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 と HTTP/2 の両方への接続に失敗しました',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'エンドポイントピンが一致しません',
-  'diag_fail_IDENTITY_INVALID': 'WARP アカウントが無効です',
+  'diag_fail_IDENTITY_INVALID': 'WD アカウントが無効です',
   'diag_fail_AUTHENTICATION_FAILED': '認証に失敗しました',
   'diag_fail_CONFIGURATION_INVALID': '設定が無効です',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP が拒否されました',
@@ -579,9 +579,9 @@ const Map<String, String> kJaCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Wi-Fi やモバイルネットワークが使えることを確認し、接続を再試行してください。',
   'diag_fix_refresh_or_replace_identity':
-      '「アカウント」で対象の「WARP アカウントを設定」を選び、再ログインまたはアカウントの新規作成後に接続してください。',
+      '「アカウント」で対象の「WD アカウントを設定」を選び、再ログインまたはアカウントの新規作成後に接続してください。',
   'diag_fix_replace_identity':
-      '「アカウント → WARP アカウントを設定」で再ログインするか、有効な WARP ログイン情報を取り込んでください。',
+      '「アカウント → WD アカウントを設定」で再ログインするか、有効な WD ログイン情報を取り込んでください。',
   'diag_fix_review_configuration':
       '「設定 → 高度なネットワーク設定」で強調表示された項目を修正し、変更を適用してください。',
   'diag_fix_restore_platform_state':
@@ -664,7 +664,7 @@ const Map<String, String> kJaCatalog = <String, String>{
   'tunnelEmails': "許可するメールアドレス（半角カンマ区切り）",
   'tunnelEgress': "Cloudflare への接続方法",
   'tunnelPhysical': "物理ネットワーク · ポート 7844",
-  'tunnelWarp': "WARP 経由のみ",
+  'tunnelWarp': "WD 経由のみ",
   'tunnelReview': "共有設定を確認",
   'tunnelConfirm': "承認済みのローカル宛先にのみ接続できます。アクセス権を持つ人はこれらのサービスを利用できます。",
   'tunnelWarnPublic': "インターネット上の誰でもログインせずにこのサイトにアクセスできます。",

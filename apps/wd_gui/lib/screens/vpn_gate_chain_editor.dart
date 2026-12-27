@@ -1202,7 +1202,10 @@ class _VpnGateChainEditorState extends State<VpnGateChainEditor>
           decoration: InputDecoration(
             isDense: true,
             prefixIcon: const Icon(LucideIcons.search, size: 18),
-            hintText: strings.get('geo_search'),
+            hintText: strings
+                .get('geo_search')
+                .replaceFirst('国家/', '')
+                .replaceFirst('國家／', ''),
           ),
         ),
       ),

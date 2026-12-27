@@ -5,12 +5,12 @@ const kProtonTr = <String, String>{
       'Proton, bu macOS uygulamasında desteklenmeyen bir insan doğrulaması gerektiriyor. Başka bir Proton hesabı kullanın veya WireGuard yapılandırması içe aktarın.',
   'empty_login': 'Proton hesabı eklemek için giriş yapın.',
   'fallback_account':
-      'Proton’a ulaşılamadı. Mevcut bir WARP hesabını seçip yeniden deneyin.',
+      'Proton’a ulaşılamadı. Mevcut bir WD hesabını seçip yeniden deneyin.',
   'fallback_failed':
-      'WARP üzerinden bağlanılamadı. Seçili WARP hesabını ve ağı kontrol edip yeniden deneyin.',
-  'fallback_starting': 'WARP üzerinden bağlanılıyor…',
+      'WD üzerinden bağlanılamadı. Seçili WD hesabını ve ağı kontrol edip yeniden deneyin.',
+  'fallback_starting': 'WD üzerinden bağlanılıyor…',
   'fallback_active':
-      'Bu hesap işlemi, doğrulama dahil WARP üzerinden yürütülüyor.',
+      'Bu hesap işlemi, doğrulama dahil WD üzerinden yürütülüyor.',
   'connection_api':
       'Bir Proton API isteği başarısız oldu. Yeniden deneyin veya Zincir proxy bölümünde Proton hesabını kontrol edin.',
   'connection_authentication':

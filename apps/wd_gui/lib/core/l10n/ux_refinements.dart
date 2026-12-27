@@ -75,7 +75,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Advanced metrics',
     'nq_attention_count': '{count} need attention',
     'welcome_body':
-        'Next, review system permissions and the Cloudflare terms, then set up your WARP account.',
+        'Next, review system permissions and the Cloudflare terms, then set up your WD account.',
     'diag_conclusion_issues': '{count} need attention',
     'diag_conclusion_clear': 'No problems found',
     'nq_attention_hint': 'Run diagnostics to find the cause.',
@@ -93,7 +93,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_unknown': '无法确认当前分应用代理状态。',
     'app_session_connect': '连接 VPN 隧道后即可使用已保存的名单。',
     'app_session_requires':
-        '需要双栈 CONNECT-IP 隧道、Kill Switch 和隧道 DNS。请关闭本地和系统代理、局域网访问、链式代理、广告拦截、域名规则及其他直连规则。',
+        '需要双栈 CONNECT-IP 隧道、断网保护和隧道 DNS。请关闭本地和系统代理、局域网访问、链式代理、广告拦截、域名规则及其他直连规则。',
     'app_session_save': '请先保存名单，再为本次连接启用。',
     'app_session_empty': '请在“直连”中添加应用并保存。此模式下，两份名单中都有的应用走隧道。',
     'app_session_limit': '本次连接每份名单最多 {count} 个应用，路径合计不超过 48 KiB。',
@@ -104,7 +104,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_start': '为本次连接启用',
     'app_session_confirm': '允许这些应用直连？',
     'app_session_warning':
-        '即使开启 Kill Switch，“直连”中的应用也能在 VPN 隧道外联网。网站能看到你的原始 IP 地址。其他应用仍走隧道。',
+        '即使开启断网保护，“直连”中的应用也能在 VPN 隧道外联网。网站能看到你的原始 IP 地址。其他应用仍走隧道。',
     'app_session_include': '此模式下，“代理”优先于“直连”。只有“直连”名单中未列入“代理”的应用会绕过隧道。',
     'app_session_policies':
         '无法确认 Windows 是否已为 IPv4 和 IPv6 同时启用路由策略。请联系管理员核对。WD 不会更改这两项设置。',
@@ -135,7 +135,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'routing_action_proxy': '代理',
     'nq_advanced_metrics': '高级指标',
     'nq_attention_count': '{count} 项需要注意',
-    'welcome_body': '接下来确认系统权限和 Cloudflare 条款，然后设置 WARP 账号。',
+    'welcome_body': '接下来确认系统权限和 Cloudflare 条款，然后设置 WD 账号。',
     'diag_conclusion_issues': '{count} 项需要处理',
     'diag_conclusion_clear': '未发现问题',
     'nq_attention_hint': '运行诊断以定位原因。',
@@ -153,7 +153,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_unknown': '無法確認目前的個別應用程式代理狀態。',
     'app_session_connect': '連上 VPN 通道後即可使用已儲存的清單。',
     'app_session_requires':
-        '需要雙棧 CONNECT-IP 通道、Kill Switch 及通道 DNS。請關閉本機和系統代理、區域網路存取、鏈式代理、廣告封鎖、網域規則及其他直連規則。',
+        '需要雙棧 CONNECT-IP 通道、斷網保護及通道 DNS。請關閉本機和系統代理、區域網路存取、鏈式代理、廣告封鎖、網域規則及其他直連規則。',
     'app_session_save': '請先儲存清單，再為這次連線啟用。',
     'app_session_empty': '請在「直連」中新增應用程式並儲存。此模式下，兩份清單都有的應用程式會走通道。',
     'app_session_limit': '這次連線每份清單最多 {count} 個應用程式，路徑合計不得超過 48 KiB。',
@@ -164,7 +164,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_start': '為這次連線啟用',
     'app_session_confirm': '允許這些應用程式直連嗎？',
     'app_session_warning':
-        '即使已開啟 Kill Switch，「直連」中的應用程式仍可在 VPN 通道外連線。網站可以看到你的原始 IP 位址。其他應用程式仍走通道。',
+        '即使已開啟斷網保護，「直連」中的應用程式仍可在 VPN 通道外連線。網站可以看到你的原始 IP 位址。其他應用程式仍走通道。',
     'app_session_include': '此模式下，「代理」優先於「直連」。只有「直連」清單中未列入「代理」的應用程式會略過通道。',
     'app_session_policies':
         '無法確認 Windows 是否已為 IPv4 和 IPv6 同時啟用路由原則。請洽系統管理員確認。WD 不會變更這兩項設定。',
@@ -195,7 +195,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'routing_action_proxy': '代理',
     'nq_advanced_metrics': '進階指標',
     'nq_attention_count': '{count} 項需要注意',
-    'welcome_body': '接下來確認系統權限和 Cloudflare 條款，然後設定 WARP 帳號。',
+    'welcome_body': '接下來確認系統權限和 Cloudflare 條款，然後設定 WD 帳號。',
     'diag_conclusion_issues': '{count} 項需要處理',
     'diag_conclusion_clear': '未發現問題',
     'nq_attention_hint': '執行診斷以找出原因。',
@@ -213,7 +213,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_unknown': '無法確認目前按應用程式代理的狀態。',
     'app_session_connect': '連接 VPN 隧道後即可使用已儲存的清單。',
     'app_session_requires':
-        '需要雙棧 CONNECT-IP 隧道、Kill Switch 和隧道 DNS。請關閉本機和系統代理、區域網絡存取、鏈式代理、廣告封鎖、網域規則及其他直連規則。',
+        '需要雙棧 CONNECT-IP 隧道、斷網保護和隧道 DNS。請關閉本機和系統代理、區域網絡存取、鏈式代理、廣告封鎖、網域規則及其他直連規則。',
     'app_session_save': '請先儲存清單，再為今次連線啟用。',
     'app_session_empty': '請在「直連」加入應用程式並儲存。此模式下，兩份清單均有的應用程式會經隧道連線。',
     'app_session_limit': '今次連線每份清單最多可有 {count} 個應用程式，路徑合計不得超過 48 KiB。',
@@ -224,7 +224,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'app_session_start': '為今次連線啟用',
     'app_session_confirm': '允許這些應用程式直連？',
     'app_session_warning':
-        '即使已開啟 Kill Switch，「直連」內的應用程式仍可在 VPN 隧道外連線。網站可以看見你的原有 IP 地址。其他應用程式仍經隧道連線。',
+        '即使已開啟斷網保護，「直連」內的應用程式仍可在 VPN 隧道外連線。網站可以看見你的原有 IP 地址。其他應用程式仍經隧道連線。',
     'app_session_include': '此模式下，「代理」優先於「直連」。只有「直連」清單中沒有列入「代理」的應用程式會繞過隧道。',
     'app_session_policies':
         '未能確認 Windows 是否已為 IPv4 和 IPv6 同時啟用路由原則。請聯絡管理員核對。WD 不會更改這兩項設定。',
@@ -255,7 +255,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'routing_action_proxy': '代理',
     'nq_advanced_metrics': '進階指標',
     'nq_attention_count': '{count} 項需要注意',
-    'welcome_body': '接下來確認系統權限和 Cloudflare 條款，然後設定 WARP 帳戶。',
+    'welcome_body': '接下來確認系統權限和 Cloudflare 條款，然後設定 WD 帳戶。',
     'diag_conclusion_issues': '{count} 項需要處理',
     'diag_conclusion_clear': '未發現問題',
     'nq_attention_hint': '執行診斷以找出原因。',
@@ -321,7 +321,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'routing_action_proxy': 'WD 経由',
     'nq_advanced_metrics': '詳細な指標',
     'nq_attention_count': '{count} 件の注意事項',
-    'welcome_body': '次にシステム権限と Cloudflare の規約を確認し、WARP アカウントを設定します。',
+    'welcome_body': '次にシステム権限と Cloudflare の規約を確認し、WD アカウントを設定します。',
     'diag_conclusion_issues': '対応が必要な項目: {count}',
     'diag_conclusion_clear': '問題は見つかりませんでした',
     'nq_attention_hint': '診断を実行して原因を調べます。',
@@ -387,7 +387,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'routing_action_proxy': 'WD 경유',
     'nq_advanced_metrics': '고급 지표',
     'nq_attention_count': '주의 필요 {count}개',
-    'welcome_body': '다음으로 시스템 권한과 Cloudflare 약관을 확인한 뒤 WARP 계정을 설정합니다.',
+    'welcome_body': '다음으로 시스템 권한과 Cloudflare 약관을 확인한 뒤 WD 계정을 설정합니다.',
     'diag_conclusion_issues': '조치 필요 {count}개',
     'diag_conclusion_clear': '문제가 발견되지 않았습니다',
     'nq_attention_hint': '진단을 실행해 원인을 찾으세요.',
@@ -469,7 +469,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Métricas avanzadas',
     'nq_attention_count': '{count} requieren atención',
     'welcome_body':
-        'A continuación, revisa los permisos del sistema y los términos de Cloudflare, y configura tu cuenta WARP.',
+        'A continuación, revisa los permisos del sistema y los términos de Cloudflare, y configura tu cuenta WD.',
     'diag_conclusion_issues': '{count} requieren acción',
     'diag_conclusion_clear': 'No se encontraron problemas',
     'nq_attention_hint': 'Ejecuta el diagnóstico para encontrar la causa.',
@@ -550,7 +550,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Métricas avançadas',
     'nq_attention_count': '{count} precisam de atenção',
     'welcome_body':
-        'Em seguida, revise as permissões do sistema e os termos da Cloudflare e configure sua conta WARP.',
+        'Em seguida, revise as permissões do sistema e os termos da Cloudflare e configure sua conta WD.',
     'diag_conclusion_issues': '{count} precisam de ação',
     'diag_conclusion_clear': 'Nenhum problema encontrado',
     'nq_attention_hint': 'Execute o diagnóstico para encontrar a causa.',
@@ -634,7 +634,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Métriques avancées',
     'nq_attention_count': '{count} à surveiller',
     'welcome_body':
-        'Vérifiez ensuite les autorisations système et les conditions de Cloudflare, puis configurez votre compte WARP.',
+        'Vérifiez ensuite les autorisations système et les conditions de Cloudflare, puis configurez votre compte WD.',
     'diag_conclusion_issues': '{count} à traiter',
     'diag_conclusion_clear': 'Aucun problème détecté',
     'nq_attention_hint': 'Lancez le diagnostic pour en trouver la cause.',
@@ -717,7 +717,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Erweiterte Messwerte',
     'nq_attention_count': '{count} mit Auffälligkeiten',
     'welcome_body':
-        'Prüfe als Nächstes die Systemberechtigungen und die Cloudflare-Bedingungen und richte dann dein WARP-Konto ein.',
+        'Prüfe als Nächstes die Systemberechtigungen und die Cloudflare-Bedingungen und richte dann dein WD-Konto ein.',
     'diag_conclusion_issues': '{count} erfordern Handeln',
     'diag_conclusion_clear': 'Keine Probleme gefunden',
     'nq_attention_hint': 'Starte die Diagnose, um die Ursache zu finden.',
@@ -799,7 +799,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Geavanceerde meetwaarden',
     'nq_attention_count': '{count} vragen aandacht',
     'welcome_body':
-        'Controleer vervolgens de systeemrechten en de voorwaarden van Cloudflare en stel daarna je WARP-account in.',
+        'Controleer vervolgens de systeemrechten en de voorwaarden van Cloudflare en stel daarna je WD-account in.',
     'diag_conclusion_issues': '{count} vragen actie',
     'diag_conclusion_clear': 'Geen problemen gevonden',
     'nq_attention_hint': 'Voer de diagnose uit om de oorzaak te vinden.',
@@ -880,7 +880,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Metriche avanzate',
     'nq_attention_count': '{count} da controllare',
     'welcome_body':
-        'Ora controlla i permessi di sistema e i termini di Cloudflare, poi configura il tuo account WARP.',
+        'Ora controlla i permessi di sistema e i termini di Cloudflare, poi configura il tuo account WD.',
     'diag_conclusion_issues': '{count} da risolvere',
     'diag_conclusion_clear': 'Nessun problema rilevato',
     'nq_attention_hint': 'Esegui la diagnostica per trovare la causa.',
@@ -961,7 +961,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Расширенные показатели',
     'nq_attention_count': 'Требуют внимания: {count}',
     'welcome_body':
-        'Далее проверьте системные разрешения и условия Cloudflare, затем настройте аккаунт WARP.',
+        'Далее проверьте системные разрешения и условия Cloudflare, затем настройте аккаунт WD.',
     'diag_conclusion_issues': 'Требуют действий: {count}',
     'diag_conclusion_clear': 'Проблем не найдено',
     'nq_attention_hint': 'Запустите диагностику, чтобы найти причину.',
@@ -1042,7 +1042,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Розширені показники',
     'nq_attention_count': 'Потребують уваги: {count}',
     'welcome_body':
-        'Далі перевірте системні дозволи та умови Cloudflare, а потім налаштуйте обліковий запис WARP.',
+        'Далі перевірте системні дозволи та умови Cloudflare, а потім налаштуйте обліковий запис WD.',
     'diag_conclusion_issues': 'Потребують дій: {count}',
     'diag_conclusion_clear': 'Проблем не знайдено',
     'nq_attention_hint': 'Запустіть діагностику, щоб знайти причину.',
@@ -1123,7 +1123,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Zaawansowane wskaźniki',
     'nq_attention_count': 'Wymaga uwagi: {count}',
     'welcome_body':
-        'Następnie sprawdź uprawnienia systemowe i warunki Cloudflare, a potem skonfiguruj konto WARP.',
+        'Następnie sprawdź uprawnienia systemowe i warunki Cloudflare, a potem skonfiguruj konto WD.',
     'diag_conclusion_issues': 'Wymaga działania: {count}',
     'diag_conclusion_clear': 'Nie znaleziono problemów',
     'nq_attention_hint': 'Uruchom diagnostykę, aby znaleźć przyczynę.',
@@ -1203,7 +1203,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'شاخص‌های پیشرفته',
     'nq_attention_count': '{count} مورد نیاز به توجه دارد',
     'welcome_body':
-        'در ادامه مجوزهای سیستم و شرایط Cloudflare را بررسی کنید و سپس حساب WARP خود را راه‌اندازی کنید.',
+        'در ادامه مجوزهای سیستم و شرایط Cloudflare را بررسی کنید و سپس حساب WD خود را راه‌اندازی کنید.',
     'diag_conclusion_issues': '{count} مورد نیاز به رسیدگی دارد',
     'diag_conclusion_clear': 'مشکلی پیدا نشد',
     'nq_attention_hint': 'برای یافتن علت، عیب‌یابی را اجرا کنید.',
@@ -1280,7 +1280,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'مقاييس متقدمة',
     'nq_attention_count': '{count} تحتاج إلى انتباه',
     'welcome_body':
-        'بعد ذلك، راجع أذونات النظام وشروط Cloudflare، ثم أعدّ حساب WARP.',
+        'بعد ذلك، راجع أذونات النظام وشروط Cloudflare، ثم أعدّ حساب WD.',
     'diag_conclusion_issues': '{count} تحتاج إلى معالجة',
     'diag_conclusion_clear': 'لم يُعثر على مشكلات',
     'nq_attention_hint': 'شغّل التشخيص لمعرفة السبب.',
@@ -1362,7 +1362,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Metrik lanjutan',
     'nq_attention_count': '{count} perlu perhatian',
     'welcome_body':
-        'Selanjutnya, tinjau izin sistem dan ketentuan Cloudflare, lalu siapkan akun WARP Anda.',
+        'Selanjutnya, tinjau izin sistem dan ketentuan Cloudflare, lalu siapkan akun WD Anda.',
     'diag_conclusion_issues': '{count} perlu ditangani',
     'diag_conclusion_clear': 'Tidak ada masalah ditemukan',
     'nq_attention_hint': 'Jalankan diagnostik untuk menemukan penyebabnya.',
@@ -1442,7 +1442,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Chỉ số nâng cao',
     'nq_attention_count': '{count} mục cần chú ý',
     'welcome_body':
-        'Tiếp theo, xem lại quyền hệ thống và điều khoản của Cloudflare, sau đó thiết lập tài khoản WARP.',
+        'Tiếp theo, xem lại quyền hệ thống và điều khoản của Cloudflare, sau đó thiết lập tài khoản WD.',
     'diag_conclusion_issues': '{count} mục cần xử lý',
     'diag_conclusion_clear': 'Không phát hiện sự cố',
     'nq_attention_hint': 'Chạy chẩn đoán để tìm nguyên nhân.',
@@ -1522,7 +1522,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'Gelişmiş ölçümler',
     'nq_attention_count': '{count} öğe dikkat gerektiriyor',
     'welcome_body':
-        'Ardından sistem izinlerini ve Cloudflare koşullarını gözden geçirip WARP hesabınızı kurun.',
+        'Ardından sistem izinlerini ve Cloudflare koşullarını gözden geçirip WD hesabınızı kurun.',
     'diag_conclusion_issues': '{count} öğe işlem gerektiriyor',
     'diag_conclusion_clear': 'Sorun bulunamadı',
     'nq_attention_hint': 'Nedeni bulmak için tanılamayı çalıştırın.',
@@ -1600,7 +1600,7 @@ const kUxRefinementCatalogs = <String, Map<String, String>>{
     'nq_advanced_metrics': 'ตัวชี้วัดขั้นสูง',
     'nq_attention_count': 'ต้องตรวจสอบ {count} รายการ',
     'welcome_body':
-        'ถัดไป ตรวจสอบสิทธิ์ของระบบและข้อกำหนดของ Cloudflare จากนั้นตั้งค่าบัญชี WARP',
+        'ถัดไป ตรวจสอบสิทธิ์ของระบบและข้อกำหนดของ Cloudflare จากนั้นตั้งค่าบัญชี WD',
     'diag_conclusion_issues': 'ต้องแก้ไข {count} รายการ',
     'diag_conclusion_clear': 'ไม่พบปัญหา',
     'nq_attention_hint': 'เรียกใช้การวินิจฉัยเพื่อหาสาเหตุ',

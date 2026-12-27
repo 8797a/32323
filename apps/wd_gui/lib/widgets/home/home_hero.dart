@@ -25,7 +25,6 @@ typedef _HeroView = ({
   String? errorCode,
   bool canDisconnectProtectedError,
   bool needsDisconnectCleanup,
-  String profileName,
   bool identityReady,
   bool chainEnabled,
   String chainStage,
@@ -44,7 +43,6 @@ _HeroView _heroView(AppController controller) => (
   errorCode: controller.snapshot.errorCode,
   canDisconnectProtectedError: controller.canDisconnectProtectedError,
   needsDisconnectCleanup: controller.needsDisconnectCleanup,
-  profileName: controller.homeAccountName,
   identityReady: controller
       .identityState(controller.activeProfileId)
       .canConnect,
@@ -227,12 +225,6 @@ class HomeConnectionHero extends StatelessWidget {
       crossAxisAlignment: CrossAxisAlignment.stretch,
       mainAxisSize: MainAxisSize.min,
       children: [
-        _AccountEyebrow(
-          name: view.profileName,
-          strings: strings,
-          onOpen: null,
-        ),
-        const SizedBox(height: WDSpace.xs),
         headline,
         const SizedBox(height: WDSpace.s),
         _DesktopSessionReadout(
@@ -374,55 +366,6 @@ class _StatusHeadline extends StatelessWidget {
   }
 }
 
-/// The active account above the status, named for assistive technology.
-class _AccountEyebrow extends StatelessWidget {
-  const _AccountEyebrow({
-    required this.name,
-    required this.strings,
-    required this.onOpen,
-  });
-
-  final VoidCallback? onOpen;
-
-  final String name;
-  final AppStrings strings;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final muted = theme.colorScheme.onSurfaceVariant;
-    return Tooltip(
-      message: '${strings.get('active_profile')}: $name',
-      child: Semantics(
-        label: '${strings.get('active_profile')}: $name',
-        button: true,
-        excludeSemantics: true,
-        child: InkWell(
-          onTap: onOpen,
-          child: Row(
-            key: const ValueKey('home-active-account'),
-            children: [
-              Icon(LucideIcons.circleUserRound, size: 16, color: muted),
-              const SizedBox(width: WDSpace.xs - 2),
-              Flexible(
-                child: Text(
-                  name,
-                  maxLines: 1,
-                  overflow: TextOverflow.ellipsis,
-                  style: theme.textTheme.bodyMedium?.copyWith(
-                    color: muted,
-                    fontWeight: FontWeight.w600,
-                  ),
-                ),
-              ),
-            ],
-          ),
-        ),
-      ),
-    );
-  }
-}
-
 typedef _SessionView = ({
   String catalogId,
   String? transport,
@@ -513,6 +456,12 @@ class _DesktopSessionReadout extends StatelessWidget {
             killKey: view.killKey,
             alwaysOn: view.alwaysOn,
             lockdown: view.lockdown,
+            strings: strings,
+          ),
+          const SizedBox(height: WDSpace.xs),
+          EncryptionStatus(
+            key: const ValueKey('home-encryption'),
+            connected: view.connected,
             strings: strings,
           ),
         ],

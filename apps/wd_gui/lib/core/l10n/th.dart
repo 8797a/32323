@@ -2,7 +2,7 @@
 const Map<String, String> kThCatalog = <String, String>{
   'dns_doh_url': 'URL ของ DoH',
   'dns_invalid_doh_url': 'ป้อน URL HTTPS ของ DNS ที่ถูกต้อง',
-  'zt_mesh_inbound': 'อนุญาตการเชื่อมต่อ WARP-to-WARP ขาเข้า',
+  'zt_mesh_inbound': 'อนุญาตการเชื่อมต่อ WD-to-WD ขาเข้า',
   'zt_mesh_hint':
       'เฉพาะช่วง IP เริ่มต้นของ Mesh เมื่อใช้การตั้งค่าจะเชื่อมต่อใหม่',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kThCatalog = <String, String>{
       'ต้องเปิด VPN, CONNECT-IP และ Kill Switch โดย DNS และ DNS ของพร็อกซีต้องผ่านอุโมงค์ และปิดพร็อกซีแบบลูกโซ่',
   'zt_mesh_status':
       'IP อุปกรณ์ · ยังไม่ได้ตรวจสอบการเข้าถึงผ่าน Cloudflare Mesh',
-  'warp_exit_ip': 'เวอร์ชัน IP ขาออกของ WARP',
+  'warp_exit_ip': 'เวอร์ชัน IP ขาออกของ WD',
   'dual_stack': 'สแต็กคู่ (IPv4 และ IPv6)',
   'warp_exit_ip_hint':
-      'มีผลเฉพาะทางออกของ WARP เท่านั้น ไม่เปลี่ยนการตั้งค่าปลายทาง การเชื่อมต่อโดยตรง หรือทางออกของพร็อกซีแบบลูกโซ่',
-  'warp_dns_type': 'DNS ของ WARP',
+      'มีผลเฉพาะทางออกของ WD เท่านั้น ไม่เปลี่ยนการตั้งค่าปลายทาง การเชื่อมต่อโดยตรง หรือทางออกของพร็อกซีแบบลูกโซ่',
+  'warp_dns_type': 'DNS ของ WD',
   'warp_dns_bootstrap_optional': 'ไม่บังคับ',
   'warp_dns_plain': 'DNS ปกติ',
   'warp_dns_unsupported': 'DNS แบบเข้ารหัสไม่พร้อมใช้งาน',
@@ -27,7 +27,7 @@ const Map<String, String> kThCatalog = <String, String>{
   'warp_dns_invalid_path': 'ป้อนเส้นทางที่ถูกต้อง',
   'warp_dns_invalid_bootstrap': 'ป้อนที่อยู่ IP 1–8 รายการ',
   'warp_dns_ipv4_required':
-      'โหมด IPv4 เท่านั้นของ WARP ต้องมีที่อยู่ DNS แบบ IPv4 อย่างน้อยหนึ่งรายการ',
+      'โหมด IPv4 เท่านั้นของ WD ต้องมีที่อยู่ DNS แบบ IPv4 อย่างน้อยหนึ่งรายการ',
 
   'disable_quic': "ปิดใช้งาน QUIC",
   'disable_quic_managed': 'จัดการโดยอัตโนมัติตามการเชื่อมต่อปัจจุบัน',
@@ -112,14 +112,14 @@ const Map<String, String> kThCatalog = <String, String>{
   'new_profile': 'เพิ่มบัญชี',
   'profile_name': 'ชื่อบัญชี',
   'profile_name_too_long': 'ใช้ได้ไม่เกิน 64 ตัวอักษร',
-  'configure_identity': 'ตั้งค่าบัญชี WARP',
+  'configure_identity': 'ตั้งค่าบัญชี WD',
   'identity_ready': 'บัญชีพร้อมใช้งาน',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'ต้องตั้งค่าบัญชี',
   'identity_invalid': 'ต้องตั้งค่าบัญชีใหม่',
-  'identity_setup_failed': 'ตั้งค่าบัญชี WARP ไม่สำเร็จ โปรดลองอีกครั้ง',
-  'use_license_key': "ใช้คีย์ใบอนุญาต WARP",
-  'warp_license_key': "คีย์ใบอนุญาต WARP",
+  'identity_setup_failed': 'ตั้งค่าบัญชี WD ไม่สำเร็จ โปรดลองอีกครั้ง',
+  'use_license_key': "ใช้คีย์ใบอนุญาต WD",
+  'warp_license_key': "คีย์ใบอนุญาต WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'ลงชื่อเข้าใช้ด้วยบัญชีองค์กร',
   'zero_trust_team': 'ชื่อทีมองค์กร',
@@ -128,14 +128,14 @@ const Map<String, String> kThCatalog = <String, String>{
   'zero_trust_open_login': 'เปิดหน้าลงชื่อเข้าใช้องค์กร',
   'zero_trust_browser_failed': 'ไม่สามารถเปิดเบราว์เซอร์ของระบบได้',
   'zero_trust_manual_callback':
-      'หลังเข้าสู่ระบบ ให้กลับมาที่ WD หากเข้าสู่ระบบไม่เสร็จโดยอัตโนมัติ ให้คัดลอกลิงก์ที่ใช้เปิด WARP จากหน้าเข้าสู่ระบบมาทั้งหมด แล้ววางด้านล่าง',
+      'หลังเข้าสู่ระบบ ให้กลับมาที่ WD หากเข้าสู่ระบบไม่เสร็จโดยอัตโนมัติ ให้คัดลอกลิงก์ที่ใช้เปิด WD จากหน้าเข้าสู่ระบบมาทั้งหมด แล้ววางด้านล่าง',
   'zero_trust_callback_received':
       'ได้รับข้อมูลการเข้าสู่ระบบแล้ว ดำเนินการตั้งค่าบัญชีต่อ',
   'zero_trust_callback': 'ลิงก์กลับหลังเข้าสู่ระบบ',
   'zero_trust_callback_required':
       'วางลิงก์จากหน้าเข้าสู่ระบบให้ครบ หรือเปิดหน้านั้นแล้วเข้าสู่ระบบอีกครั้ง',
   'zero_trust_callback_invalid':
-      'ลิงก์นี้ไม่ตรงกับองค์กรที่เลือก เปิดหน้าเข้าสู่ระบบอีกครั้ง แล้วคัดลอกลิงก์ที่ใช้เปิด WARP มาทั้งหมด',
+      'ลิงก์นี้ไม่ตรงกับองค์กรที่เลือก เปิดหน้าเข้าสู่ระบบอีกครั้ง แล้วคัดลอกลิงก์ที่ใช้เปิด WD มาทั้งหมด',
   'zero_trust_paste_clipboard': 'กรอกจากคลิปบอร์ด',
   'zero_trust_clipboard_empty': 'ไม่มีลิงก์กลับหลังเข้าสู่ระบบในคลิปบอร์ด',
   'zero_trust_scope_note':
@@ -175,7 +175,7 @@ const Map<String, String> kThCatalog = <String, String>{
   'delete': 'ลบ',
   'delete_profile': 'ลบบัญชีหรือไม่?',
   'delete_profile_body':
-      "ลบบัญชีนี้และข้อมูลเข้าสู่ระบบ WARP ของบัญชีออกจากอุปกรณ์นี้หรือไม่ หากผูกคีย์ใบอนุญาตไว้ WD จะพยายามยกเลิกการผูกด้วย",
+      "ลบบัญชีนี้และข้อมูลเข้าสู่ระบบ WD ของบัญชีออกจากอุปกรณ์นี้หรือไม่ หากผูกคีย์ใบอนุญาตไว้ WD จะพยายามยกเลิกการผูกด้วย",
   'delete_zero_trust_profile_body':
       'บัญชีและข้อมูลเข้าสู่ระบบนี้จะถูกลบจากอุปกรณ์ หากต้องการยกเลิกการลงทะเบียนอุปกรณ์ใน Zero Trust ขององค์กร ให้ติดต่อผู้ดูแลระบบ',
   'license_not_applicable': 'บัญชีองค์กร · ทดลอง',
@@ -275,12 +275,12 @@ const Map<String, String> kThCatalog = <String, String>{
   'update_package_unavailable':
       'ไม่มีตัวติดตั้งสำหรับอุปกรณ์นี้ โปรดดาวน์โหลดจากหน้าเผยแพร่',
   'notice': 'เสร็จแล้ว',
-  'identity': 'บัญชี WARP',
+  'identity': 'บัญชี WD',
   'identity_and_license': 'บัญชีและใบอนุญาต',
-  'license_cleanup_pending': 'ยังไม่ได้นำการลงทะเบียนอุปกรณ์ WARP เก่าออก',
+  'license_cleanup_pending': 'ยังไม่ได้นำการลงทะเบียนอุปกรณ์ WD เก่าออก',
   'copy_license': 'คัดลอกคีย์ใบอนุญาต',
   'change_license': 'เปลี่ยนคีย์ใบอนุญาต',
-  'unbind_license': 'กลับไปใช้ WARP Free',
+  'unbind_license': 'กลับไปใช้ WD Free',
   'export_warp_secret': 'ส่งออก config.json',
   'close': 'ปิด',
   'advanced': 'การตั้งค่าเครือข่ายขั้นสูง',
@@ -385,14 +385,14 @@ const Map<String, String> kThCatalog = <String, String>{
   'license': 'ใบอนุญาต',
   'clear_all_data': 'ล้างข้อมูลทั้งหมด',
   'clear_all_data_help':
-      'ตัดการเชื่อมต่อและลบทุกบัญชี ข้อมูลเข้าสู่ระบบ WARP การตั้งค่า แคช และข้อมูลการวินิจฉัยออกจากอุปกรณ์นี้อย่างถาวร',
+      'ตัดการเชื่อมต่อและลบทุกบัญชี ข้อมูลเข้าสู่ระบบ WD การตั้งค่า แคช และข้อมูลการวินิจฉัยออกจากอุปกรณ์นี้อย่างถาวร',
   'clear_all_data_confirm':
       'ย้อนกลับการดำเนินการนี้ไม่ได้ การเชื่อมต่อจะถูกตัด ทุกบัญชีและข้อมูลเข้าสู่ระบบจะถูกลบ และแอปจะกลับไปที่การตั้งค่าเริ่มต้น',
   'clear_all_data_complete': 'ล้างข้อมูล WD ในเครื่องทั้งหมดแล้ว',
   'unofficial':
-      'ไคลเอนต์ที่ไม่เป็นทางการและเข้ากันได้กับบริการ Cloudflare® WARP® ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับการสนับสนุนหรือการรับรองจาก Cloudflare, Inc.',
+      'ไคลเอนต์ที่ไม่เป็นทางการและเข้ากันได้กับบริการ Cloudflare® WD® ไม่มีส่วนเกี่ยวข้อง ไม่ได้รับการสนับสนุนหรือการรับรองจาก Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare และ WARP เป็นเครื่องหมายการค้าและ/หรือเครื่องหมายการค้าจดทะเบียนของ Cloudflare, Inc. ในสหรัฐอเมริกาและเขตอำนาจศาลอื่น ๆ',
+      'Cloudflare และ WD เป็นเครื่องหมายการค้าและ/หรือเครื่องหมายการค้าจดทะเบียนของ Cloudflare, Inc. ในสหรัฐอเมริกาและเขตอำนาจศาลอื่น ๆ',
   'welcome_title': 'ยินดีต้อนรับสู่ WD',
   'setup_progress': 'ขั้นตอนการตั้งค่า {current} จาก {total}',
   'get_started': 'เริ่มต้นใช้งาน',
@@ -403,10 +403,10 @@ const Map<String, String> kThCatalog = <String, String>{
   'terms_body':
       'WD เป็นไคลเอนต์อิสระ การใช้ WARP ส่วนบุคคลหรือการลงทะเบียน Zero Trust แบบทดลองยังอยู่ภายใต้ข้อกำหนดและนโยบายความเป็นส่วนตัวของ Cloudflare',
   'terms_accept': 'เข้าใจและยอมรับเงื่อนไขเหล่านี้',
-  'identity_title': 'ตั้งค่าบัญชี WARP ส่วนตัว',
-  'register_new': 'สร้างบัญชี WARP ฟรี',
-  'manual_secret': 'กรอก WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'ตั้งค่าบัญชี WD ส่วนตัว',
+  'register_new': 'สร้างบัญชี WD ฟรี',
+  'manual_secret': 'กรอก WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'แสดงความลับ',
   'hide_secret': 'ซ่อนความลับ',
   'finish_setup': 'จบการตั้งค่า',
@@ -584,7 +584,7 @@ const Map<String, String> kThCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 ได้รับ GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 และ HTTP/2 ล้มเหลวทั้งคู่',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'พินปลายทางไม่ตรงกัน',
-  'diag_fail_IDENTITY_INVALID': 'บัญชี WARP ไม่ถูกต้อง',
+  'diag_fail_IDENTITY_INVALID': 'บัญชี WD ไม่ถูกต้อง',
   'diag_fail_AUTHENTICATION_FAILED': 'การยืนยันตัวตนล้มเหลว',
   'diag_fail_CONFIGURATION_INVALID': 'การกำหนดค่าไม่ถูกต้อง',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP ถูกปฏิเสธ',
@@ -617,9 +617,9 @@ const Map<String, String> kThCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'ตรวจสอบว่า Wi-Fi หรืออินเทอร์เน็ตมือถือใช้งานได้เมื่อไม่ใช้ WD แล้วเชื่อมต่อใหม่',
   'diag_fix_refresh_or_replace_identity':
-      'เปิด “บัญชี” แล้วเลือก “ตั้งค่าบัญชี WARP” สำหรับบัญชีนี้ เข้าสู่ระบบอีกครั้งหรือสร้างบัญชี WARP ใหม่ แล้วเชื่อมต่อใหม่',
+      'เปิด “บัญชี” แล้วเลือก “ตั้งค่าบัญชี WD” สำหรับบัญชีนี้ เข้าสู่ระบบอีกครั้งหรือสร้างบัญชี WD ใหม่ แล้วเชื่อมต่อใหม่',
   'diag_fix_replace_identity':
-      'เปิด “บัญชี” แล้วใช้ “ตั้งค่าบัญชี WARP” เพื่อเข้าสู่ระบบอีกครั้งหรือนำเข้าข้อมูลเข้าสู่ระบบ WARP ที่ใช้ได้',
+      'เปิด “บัญชี” แล้วใช้ “ตั้งค่าบัญชี WD” เพื่อเข้าสู่ระบบอีกครั้งหรือนำเข้าข้อมูลเข้าสู่ระบบ WD ที่ใช้ได้',
   'diag_fix_review_configuration':
       'เปิดการตั้งค่า → การตั้งค่าเครือข่ายขั้นสูง แก้ไขช่องที่มีเครื่องหมายแจ้งเตือน แล้วใช้การเปลี่ยนแปลง',
   'diag_fix_restore_platform_state':
@@ -710,7 +710,7 @@ const Map<String, String> kThCatalog = <String, String>{
   'tunnelEmails': "อีเมลที่อนุญาต คั่นด้วยจุลภาค",
   'tunnelEgress': "การเชื่อมต่อกับ Cloudflare",
   'tunnelPhysical': "เครือข่ายจริง · พอร์ต 7844",
-  'tunnelWarp': "ผ่าน WARP เท่านั้น",
+  'tunnelWarp': "ผ่าน WD เท่านั้น",
   'tunnelReview': "ตรวจสอบการแชร์",
   'tunnelConfirm':
       "เข้าถึงได้เฉพาะปลายทางในเครื่องที่อนุมัติแล้ว ผู้มีสิทธิ์เข้าถึงสามารถใช้งานบริการเหล่านี้ได้",

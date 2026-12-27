@@ -2,7 +2,7 @@
 const Map<String, String> kNlCatalog = <String, String>{
   'dns_doh_url': 'DoH-URL',
   'dns_invalid_doh_url': 'Voer een geldige HTTPS-DNS-URL in',
-  'zt_mesh_inbound': 'Inkomende WARP-to-WARP-verbindingen toestaan',
+  'zt_mesh_inbound': 'Inkomende WD-to-WD-verbindingen toestaan',
   'zt_mesh_hint':
       'Alleen de standaard IP-bereiken van Mesh. Na toepassen wordt opnieuw verbonden.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kNlCatalog = <String, String>{
       'Vereist VPN, CONNECT-IP en Kill Switch. DNS en proxy-DNS moeten via de tunnel lopen. Schakel de ketenproxy uit.',
   'zt_mesh_status':
       'Apparaat-IP · Bereikbaarheid via Cloudflare Mesh niet gecontroleerd',
-  'warp_exit_ip': 'IP-versie van de WARP-uitgang',
+  'warp_exit_ip': 'IP-versie van de WD-uitgang',
   'dual_stack': 'Dual stack (IPv4 en IPv6)',
   'warp_exit_ip_hint':
-      'Geldt alleen voor de WARP-uitgang. De voorkeuren voor het eindpunt, directe verbindingen en de uitgang van de ketenproxy blijven ongewijzigd.',
-  'warp_dns_type': 'WARP-DNS',
+      'Geldt alleen voor de WD-uitgang. De voorkeuren voor het eindpunt, directe verbindingen en de uitgang van de ketenproxy blijven ongewijzigd.',
+  'warp_dns_type': 'WD-DNS',
   'warp_dns_bootstrap_optional': 'Optioneel',
   'warp_dns_plain': 'Gewone DNS',
   'warp_dns_unsupported': 'Versleutelde DNS niet beschikbaar',
@@ -27,7 +27,7 @@ const Map<String, String> kNlCatalog = <String, String>{
   'warp_dns_invalid_path': 'Voer een geldig pad in',
   'warp_dns_invalid_bootstrap': 'Voer 1–8 IP-adressen in',
   'warp_dns_ipv4_required':
-      'WARP met alleen IPv4 vereist minstens één IPv4-adres voor DNS.',
+      'WD met alleen IPv4 vereist minstens één IPv4-adres voor DNS.',
 
   'disable_quic': "QUIC uitschakelen",
   'disable_quic_managed': 'Automatisch beheerd door deze verbinding',
@@ -113,15 +113,15 @@ const Map<String, String> kNlCatalog = <String, String>{
   'new_profile': 'Account toevoegen',
   'profile_name': 'Accountnaam',
   'profile_name_too_long': 'Gebruik maximaal 64 tekens.',
-  'configure_identity': 'WARP-account instellen',
+  'configure_identity': 'WD-account instellen',
   'identity_ready': 'Account gereed',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Stel het account in',
   'identity_invalid': 'Stel het account opnieuw in',
   'identity_setup_failed':
-      'Het WARP-account kon niet worden ingesteld. Probeer opnieuw.',
-  'use_license_key': "Een WARP-licentiesleutel gebruiken",
-  'warp_license_key': "WARP-licentiesleutel",
+      'Het WD-account kon niet worden ingesteld. Probeer opnieuw.',
+  'use_license_key': "Een WD-licentiesleutel gebruiken",
+  'warp_license_key': "WD-licentiesleutel",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Aanmelden met een organisatieaccount',
   'zero_trust_team': 'Teamnaam van de organisatie',
@@ -130,14 +130,14 @@ const Map<String, String> kNlCatalog = <String, String>{
   'zero_trust_open_login': 'Organisatieaanmelding openen',
   'zero_trust_browser_failed': 'De systeembrowser kon niet worden geopend.',
   'zero_trust_manual_callback':
-      'Ga na het aanmelden terug naar WD. Wordt het resultaat niet automatisch ontvangen, kopieer dan de link op de aanmeldpagina die WARP opent en plak hem hieronder volledig.',
+      'Ga na het aanmelden terug naar WD. Wordt het resultaat niet automatisch ontvangen, kopieer dan de link op de aanmeldpagina die WD opent en plak hem hieronder volledig.',
   'zero_trust_callback_received':
       'Aanmelding ontvangen. Ga verder om het account in te stellen.',
   'zero_trust_callback': 'Terugkeerlink na aanmelden',
   'zero_trust_callback_required':
       'Plak de volledige link van de aanmeldpagina of open die pagina en meld je opnieuw aan.',
   'zero_trust_callback_invalid':
-      'Deze link hoort niet bij de huidige organisatie. Open de aanmeldpagina opnieuw en kopieer de volledige link om WARP te openen.',
+      'Deze link hoort niet bij de huidige organisatie. Open de aanmeldpagina opnieuw en kopieer de volledige link om WD te openen.',
   'zero_trust_paste_clipboard': 'Invullen vanuit klembord',
   'zero_trust_clipboard_empty':
       'Het klembord bevat geen terugkeerlink van de aanmelding.',
@@ -180,7 +180,7 @@ const Map<String, String> kNlCatalog = <String, String>{
   'delete': 'Verwijderen',
   'delete_profile': 'Account verwijderen?',
   'delete_profile_body':
-      "Dit account en de WARP-aanmeldgegevens van dit apparaat verwijderen? Als er een licentiesleutel is gekoppeld, probeert WD die ook te ontkoppelen.",
+      "Dit account en de WD-aanmeldgegevens van dit apparaat verwijderen? Als er een licentiesleutel is gekoppeld, probeert WD die ook te ontkoppelen.",
   'delete_zero_trust_profile_body':
       'Verwijdert het account en de aanmeldgegevens van dit apparaat. Vraag de beheerder ook het apparaat uit het Zero Trust-dashboard van de organisatie te verwijderen.',
   'license_not_applicable': 'Organisatieaccount · Experimenteel',
@@ -282,13 +282,13 @@ const Map<String, String> kNlCatalog = <String, String>{
   'update_package_unavailable':
       'Er is geen installatiebestand voor dit apparaat. Download het via de releasepagina.',
   'notice': 'Voltooid',
-  'identity': 'WARP-account',
+  'identity': 'WD-account',
   'identity_and_license': 'Account en licentie',
   'license_cleanup_pending':
-      'De oude WARP-apparaatregistratie is nog niet verwijderd.',
+      'De oude WD-apparaatregistratie is nog niet verwijderd.',
   'copy_license': 'Licentiesleutel kopiëren',
   'change_license': 'Licentiesleutel wijzigen',
-  'unbind_license': 'Terugkeren naar WARP Free',
+  'unbind_license': 'Terugkeren naar WD Free',
   'export_warp_secret': 'config.json exporteren',
   'close': 'Sluiten',
   'advanced': 'Geavanceerde netwerkinstellingen',
@@ -393,14 +393,14 @@ const Map<String, String> kNlCatalog = <String, String>{
   'license': 'Licentie',
   'clear_all_data': 'Alle gegevens wissen',
   'clear_all_data_help':
-      'Verbreekt de verbinding en verwijdert alle accounts, WARP-aanmeldgegevens, instellingen, caches en diagnostische gegevens definitief van dit apparaat.',
+      'Verbreekt de verbinding en verwijdert alle accounts, WD-aanmeldgegevens, instellingen, caches en diagnostische gegevens definitief van dit apparaat.',
   'clear_all_data_confirm':
       'Dit kan niet ongedaan worden gemaakt. WD verbreekt de verbinding, verwijdert alle accounts en aanmeldgegevens en keert terug naar de eerste installatie.',
   'clear_all_data_complete': 'Alle lokale WD-gegevens zijn gewist.',
   'unofficial':
-      'Onofficiële client die compatibel is met de diensten van Cloudflare® WARP®. Niet gelieerd aan, gesponsord door of goedgekeurd door Cloudflare, Inc.',
+      'Onofficiële client die compatibel is met de diensten van Cloudflare® WD®. Niet gelieerd aan, gesponsord door of goedgekeurd door Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare en WARP zijn handelsmerken en/of geregistreerde handelsmerken van Cloudflare, Inc. in de Verenigde Staten en andere rechtsgebieden.',
+      'Cloudflare en WD zijn handelsmerken en/of geregistreerde handelsmerken van Cloudflare, Inc. in de Verenigde Staten en andere rechtsgebieden.',
   'welcome_title': 'Welkom bij WD',
   'setup_progress': 'Instelstap {current} van {total}',
   'get_started': 'Aan de slag',
@@ -411,10 +411,10 @@ const Map<String, String> kNlCatalog = <String, String>{
   'terms_body':
       'WD is een onafhankelijke client. Voor het gebruik van persoonlijke WARP of de experimentele Zero Trust-registratie gelden nog steeds de voorwaarden en het privacybeleid van Cloudflare.',
   'terms_accept': 'Ik begrijp deze voorwaarden en ga ermee akkoord.',
-  'identity_title': 'Persoonlijk WARP-account instellen',
-  'register_new': 'Gratis WARP-account maken',
-  'manual_secret': 'WARP Secret invoeren',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Persoonlijk WD-account instellen',
+  'register_new': 'Gratis WD-account maken',
+  'manual_secret': 'WD Secret invoeren',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Geheim tonen',
   'hide_secret': 'Geheim verbergen',
   'finish_setup': 'Instellen voltooien',
@@ -600,7 +600,7 @@ const Map<String, String> kNlCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 ontving GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 en HTTP/2 zijn beide mislukt',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Eindpuntpin komt niet overeen',
-  'diag_fail_IDENTITY_INVALID': 'WARP-account ongeldig',
+  'diag_fail_IDENTITY_INVALID': 'WD-account ongeldig',
   'diag_fail_AUTHENTICATION_FAILED': 'Authenticatie mislukt',
   'diag_fail_CONFIGURATION_INVALID': 'Configuratie ongeldig',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP geweigerd',
@@ -637,9 +637,9 @@ const Map<String, String> kNlCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Controleer of wifi of mobiele data zonder WD werkt en probeer opnieuw te verbinden.',
   'diag_fix_refresh_or_replace_identity':
-      'Kies bij Accounts voor dit account WARP-account instellen. Meld je opnieuw aan of maak een WARP-account en verbind daarna opnieuw.',
+      'Kies bij Accounts voor dit account WD-account instellen. Meld je opnieuw aan of maak een WD-account en verbind daarna opnieuw.',
   'diag_fix_replace_identity':
-      'Meld je bij Accounts → WARP-account instellen opnieuw aan of importeer geldige WARP-aanmeldgegevens.',
+      'Meld je bij Accounts → WD-account instellen opnieuw aan of importeer geldige WD-aanmeldgegevens.',
   'diag_fix_review_configuration':
       'Corrigeer bij Instellingen → Geavanceerde netwerkinstellingen de gemarkeerde velden en pas de wijzigingen toe.',
   'diag_fix_restore_platform_state':
@@ -732,7 +732,7 @@ const Map<String, String> kNlCatalog = <String, String>{
   'tunnelEmails': "Toegestane e-mailadressen, gescheiden door komma’s",
   'tunnelEgress': "Verbinding met Cloudflare",
   'tunnelPhysical': "Fysiek netwerk · poort 7844",
-  'tunnelWarp': "Alleen via WARP",
+  'tunnelWarp': "Alleen via WD",
   'tunnelReview': "Delen controleren",
   'tunnelConfirm':
       "Alleen goedgekeurde lokale bestemmingen zijn bereikbaar. Mensen met toegang kunnen deze diensten gebruiken.",

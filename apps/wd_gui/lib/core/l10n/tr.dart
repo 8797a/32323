@@ -2,7 +2,7 @@
 const Map<String, String> kTrCatalog = <String, String>{
   'dns_doh_url': 'DoH URL’si',
   'dns_invalid_doh_url': 'Geçerli bir HTTPS DNS URL’si girin',
-  'zt_mesh_inbound': 'Gelen WARP-to-WARP bağlantılarına izin ver',
+  'zt_mesh_inbound': 'Gelen WD-to-WD bağlantılarına izin ver',
   'zt_mesh_hint':
       'Yalnızca varsayılan Mesh IP aralıkları. Uygulandığında yeniden bağlanır.',
   'zt_mesh_warning':
@@ -13,11 +13,11 @@ const Map<String, String> kTrCatalog = <String, String>{
   'zt_private_requires':
       'VPN, CONNECT-IP ve Kill Switch gerekir. DNS ve proxy DNS’i tünelden geçmelidir. Zincir proxy’yi kapatın.',
   'zt_mesh_status': 'Cihaz IP adresi · Cloudflare Mesh erişimi doğrulanmadı',
-  'warp_exit_ip': 'WARP çıkış IP sürümü',
+  'warp_exit_ip': 'WD çıkış IP sürümü',
   'dual_stack': 'Çift yığın (IPv4 ve IPv6)',
   'warp_exit_ip_hint':
-      'Yalnızca WARP çıkışı için geçerlidir. Uç nokta tercihleri, doğrudan bağlantılar ve zincir proxy çıkışı değişmez.',
-  'warp_dns_type': 'WARP DNS',
+      'Yalnızca WD çıkışı için geçerlidir. Uç nokta tercihleri, doğrudan bağlantılar ve zincir proxy çıkışı değişmez.',
+  'warp_dns_type': 'WD DNS',
   'warp_dns_bootstrap_optional': 'İsteğe bağlı',
   'warp_dns_plain': 'Normal DNS',
   'warp_dns_unsupported': 'Şifreli DNS kullanılamıyor',
@@ -26,7 +26,7 @@ const Map<String, String> kTrCatalog = <String, String>{
   'warp_dns_invalid_path': 'Geçerli bir yol girin',
   'warp_dns_invalid_bootstrap': '1–8 IP adresi girin',
   'warp_dns_ipv4_required':
-      "WARP'ın yalnızca IPv4 modunda DNS için en az bir IPv4 adresi gerekir.",
+      "WD'ın yalnızca IPv4 modunda DNS için en az bir IPv4 adresi gerekir.",
 
   'disable_quic': "QUIC’i devre dışı bırak",
   'disable_quic_managed': 'Bu bağlantı tarafından otomatik olarak yönetilir',
@@ -112,14 +112,14 @@ const Map<String, String> kTrCatalog = <String, String>{
   'new_profile': 'Hesap ekle',
   'profile_name': 'Hesap adı',
   'profile_name_too_long': 'En fazla 64 karakter kullanın.',
-  'configure_identity': 'WARP hesabını ayarla',
+  'configure_identity': 'WD hesabını ayarla',
   'identity_ready': 'Hesap hazır',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Hesap ayarlanmalı',
   'identity_invalid': 'Hesap yeniden ayarlanmalı',
-  'identity_setup_failed': 'WARP hesabı ayarlanamadı. Yeniden deneyin.',
-  'use_license_key': "WARP lisans anahtarı kullan",
-  'warp_license_key': "WARP lisans anahtarı",
+  'identity_setup_failed': 'WD hesabı ayarlanamadı. Yeniden deneyin.',
+  'use_license_key': "WD lisans anahtarı kullan",
+  'warp_license_key': "WD lisans anahtarı",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Kuruluş hesabıyla oturum açın',
   'zero_trust_team': 'Kuruluş ekibinin adı',
@@ -128,14 +128,14 @@ const Map<String, String> kTrCatalog = <String, String>{
   'zero_trust_open_login': 'Kuruluş oturumunu aç',
   'zero_trust_browser_failed': 'Sistem tarayıcısı açılamadı.',
   'zero_trust_manual_callback':
-      'Oturum açtıktan sonra WD’ye dönün. Oturum açma işlemi otomatik tamamlanmazsa giriş sayfasındaki WARP’ı açan bağlantının tamamını kopyalayıp aşağıya yapıştırın.',
+      'Oturum açtıktan sonra WD’ye dönün. Oturum açma işlemi otomatik tamamlanmazsa giriş sayfasındaki WD’ı açan bağlantının tamamını kopyalayıp aşağıya yapıştırın.',
   'zero_trust_callback_received':
       'Oturum açma bilgisi alındı. Hesap ayarına devam edin.',
   'zero_trust_callback': 'Oturum açma dönüş bağlantısı',
   'zero_trust_callback_required':
       'Giriş sayfasındaki bağlantının tamamını yapıştırın veya sayfayı yeniden açıp tekrar oturum açın.',
   'zero_trust_callback_invalid':
-      'Bu bağlantı seçili kuruluşla eşleşmiyor. Giriş sayfasını yeniden açıp WARP’ı açan bağlantının tamamını kopyalayın.',
+      'Bu bağlantı seçili kuruluşla eşleşmiyor. Giriş sayfasını yeniden açıp WD’ı açan bağlantının tamamını kopyalayın.',
   'zero_trust_paste_clipboard': 'Panodan doldur',
   'zero_trust_clipboard_empty': 'Panoda oturum açma dönüş bağlantısı yok.',
   'zero_trust_scope_note':
@@ -176,7 +176,7 @@ const Map<String, String> kTrCatalog = <String, String>{
   'delete': 'Sil',
   'delete_profile': 'Hesap kaldırılsın mı?',
   'delete_profile_body':
-      "Bu hesap ve WARP oturum açma bilgileri bu cihazdan kaldırılsın mı? Lisans anahtarı bağlıysa WD anahtarın bağlantısını da kaldırmayı dener.",
+      "Bu hesap ve WD oturum açma bilgileri bu cihazdan kaldırılsın mı? Lisans anahtarı bağlıysa WD anahtarın bağlantısını da kaldırmayı dener.",
   'delete_zero_trust_profile_body':
       'Bu hesap ve oturum açma bilgileri bu cihazdan silinir. Cihazın kuruluşun Zero Trust kaydını kaldırmak için yöneticinize başvurun.',
   'license_not_applicable': 'Kuruluş hesabı · Deneysel',
@@ -279,12 +279,12 @@ const Map<String, String> kTrCatalog = <String, String>{
   'update_package_unavailable':
       'Bu cihaz için yükleyici yok. Sürüm sayfasından indirin.',
   'notice': 'Tamamlandı',
-  'identity': 'WARP hesabı',
+  'identity': 'WD hesabı',
   'identity_and_license': 'Hesap ve lisans',
-  'license_cleanup_pending': 'Eski WARP cihaz kaydı henüz kaldırılmadı.',
+  'license_cleanup_pending': 'Eski WD cihaz kaydı henüz kaldırılmadı.',
   'copy_license': 'Lisans anahtarını kopyala',
   'change_license': 'Lisans anahtarını değiştir',
-  'unbind_license': 'Ücretsiz WARP’a dön',
+  'unbind_license': 'Ücretsiz WD’a dön',
   'export_warp_secret': 'config.json dosyasını dışa aktar',
   'close': 'Kapat',
   'advanced': 'Gelişmiş ağ ayarları',
@@ -390,14 +390,14 @@ const Map<String, String> kTrCatalog = <String, String>{
   'license': 'Lisans',
   'clear_all_data': 'Tüm verileri temizle',
   'clear_all_data_help':
-      'Bağlantıyı keser ve bu cihazdaki tüm hesapları, WARP oturum açma bilgilerini, ayarları, önbelleği ve tanılama verilerini kalıcı olarak siler.',
+      'Bağlantıyı keser ve bu cihazdaki tüm hesapları, WD oturum açma bilgilerini, ayarları, önbelleği ve tanılama verilerini kalıcı olarak siler.',
   'clear_all_data_confirm':
       'Bu işlem geri alınamaz. Bağlantı kesilir, tüm hesaplar ve oturum açma bilgileri silinir, ilk kurulum ekranı açılır.',
   'clear_all_data_complete': 'Tüm yerel WD verileri temizlendi.',
   'unofficial':
-      'Cloudflare® WARP® hizmetleriyle uyumlu, resmi olmayan bir istemci. Cloudflare, Inc. ile bağlantılı değildir; şirket tarafından desteklenmez veya onaylanmaz.',
+      'Cloudflare® WD® hizmetleriyle uyumlu, resmi olmayan bir istemci. Cloudflare, Inc. ile bağlantılı değildir; şirket tarafından desteklenmez veya onaylanmaz.',
   'trademark_attribution':
-      'Cloudflare ve WARP, Cloudflare, Inc. şirketinin Amerika Birleşik Devletleri ve diğer yargı bölgelerindeki ticari markaları ve/veya tescilli ticari markalarıdır.',
+      'Cloudflare ve WD, Cloudflare, Inc. şirketinin Amerika Birleşik Devletleri ve diğer yargı bölgelerindeki ticari markaları ve/veya tescilli ticari markalarıdır.',
   'welcome_title': 'WD’ye hoş geldiniz',
   'setup_progress': 'Kurulum adımı {current} / {total}',
   'get_started': 'Başlayın',
@@ -408,10 +408,10 @@ const Map<String, String> kTrCatalog = <String, String>{
   'terms_body':
       'WD bağımsız bir istemcidir. Kişisel WARP veya deneysel Zero Trust kaydı kullanımı yine de Cloudflare’ın koşullarına ve gizlilik politikasına tabidir.',
   'terms_accept': 'Bu koşulları anlıyorum ve kabul ediyorum.',
-  'identity_title': 'Kişisel WARP hesabını ayarla',
-  'register_new': 'Ücretsiz WARP hesabı oluştur',
-  'manual_secret': 'WARP Secret girin',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Kişisel WD hesabını ayarla',
+  'register_new': 'Ücretsiz WD hesabı oluştur',
+  'manual_secret': 'WD Secret girin',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Secret’ı göster',
   'hide_secret': 'Secret’ı gizle',
   'finish_setup': 'Kurulumu bitir',
@@ -596,7 +596,7 @@ const Map<String, String> kTrCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 GOAWAY aldı',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 ve HTTP/2 ikisi de başarısız',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Uç nokta sabitlemesi eşleşmiyor',
-  'diag_fail_IDENTITY_INVALID': 'WARP hesabı geçersiz',
+  'diag_fail_IDENTITY_INVALID': 'WD hesabı geçersiz',
   'diag_fail_AUTHENTICATION_FAILED': 'Kimlik doğrulama başarısız',
   'diag_fail_CONFIGURATION_INVALID': 'Yapılandırma geçersiz',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP reddedildi',
@@ -630,9 +630,9 @@ const Map<String, String> kTrCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Wi-Fi veya mobil verinin WD olmadan çalıştığını kontrol edip yeniden bağlanın.',
   'diag_fix_refresh_or_replace_identity':
-      'Hesaplar → WARP hesabını ayarla bölümünü açın. Yeniden oturum açın veya yeni bir hesap oluşturun, ardından bağlanın.',
+      'Hesaplar → WD hesabını ayarla bölümünü açın. Yeniden oturum açın veya yeni bir hesap oluşturun, ardından bağlanın.',
   'diag_fix_replace_identity':
-      'Hesaplar → WARP hesabını ayarla bölümünü açın. Yeniden oturum açın veya geçerli oturum açma bilgilerini içe aktarın.',
+      'Hesaplar → WD hesabını ayarla bölümünü açın. Yeniden oturum açın veya geçerli oturum açma bilgilerini içe aktarın.',
   'diag_fix_review_configuration':
       'Ayarlar → Gelişmiş ağ ayarları bölümünde işaretlenen alanları düzeltip değişiklikleri uygulayın.',
   'diag_fix_restore_platform_state':
@@ -725,7 +725,7 @@ const Map<String, String> kTrCatalog = <String, String>{
   'tunnelEmails': "İzin verilen e-posta adresleri, virgülle ayırın",
   'tunnelEgress': "Cloudflare bağlantısı",
   'tunnelPhysical': "Fiziksel ağ · bağlantı noktası 7844",
-  'tunnelWarp': "Yalnızca WARP üzerinden",
+  'tunnelWarp': "Yalnızca WD üzerinden",
   'tunnelReview': "Paylaşımı gözden geçir",
   'tunnelConfirm':
       "Yalnızca onaylanan yerel hedeflere erişilebilir. Erişim izni olan kişiler bu hizmetleri kullanabilir.",

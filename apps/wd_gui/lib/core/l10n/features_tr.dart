@@ -367,7 +367,7 @@ const Map<String, String> kChainTr = <String, String>{
 
   "add_proxy": "Proxy ekle",
   "proxy_hint":
-      "WARP üzerinden bağlanır. HTTP TCP taşır; SOCKS5 H3/H2 ile UDP de taşıyabilir.",
+      "WD üzerinden bağlanır. HTTP TCP taşır; SOCKS5 H3/H2 ile UDP de taşıyabilir.",
   "dns_inherit":
       "Ağ DNS ayarını kullanmak için boş bırakın. Sorgular bu çıkıştan gider.",
   "scope_proxy_only":
@@ -426,7 +426,7 @@ const Map<String, String> kChainTr = <String, String>{
   'profile_limit': 'Yapılandırma kitaplığı dolu (128 yapılandırma).',
   'metadata_limit': 'Yapılandırma kitaplığında yeni kayıtlar için yer yok.',
   'title': 'Zincir proxy',
-  'subtitle': 'WARP üzerinden ulaşılan bir çıkış seçin.',
+  'subtitle': 'WD üzerinden ulaşılan bir çıkış seçin.',
   'source': 'Çıkış kaynağı',
   'enable': 'Zincir proxy’yi aç',
   'import_file': 'Dosya içe aktar',
@@ -473,21 +473,21 @@ const Map<String, String> kChainTr = <String, String>{
   'file_busy': 'Bir dosya seçici zaten açık.',
   'connected': 'Bağlandı',
   'connecting': 'Bağlanıyor',
-  'connecting_warp': 'WARP’a bağlanılıyor',
+  'connecting_warp': 'WD’a bağlanılıyor',
   'connecting_node': 'Proxy düğümüne bağlanılıyor',
   'configuring_network': 'Ağ yapılandırılıyor',
-  'reconnecting_warp': 'WARP’a yeniden bağlanılıyor',
+  'reconnecting_warp': 'WD’a yeniden bağlanılıyor',
   'reconnecting_node': 'Proxy düğümüne yeniden bağlanılıyor',
-  'warp_failed': 'WARP bağlantısı başarısız',
+  'warp_failed': 'WD bağlantısı başarısız',
   'node_failed': 'Proxy düğümü bağlantısı başarısız',
   'node_error':
-      'WARP bağlantısı kuruldu ancak proxy düğümüne bağlanılamadı. Düğüm ayarlarını kontrol edin veya başka bir düğüm seçin.',
+      'WD bağlantısı kuruldu ancak proxy düğümüne bağlanılamadı. Düğüm ayarlarını kontrol edin veya başka bir düğüm seçin.',
   'node_auth_error':
-      'WARP bağlantısı kuruldu ancak proxy düğümünde kimlik doğrulanamadı. Düğümün oturum açma bilgilerini kontrol edin.',
+      'WD bağlantısı kuruldu ancak proxy düğümünde kimlik doğrulanamadı. Düğümün oturum açma bilgilerini kontrol edin.',
   'node_certificate_error':
-      'WARP bağlantısı kuruldu ancak proxy düğümünün sertifikası doğrulanamadı. Düğüm ayarlarını kontrol edin.',
+      'WD bağlantısı kuruldu ancak proxy düğümünün sertifikası doğrulanamadı. Düğüm ayarlarını kontrol edin.',
   'node_protocol_error':
-      'WARP bağlantısı kuruldu ancak proxy düğümüyle anlaşma sağlanamadı. Düğümün protokolünü ve ayarlarını kontrol edin.',
+      'WD bağlantısı kuruldu ancak proxy düğümüyle anlaşma sağlanamadı. Düğümün protokolünü ve ayarlarını kontrol edin.',
   'unknown_chain_error':
       'Hangi adımın başarısız olduğu belirlenemedi. Tanılamayı çalıştırın.',
   'error': 'Bağlantı başarısız',

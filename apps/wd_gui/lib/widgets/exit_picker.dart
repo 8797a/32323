@@ -1,4 +1,5 @@
 import 'dart:async';
+import 'dart:math' as math;
 
 import 'package:flutter/material.dart';
 import 'package:lucide_icons_flutter/lucide_icons.dart';
@@ -9,25 +10,16 @@ import '../core/country_strings.dart';
 import '../core/proton_strings.dart';
 import '../core/wd_motion.dart';
 import '../models/app_models.dart';
-import '../screens/chain_proxy_screen.dart';
-import '../screens/exit_region_screen.dart';
 import '../state/app_controller.dart';
 import '../state/exit_choice.dart';
 import '../state/exit_region_sources.dart';
-import 'chain_source_icon.dart';
 import 'chain_source_picker.dart';
 import 'common.dart';
 import 'country_flag.dart';
 import 'exit_choice_tile.dart';
-import 'exit_proton_servers.dart';
 import 'exit_region.dart';
-import 'exit_region_explainer.dart';
-import 'proton_vpn_panel.dart' show loadCachedProtonServers;
 import 'tv_text_input.dart';
 import 'wd_dialog.dart';
-
-/// Pages behind the picker, for what one tap cannot decide.
-enum _Page { region, chain }
 
 /// Traffic leaves through WARP itself, or through a node reached by WARP.
 enum _Side { warp, chain }
@@ -87,16 +79,6 @@ Future<void> showExitPicker(
   switch (pick) {
     case final ExitChoice choice:
       await applyExitChoice(context, app, choice);
-    case _Page.region:
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => ExitRegionScreen(controller: app)),
-      );
-    case _Page.chain when onOpenChainProxy != null:
-      onOpenChainProxy();
-    case _Page.chain:
-      await Navigator.of(context).push<void>(
-        MaterialPageRoute(builder: (_) => ChainProxyScreen(controller: app)),
-      );
   }
 }
 
@@ -123,17 +105,6 @@ class _ExitPickerState extends State<_ExitPicker> {
   final _search = TextEditingController();
   late _Side _side = app.activeProfile.chainEnabled ? _Side.chain : _Side.warp;
 
-  /// Saved configurations. Null while the library is being read.
-  List<ChainProfileSummary>? _library;
-  bool _libraryFailed = false;
-
-  /// The Proton account whose servers are open instead of the exits.
-  ChainProfileSummary? _proton;
-
-  /// Saved server lists by account. Null marks one that cannot be read.
-  final _servers = <String, List<ProtonServer>?>{};
-  final _serverLoads = <String>{};
-
   /// The VPN Gate country whose nodes are unfolded under its row.
   String? _openCountry;
   var _gateNodes = <VpnGateServer>[];
@@ -157,32 +128,10 @@ class _ExitPickerState extends State<_ExitPicker> {
     super.initState();
     _sources.addListener(_sourcesChanged);
     unawaited(_sources.load());
-    unawaited(_loadLibrary());
-  }
-
-  Future<void> _loadLibrary() async {
-    if (app.engineCapabilities?.chainProfileImport != true) {
-      _library = const [];
-      return;
-    }
-    List<ChainProfileSummary>? profiles;
-    try {
-      final result = await app.chainProfile({'action': 'list'});
-      if (result.error == null) profiles = result.profiles;
-    } on Object {
-      // A locked library still leaves every other exit available.
-    }
-    if (!mounted) return;
-    setState(() {
-      _library = profiles ?? const [];
-      _libraryFailed = profiles == null;
-    });
-    _nameServers();
   }
 
   void _sourcesChanged() {
     setState(() {});
-    _nameServers();
     // A new catalogue replaces node configurations; read the open list again.
     final refreshed = _gateWasRefreshing && !_sources.refreshing;
     _gateWasRefreshing = _sources.refreshing;
@@ -327,61 +276,6 @@ class _ExitPickerState extends State<_ExitPicker> {
     }
   }
 
-  /// The account names only the server of its last connection. Another choice
-  /// needs the saved list before its row can say which one it is.
-  void _nameServers() {
-    for (final item in _library ?? const <ChainProfileSummary>[]) {
-      final account = _sources.protonAccounts[item.id];
-      final choice = _protonChoice(item);
-      if (account != null &&
-          account.servers > 0 &&
-          choice.isNotEmpty &&
-          choice != account.serverId) {
-        unawaited(_loadServers(item.id));
-      }
-    }
-  }
-
-  Future<void> _loadServers(String id) async {
-    if (_servers[id] != null || !_serverLoads.add(id)) return;
-    List<ProtonServer>? servers;
-    try {
-      final nodes = await loadCachedProtonServers(
-        app,
-        id,
-        isCurrent: () => mounted,
-      );
-      servers = [for (final node in nodes) protonServer(node)];
-    } on Object {
-      // The list stays unavailable; every other exit still works.
-    }
-    _serverLoads.remove(id);
-    if (mounted) setState(() => _servers[id] = servers);
-  }
-
-  /// The server ID an account connects to; empty for Automatic.
-  String _protonChoice(ChainProfileSummary item) =>
-      ChainExit.savedChain(
-        app.activeProfile,
-        item,
-        app.rememberedChain(item.id),
-      )?.protonServerId ??
-      _sources.protonAccounts[item.id]?.serverId ??
-      '';
-
-  String _protonServerName(AppStrings s, ChainProfileSummary item) {
-    final choice = _protonChoice(item);
-    if (choice.isEmpty) return s.proton('automatic_server');
-    final account = _sources.protonAccounts[item.id];
-    final name = choice == account?.serverId
-        ? account!.serverName
-        : _servers[item.id]
-              ?.where((server) => server.id == choice)
-              .firstOrNull
-              ?.name;
-    return name == null || name.isEmpty ? s.get('gate_saved_server') : name;
-  }
-
   @override
   void dispose() {
     _sources.removeListener(_sourcesChanged);
@@ -390,75 +284,31 @@ class _ExitPickerState extends State<_ExitPicker> {
     super.dispose();
   }
 
-  void _pick(Object choice) {
+  void _pick(ExitChoice choice) {
     if (!widget.embedded) {
       Navigator.of(context).pop<Object>(choice);
       return;
     }
-    switch (choice) {
-      case final ExitChoice exit:
-        unawaited(applyExitChoice(context, app, exit));
-      case _Page.region:
-        unawaited(
-          Navigator.of(context).push<void>(
-            MaterialPageRoute(
-              builder: (_) => ExitRegionScreen(controller: app),
-            ),
-          ),
-        );
-      case _Page.chain:
-        final onOpen = widget.onOpenChainProxy;
-        if (onOpen != null) {
-          onOpen();
-        } else {
-          unawaited(
-            Navigator.of(context).push<void>(
-              MaterialPageRoute(
-                builder: (_) => ChainProxyScreen(controller: app),
-              ),
-            ),
-          );
-        }
-    }
+    unawaited(applyExitChoice(context, app, choice));
   }
 
   @override
-  Widget build(BuildContext context) => PopScope<Object>(
-    // Back leaves the server list first.
-    canPop: _proton == null,
-    onPopInvokedWithResult: (didPop, _) {
-      if (!didPop) setState(() => _proton = null);
-    },
-    child: ListenableBuilder(
-      listenable: app,
-      builder: (context, _) => _sized(switch (_proton) {
-        final account? => _protonServers(account),
-        null => _exits(context),
-      }),
+  Widget build(BuildContext context) => ListenableBuilder(
+    listenable: app,
+    builder: (context, _) => _sized(
+      widget.embedded
+          // Centres a column of at most 680 inside the full-width page.
+          ? LayoutBuilder(
+              builder: (context, constraints) => _exits(
+                context,
+                math.max(20, (constraints.maxWidth - 680) / 2),
+              ),
+            )
+          : _exits(context, 0),
     ),
   );
 
-  Widget _protonServers(ChainProfileSummary item) => ExitProtonServers(
-    strings: app.strings,
-    account: item.name,
-    servers: _servers[item.id],
-    failed: _servers.containsKey(item.id) && _servers[item.id] == null,
-    choice: _protonChoice(item),
-    inUse: _inUse(item),
-    onBack: () => setState(() => _proton = null),
-    onChoose: app.networkShortcutsLocked || _blocked(item) != null
-        ? null
-        : (server) => _pick(
-            ChainExit.profile(
-              app.activeProfile,
-              item,
-              remembered: app.rememberedChain(item.id),
-              protonServer: server,
-            ),
-          ),
-  );
-
-  Widget _exits(BuildContext context) {
+  Widget _exits(BuildContext context, double gutter) {
     final s = app.strings;
     final theme = Theme.of(context);
     final locked = app.networkShortcutsLocked;
@@ -478,78 +328,75 @@ class _ExitPickerState extends State<_ExitPicker> {
               ),
             ),
           ),
-        SegmentedButton<_Side>(
-          key: const ValueKey('exit-picker-side'),
-          showSelectedIcon: false,
-          segments: [
-            ButtonSegment(
-              value: _Side.warp,
-              icon: largeText ? null : const Icon(LucideIcons.cloud, size: 18),
-              label: const Text('WARP', key: ValueKey('exit-side-warp')),
-            ),
-            ButtonSegment(
-              value: _Side.chain,
-              icon: largeText ? null : const Icon(LucideIcons.link, size: 18),
-              label: Text(
-                s.chain('title'),
-                key: const ValueKey('exit-side-chain'),
+        Padding(
+          padding: EdgeInsets.symmetric(horizontal: gutter),
+          child: SegmentedButton<_Side>(
+            key: const ValueKey('exit-picker-side'),
+            showSelectedIcon: false,
+            segments: [
+              ButtonSegment(
+                value: _Side.warp,
+                icon: largeText ? null : const Icon(LucideIcons.cloud, size: 18),
+                label: const Text('WD', key: ValueKey('exit-side-warp')),
               ),
-            ),
-          ],
-          selected: {_side},
-          onSelectionChanged: (selection) => setState(() {
-            _side = selection.first;
-            _search.clear();
-          }),
-        ),
-        Expanded(
-          child: ListView(
-            // Each side keeps its own scroll position.
-            key: PageStorageKey<_Side>(_side),
-            padding: const EdgeInsets.only(top: 12, bottom: 8),
-            children: [
-              if (locked)
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                  child: HintText(
-                    s.get('region_locked'),
-                    key: const ValueKey('exit-picker-locked'),
-                  ),
-                )
-              else
-                // While a connection is starting the engine defers settings,
-                // so the hint above replaces any promise about timing.
-                Padding(
-                  padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
-                  child: Text(
-                    s.get(
-                      !app.snapshot.isConnected
-                          ? 'region_switch_idle'
-                          : warp && _regionSupported
-                          ? 'region_switch_connected'
-                          : 'exit_switch_connected',
-                    ),
-                    key: const ValueKey('exit-picker-note'),
-                    style: theme.textTheme.bodySmall?.copyWith(
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                  ),
+              ButtonSegment(
+                value: _Side.chain,
+                icon: largeText ? null : const Icon(LucideIcons.link, size: 18),
+                label: Text(
+                  s.chain('title'),
+                  key: const ValueKey('exit-side-chain'),
                 ),
-              ...warp ? _warpRows(s, locked) : _chainRows(s, locked),
+              ),
             ],
+            selected: {_side},
+            onSelectionChanged: (selection) => setState(() {
+              _side = selection.first;
+              _search.clear();
+            }),
           ),
         ),
-        const Divider(height: 1),
-        if (warp && !_regionSupported)
-          const SizedBox.shrink()
-        else
-          LinkRow(
-            key: ValueKey(warp ? 'exit-warp-more' : 'exit-chain-manage'),
-            icon: LucideIcons.slidersHorizontal,
-            title: s.get(warp ? 'region_more' : 'exit_manage_chain'),
-            padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-            onTap: () => _pick(warp ? _Page.region : _Page.chain),
+        // Tile fills and borders paint on the nearest Material. This one is
+        // as large as the list, so scrolled rows cannot cover the side picker.
+        Expanded(
+          child: Material(
+            type: MaterialType.transparency,
+            child: ListView(
+              // Each side keeps its own scroll position.
+              key: PageStorageKey<_Side>(_side),
+              padding: EdgeInsets.fromLTRB(gutter, 12, gutter, 8),
+              children: [
+                if (locked)
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                    child: HintText(
+                      s.get('region_locked'),
+                      key: const ValueKey('exit-picker-locked'),
+                    ),
+                  )
+                else
+                  // While a connection is starting the engine defers settings,
+                  // so the hint above replaces any promise about timing.
+                  Padding(
+                    padding: const EdgeInsets.fromLTRB(8, 0, 8, 4),
+                    child: Text(
+                      s.get(
+                        !app.snapshot.isConnected
+                            ? 'region_switch_idle'
+                            : warp && _regionSupported
+                            ? 'region_switch_connected'
+                            : 'exit_switch_connected',
+                      ),
+                      key: const ValueKey('exit-picker-note'),
+                      style: theme.textTheme.bodySmall?.copyWith(
+                        color: theme.colorScheme.onSurfaceVariant,
+                      ),
+                    ),
+                  ),
+                ...warp ? _warpRows(s, locked) : _chainRows(s, locked),
+              ],
+            ),
           ),
+        ),
       ],
     );
   }
@@ -648,7 +495,11 @@ class _ExitPickerState extends State<_ExitPicker> {
       decoration: InputDecoration(
         isDense: true,
         prefixIcon: const Icon(LucideIcons.search, size: 18),
-        hintText: s.get('geo_search'),
+        // Exit pages speak of regions only; other pages share this string.
+        hintText: s
+            .get('geo_search')
+            .replaceFirst('国家/', '')
+            .replaceFirst('國家／', ''),
       ),
     ),
   );
@@ -683,9 +534,7 @@ class _ExitPickerState extends State<_ExitPicker> {
           enabled: !locked && available || code == target,
         ),
         title: s.countryName(code),
-        value: available
-            ? s.get('region_servers_count').replaceAll('{n}', '${counts[code]}')
-            : s.get('region_none_now'),
+        value: available ? null : s.get('region_none_now'),
         selected: code == target,
         onTap: locked || !available || code == target
             ? null
@@ -721,43 +570,22 @@ class _ExitPickerState extends State<_ExitPicker> {
           ),
         );
     }
-    // The countries are a section of their own, explained in the same place
-    // as the default exit so the two can be compared.
-    rows
-      ..add(
-        _heading(
-          s.get('region_choose'),
-          trailing: setUp ? _refresh(s) : null,
-          section: true,
-        ),
-      )
-      ..add(RegionExplainer(strings: s, dense: true));
+    // The regions are a section of their own.
+    rows.add(
+      _heading(
+        s.get('region_choose'),
+        trailing: setUp ? _refresh(s) : null,
+        section: true,
+      ),
+    );
     if (!setUp) {
       return rows
         ..add(_nothing(s.get('region_setup')))
         ..addAll([
           if (_sources.loading)
             const LinearProgressIndicator()
-          else ...[
+          else
             _download(s),
-            if (app.engineCapabilities?.chainProtonVpn == true)
-              LinkRow(
-                key: const ValueKey('exit-region-proton'),
-                icon: LucideIcons.userRound,
-                title: 'Proton VPN',
-                subtitle: _sources.protonFailed
-                    ? s.proton('failed')
-                    : [
-                        if (app.protonGuestLoginSupported) s.proton('guest'),
-                        s.proton('login'),
-                      ].join(' · '),
-                padding: const EdgeInsets.symmetric(
-                  horizontal: 8,
-                  vertical: 12,
-                ),
-                onTap: () => _pick(_Page.region),
-              ),
-          ],
         ]);
     }
     final recent = _search.text.isEmpty
@@ -801,110 +629,10 @@ class _ExitPickerState extends State<_ExitPicker> {
   List<Widget> _chainRows(AppStrings s, bool locked) {
     final profile = app.activeProfile;
     final chained = exitMode(profile) == ExitMode.chain;
-    final library = _library;
-    final saved = [
-      for (final item in library ?? const <ChainProfileSummary>[])
-        if (_available(item.source)) item,
-    ];
     return [
-      if (app.engineCapabilities?.chainProfileImport == true) ...[
-        _heading(s.chain('profiles')),
-        if (library == null)
-          const LinearProgressIndicator()
-        else if (_libraryFailed)
-          _nothing(s.chain('secure_storage_failed'))
-        else ...[
-          for (final item in saved) ...[
-            _savedTile(s, item, locked),
-            if (_sources.protonAccounts[item.id] case final account?
-                when app.engineCapabilities?.protonServerSwitching == true)
-              _protonServerRow(s, item, account, locked),
-          ],
-          if (saved.isEmpty)
-            LinkRow(
-              key: const ValueKey('exit-chain-add'),
-              icon: LucideIcons.plus,
-              title: s.get('exit_add_profile'),
-              padding: const EdgeInsets.symmetric(horizontal: 8, vertical: 12),
-              onTap: () => _pick(_Page.chain),
-            ),
-        ],
-      ],
       if (_available(ChainSource.vpnGate)) ..._gateRows(s, chained, locked),
     ];
   }
-
-  bool _inUse(ChainProfileSummary item) {
-    final profile = app.activeProfile;
-    final exit = profile.chainExit;
-    return exitMode(profile) == ExitMode.chain &&
-        exit?.source == item.source &&
-        exit?.profileId == item.id;
-  }
-
-  /// The same limits as the full editor, named where they apply.
-  String? _blocked(ChainProfileSummary item) =>
-      _sources.protonNeedsLogin.contains(item.id)
-      ? app.strings.proton('needs_login')
-      : item.requiresUdp && app.activeProfile.dataPlane == DataPlaneMode.l4Proxy
-      ? app.strings.chain('requires_connect_ip')
-      : item.candidates.length > 1 &&
-            app.engineCapabilities?.chainOpenvpnMultiEndpoint != true
-      ? app.strings.chain('multi_endpoint_unavailable')
-      : null;
-
-  Widget _savedTile(AppStrings s, ChainProfileSummary item, bool locked) {
-    final profile = app.activeProfile;
-    final selected = _inUse(item);
-    final blocked = _blocked(item);
-    final enabled = !locked && blocked == null;
-    return ExitChoiceTile(
-      key: ValueKey('exit-chain-${item.id}'),
-      leading: ChainSourceIcon(
-        source: item.source,
-        size: 20,
-        color: enabled || selected
-            ? Theme.of(context).colorScheme.onSurfaceVariant
-            : Theme.of(context).disabledColor,
-      ),
-      title: item.name,
-      subtitle: [s.chainSourceLabel(item.source), ?blocked].join(' · '),
-      selected: selected,
-      // An edited configuration can be applied again.
-      onTap:
-          !enabled || selected && profile.chainExit?.revision == item.revision
-          ? null
-          : () => _pick(
-              ChainExit.profile(
-                profile,
-                item,
-                remembered: app.rememberedChain(item.id),
-              ),
-            ),
-    );
-  }
-
-  /// The server of a Proton account, with the way to another one. Without a
-  /// saved list the full editor has to load it first.
-  Widget _protonServerRow(
-    AppStrings s,
-    ChainProfileSummary item,
-    ProtonAccount account,
-    bool locked,
-  ) => ExitLinkTile(
-    key: ValueKey('exit-proton-servers-${item.id}'),
-    title: s.proton(account.servers == 0 ? 'load_servers' : 'selected_server'),
-    value: account.servers == 0 ? null : _protonServerName(s, item),
-    icon: LucideIcons.chevronRightDir,
-    onTap: locked || _blocked(item) != null
-        ? null
-        : account.servers == 0
-        ? () => _pick(_Page.chain)
-        : () {
-            setState(() => _proton = item);
-            unawaited(_loadServers(item.id));
-          },
-  );
 
   List<Widget> _gateRows(AppStrings s, bool chained, bool locked) {
     final profile = app.activeProfile;
@@ -1090,4 +818,3 @@ class ExitPickerPage extends StatelessWidget {
     );
   }
 }
-

@@ -5598,7 +5598,12 @@ impl ControlService {
         // particular, background keyring recovery must not serialize this read.
         {
             let config = self.config.read().await;
-            if config.preferences.profiles_migrated_from_flutter {
+            // An empty list is a catalog refresh, and a registered account is
+            // never replaced by what the interface holds before migrating.
+            if config.preferences.profiles_migrated_from_flutter
+                || profiles.is_empty()
+                || !config.identity_bindings.is_empty()
+            {
                 return Ok(profile_list_to_proto(&config));
             }
         }

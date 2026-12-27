@@ -54,7 +54,7 @@ const kMacDesktopId = <String, String>{
   "macos_proxy_failed":
       "Pengaturan proksi sistem tidak dapat diterapkan. Periksa layanan jaringan yang aktif, lalu coba lagi.",
   "macos_warp_connection_required":
-      "Perlindungan VPN masih aktif. Coba putuskan koneksi lagi, lalu segarkan VPN Gate. Koneksi WARP sementara tetap mempertahankan pengaturan rantai Anda.",
+      "Perlindungan VPN masih aktif. Coba putuskan koneksi lagi, lalu segarkan VPN Gate. Koneksi WD sementara tetap mempertahankan pengaturan rantai Anda.",
   "macos_output_unavailable":
       "Periksa ketersediaan TUN di Pengaturan → Layanan latar belakang macOS.",
   "macos_proxy_unavailable":

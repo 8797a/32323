@@ -2,7 +2,7 @@
 const Map<String, String> kKoCatalog = <String, String>{
   'dns_doh_url': 'DoH URL',
   'dns_invalid_doh_url': '올바른 HTTPS DNS URL을 입력하세요',
-  'zt_mesh_inbound': 'WARP-to-WARP 수신 연결 허용',
+  'zt_mesh_inbound': 'WD-to-WD 수신 연결 허용',
   'zt_mesh_hint': '기본 Mesh IP 범위만 지원합니다. 적용하면 다시 연결합니다.',
   'zt_mesh_warning':
       '조직의 다른 기기에서 Cloudflare를 통해 TCP, UDP 및 ping으로 이 기기의 서비스에 접근할 수 있습니다. 먼저 방화벽과 조직 정책을 확인하세요.',
@@ -12,11 +12,11 @@ const Map<String, String> kKoCatalog = <String, String>{
   'zt_private_requires':
       'VPN, CONNECT-IP, Kill Switch를 켜고 DNS와 프록시 DNS가 모두 터널을 통하도록 설정한 뒤 체인 프록시를 끄세요.',
   'zt_mesh_status': '기기 IP · Cloudflare Mesh 연결 가능 여부 미확인',
-  'warp_exit_ip': 'WARP 출구 IP 버전',
+  'warp_exit_ip': 'WD 출구 IP 버전',
   'dual_stack': '듀얼 스택(IPv4 및 IPv6)',
   'warp_exit_ip_hint':
-      'WARP 출구에만 적용됩니다. 엔드포인트 IP 설정, 직접 연결 및 체인 프록시 출구는 변경되지 않습니다.',
-  'warp_dns_type': 'WARP DNS',
+      'WD 출구에만 적용됩니다. 엔드포인트 IP 설정, 직접 연결 및 체인 프록시 출구는 변경되지 않습니다.',
+  'warp_dns_type': 'WD DNS',
   'warp_dns_bootstrap_optional': '선택 사항',
   'warp_dns_plain': '일반 DNS',
   'warp_dns_unsupported': '암호화 DNS 사용 불가',
@@ -24,7 +24,7 @@ const Map<String, String> kKoCatalog = <String, String>{
   'warp_dns_invalid_name': '서버 이름을 입력하세요',
   'warp_dns_invalid_path': '올바른 경로를 입력하세요',
   'warp_dns_invalid_bootstrap': 'IP 주소를 1–8개 입력하세요',
-  'warp_dns_ipv4_required': 'WARP의 IPv4 전용 모드에서는 DNS에 IPv4 주소가 하나 이상 필요합니다.',
+  'warp_dns_ipv4_required': 'WD의 IPv4 전용 모드에서는 DNS에 IPv4 주소가 하나 이상 필요합니다.',
 
   'disable_quic': "QUIC 비활성화",
   'disable_quic_managed': '현재 연결에서 자동으로 관리합니다',
@@ -104,14 +104,14 @@ const Map<String, String> kKoCatalog = <String, String>{
   'new_profile': '계정 추가',
   'profile_name': '계정 이름',
   'profile_name_too_long': '64자 이하여야 합니다.',
-  'configure_identity': 'WARP 계정 설정',
+  'configure_identity': 'WD 계정 설정',
   'identity_ready': '계정 사용 가능',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': '계정 설정 필요',
   'identity_invalid': '계정을 다시 설정해야 합니다',
-  'identity_setup_failed': 'WARP 계정을 설정하지 못했습니다. 다시 시도하세요.',
-  'use_license_key': "WARP 라이선스 키 사용",
-  'warp_license_key': "WARP 라이선스 키",
+  'identity_setup_failed': 'WD 계정을 설정하지 못했습니다. 다시 시도하세요.',
+  'use_license_key': "WD 라이선스 키 사용",
+  'warp_license_key': "WD 라이선스 키",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': '조직 계정으로 로그인',
   'zero_trust_team': '조직 팀 이름',
@@ -120,12 +120,12 @@ const Map<String, String> kKoCatalog = <String, String>{
   'zero_trust_open_login': '조직 로그인 열기',
   'zero_trust_browser_failed': '시스템 브라우저를 열지 못했습니다.',
   'zero_trust_manual_callback':
-      '로그인 후 WD로 돌아오세요. 자동으로 반영되지 않으면 로그인 페이지에서 WARP를 여는 링크 전체를 복사해 아래에 붙여넣으세요.',
+      '로그인 후 WD로 돌아오세요. 자동으로 반영되지 않으면 로그인 페이지에서 WD를 여는 링크 전체를 복사해 아래에 붙여넣으세요.',
   'zero_trust_callback_received': '로그인 결과를 받았습니다. 계속해서 계정 설정을 완료하세요.',
   'zero_trust_callback': '로그인 복귀 링크',
   'zero_trust_callback_required': '로그인 페이지의 링크 전체를 붙여넣거나 페이지를 다시 열어 로그인하세요.',
   'zero_trust_callback_invalid':
-      '현재 조직의 로그인과 맞지 않는 링크입니다. 로그인 페이지를 다시 열고 WARP를 여는 링크 전체를 복사하세요.',
+      '현재 조직의 로그인과 맞지 않는 링크입니다. 로그인 페이지를 다시 열고 WD를 여는 링크 전체를 복사하세요.',
   'zero_trust_paste_clipboard': '클립보드에서 채우기',
   'zero_trust_clipboard_empty': '클립보드에 로그인 복귀 링크가 없습니다.',
   'zero_trust_scope_note':
@@ -160,7 +160,7 @@ const Map<String, String> kKoCatalog = <String, String>{
   'delete': '삭제',
   'delete_profile': '계정을 삭제할까요?',
   'delete_profile_body':
-      "이 기기에서 이 계정과 WARP 로그인 정보를 삭제할까요? 라이선스 키가 연결되어 있으면 연결 해제도 시도합니다.",
+      "이 기기에서 이 계정과 WD 로그인 정보를 삭제할까요? 라이선스 키가 연결되어 있으면 연결 해제도 시도합니다.",
   'delete_zero_trust_profile_body':
       '이 기기의 계정과 로그인 정보를 삭제합니다. 조직의 Zero Trust 관리 화면에 남은 기기 기록도 삭제하도록 관리자에게 요청하세요.',
   'license_not_applicable': '조직 계정 · 실험적',
@@ -256,12 +256,12 @@ const Map<String, String> kKoCatalog = <String, String>{
   'update_confirm_body': '업데이트 설치 중 VPN 및 프록시 연결이 잠시 끊어집니다.',
   'update_package_unavailable': '이 기기에 맞는 설치 파일이 없습니다. 릴리스 페이지에서 다운로드하세요.',
   'notice': '완료됨',
-  'identity': 'WARP 계정',
+  'identity': 'WD 계정',
   'identity_and_license': '계정 및 라이선스',
-  'license_cleanup_pending': '이전 WARP 기기 등록이 아직 제거되지 않았습니다.',
+  'license_cleanup_pending': '이전 WD 기기 등록이 아직 제거되지 않았습니다.',
   'copy_license': '라이선스 키 복사',
   'change_license': '라이선스 키 변경',
-  'unbind_license': 'WARP Free로 돌아가기',
+  'unbind_license': 'WD Free로 돌아가기',
   'export_warp_secret': 'config.json 내보내기',
   'close': '닫기',
   'advanced': '고급 네트워크 설정',
@@ -360,14 +360,14 @@ const Map<String, String> kKoCatalog = <String, String>{
   'license': '라이선스',
   'clear_all_data': '모든 데이터 지우기',
   'clear_all_data_help':
-      '연결을 끊고 이 기기의 모든 계정, WARP 로그인 정보, 설정, 캐시와 진단 기록을 영구 삭제합니다.',
+      '연결을 끊고 이 기기의 모든 계정, WD 로그인 정보, 설정, 캐시와 진단 기록을 영구 삭제합니다.',
   'clear_all_data_confirm':
       '되돌릴 수 없습니다. WD는 연결을 끊고 저장된 모든 계정과 로그인 정보를 삭제한 뒤 초기 설정으로 돌아갑니다.',
   'clear_all_data_complete': '로컬 WD 데이터를 모두 지웠습니다.',
   'unofficial':
-      'Cloudflare® WARP® 서비스와 호환되는 비공식 클라이언트입니다. WD는 Cloudflare, Inc.와 제휴하지 않으며 해당 회사의 후원이나 보증을 받지 않습니다.',
+      'Cloudflare® WD® 서비스와 호환되는 비공식 클라이언트입니다. WD는 Cloudflare, Inc.와 제휴하지 않으며 해당 회사의 후원이나 보증을 받지 않습니다.',
   'trademark_attribution':
-      'Cloudflare 및 WARP는 미국 및 기타 관할 지역에서 Cloudflare, Inc.의 상표 또는 등록 상표입니다.',
+      'Cloudflare 및 WD는 미국 및 기타 관할 지역에서 Cloudflare, Inc.의 상표 또는 등록 상표입니다.',
   'welcome_title': 'WD에 오신 것을 환영합니다',
   'setup_progress': '설정 단계 {current}/{total}',
   'get_started': '시작하기',
@@ -378,10 +378,10 @@ const Map<String, String> kKoCatalog = <String, String>{
   'terms_body':
       'WD는 독립 클라이언트입니다. 개인용 WARP 또는 실험적 Zero Trust 등록을 사용할 때는 Cloudflare의 약관과 개인정보 처리방침이 계속 적용됩니다.',
   'terms_accept': '이 조건을 이해하고 동의합니다.',
-  'identity_title': '개인 WARP 계정 설정',
-  'register_new': '무료 WARP 계정 만들기',
-  'manual_secret': 'WARP Secret 입력',
-  'warp_secret': 'WARP Secret',
+  'identity_title': '개인 WD 계정 설정',
+  'register_new': '무료 WD 계정 만들기',
+  'manual_secret': 'WD Secret 입력',
+  'warp_secret': 'WD Secret',
   'show_secret': '비밀 표시',
   'hide_secret': '비밀 숨기기',
   'finish_setup': '설정 완료',
@@ -547,7 +547,7 @@ const Map<String, String> kKoCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2가 GOAWAY를 수신함',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3와 HTTP/2가 모두 실패함',
   'diag_fail_ENDPOINT_PIN_MISMATCH': '엔드포인트 공개 키 정보가 일치하지 않음',
-  'diag_fail_IDENTITY_INVALID': 'WARP 계정이 유효하지 않음',
+  'diag_fail_IDENTITY_INVALID': 'WD 계정이 유효하지 않음',
   'diag_fail_AUTHENTICATION_FAILED': '인증 실패',
   'diag_fail_CONFIGURATION_INVALID': '구성이 유효하지 않음',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP가 거부됨',
@@ -578,9 +578,9 @@ const Map<String, String> kKoCatalog = <String, String>{
   'diag_fix_check_physical_network':
       '현재 Wi-Fi 또는 모바일 네트워크가 작동하는지 확인한 뒤 다시 연결하세요.',
   'diag_fix_refresh_or_replace_identity':
-      '계정에서 해당 계정의 WARP 계정 설정을 선택하세요. 다시 로그인하거나 새 WARP 계정을 만든 뒤 연결하세요.',
+      '계정에서 해당 계정의 WD 계정 설정을 선택하세요. 다시 로그인하거나 새 WD 계정을 만든 뒤 연결하세요.',
   'diag_fix_replace_identity':
-      '계정 → WARP 계정 설정에서 다시 로그인하거나 유효한 WARP 로그인 정보를 가져오세요.',
+      '계정 → WD 계정 설정에서 다시 로그인하거나 유효한 WD 로그인 정보를 가져오세요.',
   'diag_fix_review_configuration': '설정 → 고급 네트워크 설정에서 표시된 항목을 수정하고 변경을 적용하세요.',
   'diag_fix_restore_platform_state':
       'WD를 완전히 종료했다가 다시 열어 보세요. 계속 실패하면 진단에서 진단 번들을 내보내 지원을 요청하세요.',
@@ -662,7 +662,7 @@ const Map<String, String> kKoCatalog = <String, String>{
   'tunnelEmails': "허용할 이메일 주소(쉼표로 구분)",
   'tunnelEgress': "Cloudflare 연결 방식",
   'tunnelPhysical': "물리 네트워크 · 포트 7844",
-  'tunnelWarp': "WARP로만 연결",
+  'tunnelWarp': "WD로만 연결",
   'tunnelReview': "공유 설정 검토",
   'tunnelConfirm': "승인된 로컬 대상에만 연결할 수 있습니다. 접근 권한이 있는 사람은 해당 서비스를 사용할 수 있습니다.",
   'tunnelWarnPublic': "인터넷에서 누구나 로그인 없이 이 웹사이트에 접근할 수 있습니다.",

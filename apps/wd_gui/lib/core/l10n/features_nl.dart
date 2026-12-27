@@ -389,7 +389,7 @@ const Map<String, String> kChainNl = <String, String>{
 
   "add_proxy": "Proxy toevoegen",
   "proxy_hint":
-      "Verbinding via WARP. HTTP ondersteunt TCP; SOCKS5 kan met H3/H2 ook UDP gebruiken.",
+      "Verbinding via WD. HTTP ondersteunt TCP; SOCKS5 kan met H3/H2 ook UDP gebruiken.",
   "dns_inherit":
       "Laat leeg om netwerk-DNS te gebruiken. Vragen gaan via deze uitgang.",
   "scope_proxy_only":
@@ -452,7 +452,7 @@ const Map<String, String> kChainNl = <String, String>{
   'metadata_limit':
       'De configuratiebibliotheek heeft geen ruimte voor meer items.',
   'title': 'Ketenproxy',
-  'subtitle': 'Kies een uitgang die via WARP wordt bereikt.',
+  'subtitle': 'Kies een uitgang die via WD wordt bereikt.',
   'source': 'Uitgangsbron',
   'enable': 'Ketenproxy inschakelen',
   'import_file': 'Bestand importeren',
@@ -499,21 +499,21 @@ const Map<String, String> kChainNl = <String, String>{
   'file_busy': 'Er is al een bestandskeuze geopend.',
   'connected': 'Verbonden',
   'connecting': 'Verbinden',
-  'connecting_warp': 'Verbinden met WARP',
+  'connecting_warp': 'Verbinden met WD',
   'connecting_node': 'Verbinden met proxyserver',
   'configuring_network': 'Netwerk instellen',
-  'reconnecting_warp': 'Opnieuw verbinden met WARP',
+  'reconnecting_warp': 'Opnieuw verbinden met WD',
   'reconnecting_node': 'Opnieuw verbinden met proxyserver',
-  'warp_failed': 'Verbinding met WARP mislukt',
+  'warp_failed': 'Verbinding met WD mislukt',
   'node_failed': 'Verbinding met proxyserver mislukt',
   'node_error':
-      'De verbinding met WARP is gelukt, maar die met de proxyserver is mislukt. Controleer de instellingen of kies een andere server.',
+      'De verbinding met WD is gelukt, maar die met de proxyserver is mislukt. Controleer de instellingen of kies een andere server.',
   'node_auth_error':
-      'De verbinding met WARP is gelukt, maar de aanmelding bij de proxyserver is mislukt. Controleer de aanmeldgegevens van de server.',
+      'De verbinding met WD is gelukt, maar de aanmelding bij de proxyserver is mislukt. Controleer de aanmeldgegevens van de server.',
   'node_certificate_error':
-      'De verbinding met WARP is gelukt, maar het certificaat van de proxyserver kon niet worden geverifieerd. Controleer de serverinstellingen.',
+      'De verbinding met WD is gelukt, maar het certificaat van de proxyserver kon niet worden geverifieerd. Controleer de serverinstellingen.',
   'node_protocol_error':
-      'De verbinding met WARP is gelukt, maar de onderhandeling met de proxyserver is mislukt. Controleer het protocol en de serverinstellingen.',
+      'De verbinding met WD is gelukt, maar de onderhandeling met de proxyserver is mislukt. Controleer het protocol en de serverinstellingen.',
   'unknown_chain_error':
       'Het is onduidelijk welke stap is mislukt. Voer de diagnose uit.',
   'error': 'Verbinding mislukt',

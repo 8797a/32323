@@ -389,7 +389,7 @@ const Map<String, String> kChainDe = <String, String>{
 
   "add_proxy": "Proxy hinzufügen",
   "proxy_hint":
-      "Verbindung über WARP. HTTP überträgt TCP; SOCKS5 kann mit H3/H2 auch UDP übertragen.",
+      "Verbindung über WD. HTTP überträgt TCP; SOCKS5 kann mit H3/H2 auch UDP übertragen.",
   "dns_inherit":
       "Leer lassen, um Netzwerk-DNS zu übernehmen. Abfragen nutzen diesen Ausgang.",
   "scope_proxy_only":
@@ -453,7 +453,7 @@ const Map<String, String> kChainDe = <String, String>{
   'metadata_limit':
       'In der Konfigurationsbibliothek ist kein Platz für weitere Einträge.',
   'title': 'Kettenproxy',
-  'subtitle': 'Wähle einen über WARP erreichten Ausgang.',
+  'subtitle': 'Wähle einen über WD erreichten Ausgang.',
   'source': 'Ausgangsart',
   'enable': 'Kettenproxy aktivieren',
   'import_file': 'Datei importieren',
@@ -501,21 +501,21 @@ const Map<String, String> kChainDe = <String, String>{
   'file_busy': 'Eine Dateiauswahl ist bereits geöffnet.',
   'connected': 'Verbunden',
   'connecting': 'Verbindung wird hergestellt',
-  'connecting_warp': 'Verbinde mit WARP',
+  'connecting_warp': 'Verbinde mit WD',
   'connecting_node': 'Verbinde mit Proxy-Knoten',
   'configuring_network': 'Netzwerk wird eingerichtet',
-  'reconnecting_warp': 'Verbinde erneut mit WARP',
+  'reconnecting_warp': 'Verbinde erneut mit WD',
   'reconnecting_node': 'Verbinde erneut mit Proxy-Knoten',
-  'warp_failed': 'WARP-Verbindung fehlgeschlagen',
+  'warp_failed': 'WD-Verbindung fehlgeschlagen',
   'node_failed': 'Verbindung zum Proxy-Knoten fehlgeschlagen',
   'node_error':
-      'Die Verbindung zu WARP war erfolgreich, die zum Proxy-Knoten ist fehlgeschlagen. Prüfe die Einstellungen oder wähle einen anderen Knoten.',
+      'Die Verbindung zu WD war erfolgreich, die zum Proxy-Knoten ist fehlgeschlagen. Prüfe die Einstellungen oder wähle einen anderen Knoten.',
   'node_auth_error':
-      'Die Verbindung zu WARP war erfolgreich, die Anmeldung am Proxy-Knoten ist fehlgeschlagen. Prüfe die Zugangsdaten des Knotens.',
+      'Die Verbindung zu WD war erfolgreich, die Anmeldung am Proxy-Knoten ist fehlgeschlagen. Prüfe die Zugangsdaten des Knotens.',
   'node_certificate_error':
-      'Die Verbindung zu WARP war erfolgreich, aber das Zertifikat des Proxy-Knotens konnte nicht bestätigt werden. Prüfe die Einstellungen des Knotens.',
+      'Die Verbindung zu WD war erfolgreich, aber das Zertifikat des Proxy-Knotens konnte nicht bestätigt werden. Prüfe die Einstellungen des Knotens.',
   'node_protocol_error':
-      'Die Verbindung zu WARP war erfolgreich, aber die Aushandlung mit dem Proxy-Knoten ist fehlgeschlagen. Prüfe das Protokoll und die Einstellungen des Knotens.',
+      'Die Verbindung zu WD war erfolgreich, aber die Aushandlung mit dem Proxy-Knoten ist fehlgeschlagen. Prüfe das Protokoll und die Einstellungen des Knotens.',
   'unknown_chain_error':
       'Der fehlgeschlagene Schritt konnte nicht ermittelt werden. Starte die Diagnose.',
   'error': 'Verbindung fehlgeschlagen',

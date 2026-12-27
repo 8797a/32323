@@ -5,12 +5,12 @@ const kProtonNl = <String, String>{
       'Proton vereist een menselijke verificatie die deze macOS-app niet ondersteunt. Gebruik een ander Proton-account of importeer een WireGuard-configuratie.',
   'empty_login': 'Meld u aan om een Proton-account toe te voegen.',
   'fallback_account':
-      'Proton is niet bereikbaar. Selecteer een bestaand WARP-account en probeer het opnieuw.',
+      'Proton is niet bereikbaar. Selecteer een bestaand WD-account en probeer het opnieuw.',
   'fallback_failed':
-      'Verbinding via WARP mislukt. Controleer het geselecteerde WARP-account en het netwerk en probeer opnieuw.',
-  'fallback_starting': 'Verbinden via WARP…',
+      'Verbinding via WD mislukt. Controleer het geselecteerde WD-account en het netwerk en probeer opnieuw.',
+  'fallback_starting': 'Verbinden via WD…',
   'fallback_active':
-      'Deze accountbewerking verloopt via WARP, inclusief verificatie.',
+      'Deze accountbewerking verloopt via WD, inclusief verificatie.',
   'connection_api':
       'Een Proton-API-aanvraag is mislukt. Probeer opnieuw of controleer het Proton-account bij Ketenproxy.',
   'connection_authentication':

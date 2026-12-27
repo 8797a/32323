@@ -2,7 +2,7 @@
 const Map<String, String> kFaCatalog = <String, String>{
   'dns_doh_url': 'نشانی DoH',
   'dns_invalid_doh_url': 'نشانی HTTPS معتبر برای DNS وارد کنید',
-  'zt_mesh_inbound': 'اجازه به اتصال‌های ورودی WARP-to-WARP',
+  'zt_mesh_inbound': 'اجازه به اتصال‌های ورودی WD-to-WD',
   'zt_mesh_hint':
       'فقط محدوده‌های IP پیش‌فرض Mesh. پس از اعمال، اتصال دوباره برقرار می‌شود.',
   'zt_mesh_warning':
@@ -13,11 +13,11 @@ const Map<String, String> kFaCatalog = <String, String>{
   'zt_private_requires':
       'به VPN، ‏CONNECT-IP و Kill Switch نیاز است. DNS و DNS پروکسی باید از تونل عبور کنند. پروکسی زنجیره‌ای را خاموش کنید.',
   'zt_mesh_status': 'IP دستگاه · دسترسی از طریق Cloudflare Mesh تأیید نشده است',
-  'warp_exit_ip': 'نسخهٔ IP خروجی WARP',
+  'warp_exit_ip': 'نسخهٔ IP خروجی WD',
   'dual_stack': 'دوگانه (IPv4 و IPv6)',
   'warp_exit_ip_hint':
-      'فقط برای خروجی WARP است. تنظیمات نقطهٔ پایانی، اتصال‌های مستقیم و خروجی پروکسی زنجیره‌ای تغییری نمی‌کنند.',
-  'warp_dns_type': 'DNS ‏WARP',
+      'فقط برای خروجی WD است. تنظیمات نقطهٔ پایانی، اتصال‌های مستقیم و خروجی پروکسی زنجیره‌ای تغییری نمی‌کنند.',
+  'warp_dns_type': 'DNS ‏WD',
   'warp_dns_bootstrap_optional': 'اختیاری',
   'warp_dns_plain': 'DNS معمولی',
   'warp_dns_unsupported': 'DNS رمزگذاری‌شده در دسترس نیست',
@@ -26,7 +26,7 @@ const Map<String, String> kFaCatalog = <String, String>{
   'warp_dns_invalid_path': 'مسیر معتبر وارد کنید',
   'warp_dns_invalid_bootstrap': '۱ تا ۸ نشانی IP وارد کنید',
   'warp_dns_ipv4_required':
-      'در حالت فقط IPv4 در WARP، حداقل یک نشانی IPv4 برای DNS لازم است.',
+      'در حالت فقط IPv4 در WD، حداقل یک نشانی IPv4 برای DNS لازم است.',
 
   'disable_quic': "غیرفعال کردن QUIC",
   'disable_quic_managed': 'به‌طور خودکار توسط اتصال فعلی مدیریت می‌شود',
@@ -112,14 +112,14 @@ const Map<String, String> kFaCatalog = <String, String>{
   'new_profile': 'افزودن حساب',
   'profile_name': 'نام حساب',
   'profile_name_too_long': 'حداکثر ۶۴ نویسه استفاده کنید.',
-  'configure_identity': 'راه‌اندازی حساب WARP',
+  'configure_identity': 'راه‌اندازی حساب WD',
   'identity_ready': 'حساب آماده است',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'حساب به راه‌اندازی نیاز دارد',
   'identity_invalid': 'حساب باید دوباره راه‌اندازی شود',
-  'identity_setup_failed': 'حساب WARP راه‌اندازی نشد. دوباره تلاش کنید.',
-  'use_license_key': "استفاده از کلید مجوز WARP",
-  'warp_license_key': "کلید مجوز WARP",
+  'identity_setup_failed': 'حساب WD راه‌اندازی نشد. دوباره تلاش کنید.',
+  'use_license_key': "استفاده از کلید مجوز WD",
+  'warp_license_key': "کلید مجوز WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'با حساب سازمانی وارد شوید',
   'zero_trust_team': 'نام تیم سازمان',
@@ -128,14 +128,14 @@ const Map<String, String> kFaCatalog = <String, String>{
   'zero_trust_open_login': 'باز کردن ورود سازمان',
   'zero_trust_browser_failed': 'مرورگر سیستم باز نشد.',
   'zero_trust_manual_callback':
-      'پس از ورود به WD برگردید. اگر ورود خودکار تکمیل نشد، پیوندی را که در صفحهٔ ورود WARP را باز می‌کند به‌طور کامل کپی کنید و در کادر زیر بچسبانید.',
+      'پس از ورود به WD برگردید. اگر ورود خودکار تکمیل نشد، پیوندی را که در صفحهٔ ورود WD را باز می‌کند به‌طور کامل کپی کنید و در کادر زیر بچسبانید.',
   'zero_trust_callback_received':
       'اطلاعات ورود دریافت شد. راه‌اندازی حساب را ادامه دهید.',
   'zero_trust_callback': 'پیوند بازگشت پس از ورود',
   'zero_trust_callback_required':
       'پیوند کامل صفحهٔ ورود را بچسبانید یا صفحه را دوباره باز کنید و وارد شوید.',
   'zero_trust_callback_invalid':
-      'این پیوند با سازمان انتخاب‌شده مطابقت ندارد. صفحهٔ ورود را دوباره باز کنید و پیوندی را که WARP را باز می‌کند به‌طور کامل کپی کنید.',
+      'این پیوند با سازمان انتخاب‌شده مطابقت ندارد. صفحهٔ ورود را دوباره باز کنید و پیوندی را که WD را باز می‌کند به‌طور کامل کپی کنید.',
   'zero_trust_paste_clipboard': 'پر کردن از کلیپ‌بورد',
   'zero_trust_clipboard_empty': 'پیوند بازگشت پس از ورود در کلیپ‌بورد نیست.',
   'zero_trust_scope_note':
@@ -175,7 +175,7 @@ const Map<String, String> kFaCatalog = <String, String>{
   'delete': 'حذف',
   'delete_profile': 'حساب حذف شود؟',
   'delete_profile_body':
-      "این حساب و اطلاعات ورود WARP آن از این دستگاه حذف شود؟ اگر کلید مجوز پیوند داده شده باشد، WD تلاش می‌کند پیوند آن را نیز لغو کند.",
+      "این حساب و اطلاعات ورود WD آن از این دستگاه حذف شود؟ اگر کلید مجوز پیوند داده شده باشد، WD تلاش می‌کند پیوند آن را نیز لغو کند.",
   'delete_zero_trust_profile_body':
       'این حساب و اطلاعات ورود آن از این دستگاه حذف می‌شود. برای لغو ثبت دستگاه در Zero Trust سازمان، با مدیر سازمان تماس بگیرید.',
   'license_not_applicable': 'حساب سازمانی · آزمایشی',
@@ -277,12 +277,12 @@ const Map<String, String> kFaCatalog = <String, String>{
   'update_package_unavailable':
       'نصب‌کننده‌ای برای این دستگاه موجود نیست. آن را از صفحهٔ انتشار دریافت کنید.',
   'notice': 'انجام شد',
-  'identity': 'حساب WARP',
+  'identity': 'حساب WD',
   'identity_and_license': 'حساب و مجوز',
-  'license_cleanup_pending': 'ثبت قدیمی دستگاه WARP هنوز حذف نشده است.',
+  'license_cleanup_pending': 'ثبت قدیمی دستگاه WD هنوز حذف نشده است.',
   'copy_license': 'کپی کلید مجوز',
   'change_license': 'تغییر کلید مجوز',
-  'unbind_license': 'بازگشت به WARP رایگان',
+  'unbind_license': 'بازگشت به WD رایگان',
   'export_warp_secret': 'صادر کردن config.json',
   'close': 'بستن',
   'advanced': 'تنظیمات پیشرفتهٔ شبکه',
@@ -387,14 +387,14 @@ const Map<String, String> kFaCatalog = <String, String>{
   'license': 'مجوز',
   'clear_all_data': 'پاک کردن همهٔ داده‌ها',
   'clear_all_data_help':
-      'اتصال را قطع می‌کند و همهٔ حساب‌ها، اطلاعات ورود WARP، تنظیمات، حافظهٔ نهان و داده‌های عیب‌یابی را برای همیشه از این دستگاه حذف می‌کند.',
+      'اتصال را قطع می‌کند و همهٔ حساب‌ها، اطلاعات ورود WD، تنظیمات، حافظهٔ نهان و داده‌های عیب‌یابی را برای همیشه از این دستگاه حذف می‌کند.',
   'clear_all_data_confirm':
       'این کار برگشت‌پذیر نیست. اتصال قطع می‌شود، همهٔ حساب‌ها و اطلاعات ورود حذف می‌شوند و برنامه به صفحهٔ راه‌اندازی اولیه برمی‌گردد.',
   'clear_all_data_complete': 'همهٔ داده‌های محلی WD پاک شد.',
   'unofficial':
-      'کلاینت غیررسمی سازگار با خدمات Cloudflare® WARP®. به Cloudflare, Inc. وابسته نیست و از سوی این شرکت حمایت مالی یا تأیید نمی‌شود.',
+      'کلاینت غیررسمی سازگار با خدمات Cloudflare® WD®. به Cloudflare, Inc. وابسته نیست و از سوی این شرکت حمایت مالی یا تأیید نمی‌شود.',
   'trademark_attribution':
-      'Cloudflare و WARP علائم تجاری و/یا علائم تجاری ثبت‌شدهٔ Cloudflare, Inc. در ایالات متحده و سایر حوزه‌های قضایی هستند.',
+      'Cloudflare و WD علائم تجاری و/یا علائم تجاری ثبت‌شدهٔ Cloudflare, Inc. در ایالات متحده و سایر حوزه‌های قضایی هستند.',
   'welcome_title': 'به WD خوش آمدید',
   'setup_progress': 'گام راه‌اندازی {current} از {total}',
   'get_started': 'شروع کنید',
@@ -405,10 +405,10 @@ const Map<String, String> kFaCatalog = <String, String>{
   'terms_body':
       'WD یک کلاینت مستقل است. استفاده از WARP شخصی یا ثبت‌نام آزمایشی Zero Trust همچنان تابع شرایط و سیاست حریم خصوصی Cloudflare است.',
   'terms_accept': 'این شرایط را می‌فهمم و می‌پذیرم.',
-  'identity_title': 'راه‌اندازی حساب شخصی WARP',
-  'register_new': 'ایجاد حساب رایگان WARP',
-  'manual_secret': 'ورود WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'راه‌اندازی حساب شخصی WD',
+  'register_new': 'ایجاد حساب رایگان WD',
+  'manual_secret': 'ورود WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'نمایش راز',
   'hide_secret': 'پنهان کردن راز',
   'finish_setup': 'پایان راه‌اندازی',
@@ -591,7 +591,7 @@ const Map<String, String> kFaCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 پیام GOAWAY دریافت کرد',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 و HTTP/2 هر دو ناموفق بودند',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'پین نقطه پایانی مطابقت ندارد',
-  'diag_fail_IDENTITY_INVALID': 'حساب WARP نامعتبر است',
+  'diag_fail_IDENTITY_INVALID': 'حساب WD نامعتبر است',
   'diag_fail_AUTHENTICATION_FAILED': 'احراز هویت ناموفق بود',
   'diag_fail_CONFIGURATION_INVALID': 'پیکربندی نامعتبر است',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP رد شد',
@@ -624,9 +624,9 @@ const Map<String, String> kFaCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'مطمئن شوید Wi-Fi یا اینترنت همراه بدون WD کار می‌کند، سپس دوباره متصل شوید.',
   'diag_fix_refresh_or_replace_identity':
-      'در حساب‌ها، «راه‌اندازی حساب WARP» را باز کنید. دوباره وارد شوید یا حساب جدیدی بسازید، سپس متصل شوید.',
+      'در حساب‌ها، «راه‌اندازی حساب WD» را باز کنید. دوباره وارد شوید یا حساب جدیدی بسازید، سپس متصل شوید.',
   'diag_fix_replace_identity':
-      'در حساب‌ها، «راه‌اندازی حساب WARP» را باز کنید. دوباره وارد شوید یا اطلاعات ورود معتبر را وارد کنید.',
+      'در حساب‌ها، «راه‌اندازی حساب WD» را باز کنید. دوباره وارد شوید یا اطلاعات ورود معتبر را وارد کنید.',
   'diag_fix_review_configuration':
       'در تنظیمات، بخش تنظیمات پیشرفتهٔ شبکه را باز کنید، کادرهای مشخص‌شده را اصلاح و تغییرات را اعمال کنید.',
   'diag_fix_restore_platform_state':
@@ -718,7 +718,7 @@ const Map<String, String> kFaCatalog = <String, String>{
   'tunnelEmails': "نشانی‌های ایمیل مجاز، جداشده با ویرگول انگلیسی",
   'tunnelEgress': "اتصال به Cloudflare",
   'tunnelPhysical': 'شبکهٔ فیزیکی · پورت 7844',
-  'tunnelWarp': "فقط از طریق WARP",
+  'tunnelWarp': "فقط از طریق WD",
   'tunnelReview': "بازبینی اشتراک‌گذاری",
   'tunnelConfirm':
       "فقط مقصدهای محلی تأییدشده در دسترس خواهند بود. افراد دارای دسترسی می‌توانند از این سرویس‌ها استفاده کنند.",

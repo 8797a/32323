@@ -2,7 +2,7 @@
 const Map<String, String> kViCatalog = <String, String>{
   'dns_doh_url': 'URL DoH',
   'dns_invalid_doh_url': 'Nhập URL HTTPS DNS hợp lệ',
-  'zt_mesh_inbound': 'Cho phép kết nối WARP-to-WARP đến',
+  'zt_mesh_inbound': 'Cho phép kết nối WD-to-WD đến',
   'zt_mesh_hint': 'Chỉ dùng dải IP Mesh mặc định. Kết nối lại khi áp dụng.',
   'zt_mesh_warning':
       'Thiết bị khác trong tổ chức có thể truy cập dịch vụ trên thiết bị này qua Cloudflare bằng TCP, UDP và ping. Hãy kiểm tra tường lửa và chính sách của tổ chức trước.',
@@ -13,11 +13,11 @@ const Map<String, String> kViCatalog = <String, String>{
       'Cần bật VPN, CONNECT-IP và Kill Switch. DNS và DNS của proxy đều phải đi qua đường hầm. Hãy tắt proxy chuỗi.',
   'zt_mesh_status':
       'IP thiết bị · Chưa xác minh khả năng kết nối qua Cloudflare Mesh',
-  'warp_exit_ip': 'Phiên bản IP lối ra WARP',
+  'warp_exit_ip': 'Phiên bản IP lối ra WD',
   'dual_stack': 'Ngăn xếp kép (IPv4 và IPv6)',
   'warp_exit_ip_hint':
-      'Chỉ áp dụng cho lối ra WARP. Tùy chọn điểm cuối, kết nối trực tiếp và lối ra của proxy chuỗi không thay đổi.',
-  'warp_dns_type': 'DNS WARP',
+      'Chỉ áp dụng cho lối ra WD. Tùy chọn điểm cuối, kết nối trực tiếp và lối ra của proxy chuỗi không thay đổi.',
+  'warp_dns_type': 'DNS WD',
   'warp_dns_bootstrap_optional': 'Không bắt buộc',
   'warp_dns_plain': 'DNS thường',
   'warp_dns_unsupported': 'DNS mã hóa không khả dụng',
@@ -26,7 +26,7 @@ const Map<String, String> kViCatalog = <String, String>{
   'warp_dns_invalid_path': 'Nhập đường dẫn hợp lệ',
   'warp_dns_invalid_bootstrap': 'Nhập 1–8 địa chỉ IP',
   'warp_dns_ipv4_required':
-      'Chế độ chỉ IPv4 của WARP cần ít nhất một địa chỉ DNS IPv4.',
+      'Chế độ chỉ IPv4 của WD cần ít nhất một địa chỉ DNS IPv4.',
 
   'disable_quic': "Tắt QUIC",
   'disable_quic_managed': 'Được kết nối hiện tại quản lý tự động',
@@ -111,14 +111,14 @@ const Map<String, String> kViCatalog = <String, String>{
   'new_profile': 'Thêm tài khoản',
   'profile_name': 'Tên tài khoản',
   'profile_name_too_long': 'Dùng không quá 64 ký tự.',
-  'configure_identity': 'Thiết lập tài khoản WARP',
+  'configure_identity': 'Thiết lập tài khoản WD',
   'identity_ready': 'Tài khoản đã sẵn sàng',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Cần thiết lập tài khoản',
   'identity_invalid': 'Cần thiết lập lại tài khoản',
-  'identity_setup_failed': 'Không thể thiết lập tài khoản WARP. Hãy thử lại.',
-  'use_license_key': "Dùng khóa giấy phép WARP",
-  'warp_license_key': "Khóa giấy phép WARP",
+  'identity_setup_failed': 'Không thể thiết lập tài khoản WD. Hãy thử lại.',
+  'use_license_key': "Dùng khóa giấy phép WD",
+  'warp_license_key': "Khóa giấy phép WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Đăng nhập bằng tài khoản tổ chức',
   'zero_trust_team': 'Tên nhóm tổ chức',
@@ -127,14 +127,14 @@ const Map<String, String> kViCatalog = <String, String>{
   'zero_trust_open_login': 'Mở đăng nhập tổ chức',
   'zero_trust_browser_failed': 'Không thể mở trình duyệt hệ thống.',
   'zero_trust_manual_callback':
-      'Quay lại WD sau khi đăng nhập. Nếu đăng nhập không tự hoàn tất, hãy sao chép toàn bộ liên kết mở WARP trên trang đăng nhập rồi dán vào bên dưới.',
+      'Quay lại WD sau khi đăng nhập. Nếu đăng nhập không tự hoàn tất, hãy sao chép toàn bộ liên kết mở WD trên trang đăng nhập rồi dán vào bên dưới.',
   'zero_trust_callback_received':
       'Đã nhận thông tin đăng nhập. Tiếp tục thiết lập tài khoản.',
   'zero_trust_callback': 'Liên kết quay lại sau khi đăng nhập',
   'zero_trust_callback_required':
       'Dán toàn bộ liên kết từ trang đăng nhập, hoặc mở lại trang và đăng nhập lần nữa.',
   'zero_trust_callback_invalid':
-      'Liên kết này không khớp với tổ chức đã chọn. Mở lại trang đăng nhập rồi sao chép toàn bộ liên kết mở WARP.',
+      'Liên kết này không khớp với tổ chức đã chọn. Mở lại trang đăng nhập rồi sao chép toàn bộ liên kết mở WD.',
   'zero_trust_paste_clipboard': 'Điền từ bộ nhớ tạm',
   'zero_trust_clipboard_empty':
       'Bộ nhớ tạm không có liên kết quay lại sau khi đăng nhập.',
@@ -176,7 +176,7 @@ const Map<String, String> kViCatalog = <String, String>{
   'delete': 'Xóa',
   'delete_profile': 'Xóa tài khoản?',
   'delete_profile_body':
-      "Xóa tài khoản này và thông tin đăng nhập WARP của nó khỏi thiết bị này? Nếu đã liên kết khóa giấy phép, WD cũng sẽ thử hủy liên kết.",
+      "Xóa tài khoản này và thông tin đăng nhập WD của nó khỏi thiết bị này? Nếu đã liên kết khóa giấy phép, WD cũng sẽ thử hủy liên kết.",
   'delete_zero_trust_profile_body':
       'Tài khoản và thông tin đăng nhập này sẽ bị xóa khỏi thiết bị. Để hủy đăng ký thiết bị trong Zero Trust của tổ chức, hãy liên hệ quản trị viên.',
   'license_not_applicable': 'Tài khoản tổ chức · Thử nghiệm',
@@ -275,12 +275,12 @@ const Map<String, String> kViCatalog = <String, String>{
   'update_package_unavailable':
       'Không có trình cài đặt cho thiết bị này. Hãy tải xuống từ trang phát hành.',
   'notice': 'Hoàn tất',
-  'identity': 'Tài khoản WARP',
+  'identity': 'Tài khoản WD',
   'identity_and_license': 'Tài khoản và giấy phép',
-  'license_cleanup_pending': 'Đăng ký thiết bị WARP cũ chưa được gỡ bỏ.',
+  'license_cleanup_pending': 'Đăng ký thiết bị WD cũ chưa được gỡ bỏ.',
   'copy_license': 'Sao chép khóa giấy phép',
   'change_license': 'Đổi khóa giấy phép',
-  'unbind_license': 'Quay lại WARP Free',
+  'unbind_license': 'Quay lại WD Free',
   'export_warp_secret': 'Xuất config.json',
   'close': 'Đóng',
   'advanced': 'Cài đặt mạng nâng cao',
@@ -385,14 +385,14 @@ const Map<String, String> kViCatalog = <String, String>{
   'license': 'Giấy phép',
   'clear_all_data': 'Xóa toàn bộ dữ liệu',
   'clear_all_data_help':
-      'Ngắt kết nối và xóa vĩnh viễn mọi tài khoản, thông tin đăng nhập WARP, cài đặt, bộ nhớ đệm và dữ liệu chẩn đoán trên thiết bị này.',
+      'Ngắt kết nối và xóa vĩnh viễn mọi tài khoản, thông tin đăng nhập WD, cài đặt, bộ nhớ đệm và dữ liệu chẩn đoán trên thiết bị này.',
   'clear_all_data_confirm':
       'Không thể hoàn tác thao tác này. Kết nối sẽ bị ngắt, mọi tài khoản và thông tin đăng nhập sẽ bị xóa, ứng dụng sẽ quay về bước thiết lập ban đầu.',
   'clear_all_data_complete': 'Đã xóa toàn bộ dữ liệu WD cục bộ.',
   'unofficial':
-      'Ứng dụng không chính thức tương thích với dịch vụ Cloudflare® WARP®. Không liên kết, được tài trợ hay được xác nhận bởi Cloudflare, Inc.',
+      'Ứng dụng không chính thức tương thích với dịch vụ Cloudflare® WD®. Không liên kết, được tài trợ hay được xác nhận bởi Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare và WARP là nhãn hiệu và/hoặc nhãn hiệu đã đăng ký của Cloudflare, Inc. tại Hoa Kỳ và các khu vực tài phán khác.',
+      'Cloudflare và WD là nhãn hiệu và/hoặc nhãn hiệu đã đăng ký của Cloudflare, Inc. tại Hoa Kỳ và các khu vực tài phán khác.',
   'welcome_title': 'Chào mừng đến với WD',
   'setup_progress': 'Bước thiết lập {current} trên {total}',
   'get_started': 'Bắt đầu',
@@ -403,10 +403,10 @@ const Map<String, String> kViCatalog = <String, String>{
   'terms_body':
       'WD là ứng dụng độc lập. Việc dùng WARP cá nhân hoặc đăng ký Zero Trust thử nghiệm vẫn tuân theo điều khoản và chính sách quyền riêng tư của Cloudflare.',
   'terms_accept': 'Tôi hiểu và chấp nhận các điều kiện này.',
-  'identity_title': 'Thiết lập tài khoản WARP cá nhân',
-  'register_new': 'Tạo tài khoản WARP miễn phí',
-  'manual_secret': 'Nhập WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Thiết lập tài khoản WD cá nhân',
+  'register_new': 'Tạo tài khoản WD miễn phí',
+  'manual_secret': 'Nhập WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Hiện bí mật',
   'hide_secret': 'Ẩn bí mật',
   'finish_setup': 'Hoàn tất thiết lập',
@@ -590,7 +590,7 @@ const Map<String, String> kViCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 nhận GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 và HTTP/2 đều thất bại',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Ghim điểm cuối không khớp',
-  'diag_fail_IDENTITY_INVALID': 'Tài khoản WARP không hợp lệ',
+  'diag_fail_IDENTITY_INVALID': 'Tài khoản WD không hợp lệ',
   'diag_fail_AUTHENTICATION_FAILED': 'Xác thực thất bại',
   'diag_fail_CONFIGURATION_INVALID': 'Cấu hình không hợp lệ',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP bị từ chối',
@@ -624,9 +624,9 @@ const Map<String, String> kViCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Kiểm tra Wi-Fi hoặc dữ liệu di động có hoạt động khi không dùng WD không, rồi kết nối lại.',
   'diag_fix_refresh_or_replace_identity':
-      'Mở Tài khoản → Thiết lập tài khoản WARP. Đăng nhập lại hoặc tạo tài khoản mới, rồi kết nối.',
+      'Mở Tài khoản → Thiết lập tài khoản WD. Đăng nhập lại hoặc tạo tài khoản mới, rồi kết nối.',
   'diag_fix_replace_identity':
-      'Mở Tài khoản → Thiết lập tài khoản WARP. Đăng nhập lại hoặc nhập thông tin đăng nhập hợp lệ.',
+      'Mở Tài khoản → Thiết lập tài khoản WD. Đăng nhập lại hoặc nhập thông tin đăng nhập hợp lệ.',
   'diag_fix_review_configuration':
       'Mở Cài đặt → Cài đặt mạng nâng cao, sửa các trường được đánh dấu rồi áp dụng thay đổi.',
   'diag_fix_restore_platform_state':
@@ -717,7 +717,7 @@ const Map<String, String> kViCatalog = <String, String>{
   'tunnelEmails': "Email được phép, cách nhau bằng dấu phẩy",
   'tunnelEgress': "Kết nối đến Cloudflare",
   'tunnelPhysical': "Mạng vật lý · cổng 7844",
-  'tunnelWarp': "Chỉ qua WARP",
+  'tunnelWarp': "Chỉ qua WD",
   'tunnelReview': "Xem lại cài đặt chia sẻ",
   'tunnelConfirm':
       "Chỉ có thể kết nối tới các đích cục bộ đã duyệt. Người có quyền truy cập có thể sử dụng các dịch vụ này.",

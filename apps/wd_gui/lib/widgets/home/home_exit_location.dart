@@ -47,8 +47,8 @@ class ExitLocationView {
   final String? countryCode;
   final bool showFlag;
 
-  /// Whose exit this is: the source of a chain node, or "WARP" while
-  /// connected. "Manual" marks a WARP exit opened through a chosen server.
+  /// Whose exit this is: the source of a chain node. "Manual" marks a WARP
+  /// exit opened through a chosen server.
   final String? badge;
 
   /// A second, quieter line: round progress, the chain node, or that no helper
@@ -123,11 +123,7 @@ class ExitLocationView {
         countryCode: code,
         showFlag: true,
         mode: mode,
-        badge: mode == ExitMode.manual
-            ? s.get('region_badge_manual')
-            : reported != null || measured != null
-            ? 'WARP'
-            : null,
+        badge: mode == ExitMode.manual ? s.get('region_badge_manual') : null,
         detail: regional ? s.get('region_direct_warp') : null,
       );
     }

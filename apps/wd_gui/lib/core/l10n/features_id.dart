@@ -374,7 +374,7 @@ const Map<String, String> kChainId = <String, String>{
 
   "add_proxy": "Tambah proksi",
   "proxy_hint":
-      "Terhubung melalui WARP. HTTP membawa TCP; SOCKS5 juga dapat membawa UDP dengan H3/H2.",
+      "Terhubung melalui WD. HTTP membawa TCP; SOCKS5 juga dapat membawa UDP dengan H3/H2.",
   "dns_inherit":
       "Kosongkan untuk memakai DNS jaringan. Kueri melalui pintu keluar ini.",
   "scope_proxy_only":
@@ -433,7 +433,7 @@ const Map<String, String> kChainId = <String, String>{
   'profile_limit': 'Pustaka konfigurasi penuh (128 konfigurasi).',
   'metadata_limit': 'Pustaka konfigurasi tidak punya ruang untuk entri baru.',
   'title': 'Proksi berantai',
-  'subtitle': 'Pilih pintu keluar yang dicapai melalui WARP.',
+  'subtitle': 'Pilih pintu keluar yang dicapai melalui WD.',
   'source': 'Sumber pintu keluar',
   'enable': 'Aktifkan proksi berantai',
   'import_file': 'Impor berkas',
@@ -480,21 +480,21 @@ const Map<String, String> kChainId = <String, String>{
   'file_busy': 'Pemilih berkas sudah terbuka.',
   'connected': 'Terhubung',
   'connecting': 'Menghubungkan',
-  'connecting_warp': 'Menghubungkan ke WARP',
+  'connecting_warp': 'Menghubungkan ke WD',
   'connecting_node': 'Menghubungkan ke simpul proksi',
   'configuring_network': 'Mengatur jaringan',
-  'reconnecting_warp': 'Menghubungkan ulang ke WARP',
+  'reconnecting_warp': 'Menghubungkan ulang ke WD',
   'reconnecting_node': 'Menghubungkan ulang ke simpul proksi',
-  'warp_failed': 'Gagal terhubung ke WARP',
+  'warp_failed': 'Gagal terhubung ke WD',
   'node_failed': 'Gagal terhubung ke simpul proksi',
   'node_error':
-      'Koneksi ke WARP berhasil, tetapi koneksi ke simpul proksi gagal. Periksa pengaturan simpul atau pilih simpul lain.',
+      'Koneksi ke WD berhasil, tetapi koneksi ke simpul proksi gagal. Periksa pengaturan simpul atau pilih simpul lain.',
   'node_auth_error':
-      'Koneksi ke WARP berhasil, tetapi autentikasi di simpul proksi gagal. Periksa informasi masuk untuk simpul tersebut.',
+      'Koneksi ke WD berhasil, tetapi autentikasi di simpul proksi gagal. Periksa informasi masuk untuk simpul tersebut.',
   'node_certificate_error':
-      'Koneksi ke WARP berhasil, tetapi sertifikat simpul proksi tidak dapat diverifikasi. Periksa pengaturan simpul.',
+      'Koneksi ke WD berhasil, tetapi sertifikat simpul proksi tidak dapat diverifikasi. Periksa pengaturan simpul.',
   'node_protocol_error':
-      'Koneksi ke WARP berhasil, tetapi negosiasi dengan simpul proksi gagal. Periksa protokol dan pengaturan simpul.',
+      'Koneksi ke WD berhasil, tetapi negosiasi dengan simpul proksi gagal. Periksa protokol dan pengaturan simpul.',
   'unknown_chain_error':
       'Tahap yang gagal tidak dapat ditentukan. Jalankan diagnostik.',
   'error': 'Koneksi gagal',

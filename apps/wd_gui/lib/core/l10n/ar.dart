@@ -2,7 +2,7 @@
 const Map<String, String> kArCatalog = <String, String>{
   'dns_doh_url': 'عنوان DoH',
   'dns_invalid_doh_url': 'أدخل عنوان HTTPS صالحًا لـ DNS',
-  'zt_mesh_inbound': 'السماح باتصالات WARP-to-WARP الواردة',
+  'zt_mesh_inbound': 'السماح باتصالات WD-to-WD الواردة',
   'zt_mesh_hint':
       'نطاقات IP الافتراضية في Mesh فقط. ستتم إعادة الاتصال عند التطبيق.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kArCatalog = <String, String>{
       'يلزم تفعيل VPN وCONNECT-IP وKill Switch. يجب أن يمر DNS وDNS الوكيل عبر النفق. أوقف الوكيل المتسلسل.',
   'zt_mesh_status':
       'عنوان IP للجهاز · لم يتم التحقق من إمكانية الوصول عبر Cloudflare Mesh',
-  'warp_exit_ip': 'إصدار IP لمخرج WARP',
+  'warp_exit_ip': 'إصدار IP لمخرج WD',
   'dual_stack': 'مزدوج (IPv4 وIPv6)',
   'warp_exit_ip_hint':
-      'ينطبق على مخرج WARP فقط. لا تتغير تفضيلات نقطة الاتصال أو الاتصالات المباشرة أو مخرج الوكيل المتسلسل.',
-  'warp_dns_type': 'DNS ‏WARP',
+      'ينطبق على مخرج WD فقط. لا تتغير تفضيلات نقطة الاتصال أو الاتصالات المباشرة أو مخرج الوكيل المتسلسل.',
+  'warp_dns_type': 'DNS ‏WD',
   'warp_dns_bootstrap_optional': 'اختياري',
   'warp_dns_plain': 'DNS عادي',
   'warp_dns_unsupported': 'DNS المشفر غير متاح',
@@ -27,7 +27,7 @@ const Map<String, String> kArCatalog = <String, String>{
   'warp_dns_invalid_path': 'أدخل مسارًا صالحًا',
   'warp_dns_invalid_bootstrap': 'أدخل من 1 إلى 8 عناوين IP',
   'warp_dns_ipv4_required':
-      'يتطلب وضع IPv4 فقط في WARP عنوان DNS واحدًا على الأقل من نوع IPv4.',
+      'يتطلب وضع IPv4 فقط في WD عنوان DNS واحدًا على الأقل من نوع IPv4.',
 
   'disable_quic': "تعطيل QUIC",
   'disable_quic_managed': 'يديره الاتصال الحالي تلقائيًا',
@@ -111,14 +111,14 @@ const Map<String, String> kArCatalog = <String, String>{
   'new_profile': 'إضافة حساب',
   'profile_name': 'اسم الحساب',
   'profile_name_too_long': 'استخدم 64 حرفًا كحد أقصى.',
-  'configure_identity': 'إعداد حساب WARP',
+  'configure_identity': 'إعداد حساب WD',
   'identity_ready': 'الحساب جاهز',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'يلزم إعداد الحساب',
   'identity_invalid': 'يلزم إعداد الحساب مجددًا',
-  'identity_setup_failed': 'تعذّر إعداد حساب WARP. حاول مجددًا.',
-  'use_license_key': "استخدام مفتاح ترخيص WARP",
-  'warp_license_key': "مفتاح ترخيص WARP",
+  'identity_setup_failed': 'تعذّر إعداد حساب WD. حاول مجددًا.',
+  'use_license_key': "استخدام مفتاح ترخيص WD",
+  'warp_license_key': "مفتاح ترخيص WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'تسجيل الدخول بحساب مؤسسي',
   'zero_trust_team': 'اسم فريق المؤسسة',
@@ -127,14 +127,14 @@ const Map<String, String> kArCatalog = <String, String>{
   'zero_trust_open_login': 'فتح تسجيل دخول المؤسسة',
   'zero_trust_browser_failed': 'تعذّر فتح متصفح النظام.',
   'zero_trust_manual_callback':
-      'عُد إلى WD بعد تسجيل الدخول. إذا لم يكتمل الدخول تلقائيًا، فانسخ الرابط الكامل الذي يفتح WARP من صفحة تسجيل الدخول والصقه أدناه.',
+      'عُد إلى WD بعد تسجيل الدخول. إذا لم يكتمل الدخول تلقائيًا، فانسخ الرابط الكامل الذي يفتح WD من صفحة تسجيل الدخول والصقه أدناه.',
   'zero_trust_callback_received':
       'تم استلام معلومات الدخول. تابع إعداد الحساب.',
   'zero_trust_callback': 'رابط العودة بعد تسجيل الدخول',
   'zero_trust_callback_required':
       'الصق الرابط الكامل من صفحة تسجيل الدخول، أو افتح الصفحة مجددًا وسجّل الدخول مرة أخرى.',
   'zero_trust_callback_invalid':
-      'هذا الرابط لا يطابق المؤسسة المحددة. افتح صفحة تسجيل الدخول مجددًا وانسخ الرابط الكامل الذي يفتح WARP.',
+      'هذا الرابط لا يطابق المؤسسة المحددة. افتح صفحة تسجيل الدخول مجددًا وانسخ الرابط الكامل الذي يفتح WD.',
   'zero_trust_paste_clipboard': 'تعبئة من الحافظة',
   'zero_trust_clipboard_empty':
       'لا يوجد رابط للعودة بعد تسجيل الدخول في الحافظة.',
@@ -173,7 +173,7 @@ const Map<String, String> kArCatalog = <String, String>{
   'delete': 'حذف',
   'delete_profile': 'إزالة الحساب؟',
   'delete_profile_body':
-      "هل تريد إزالة هذا الحساب ومعلومات دخول WARP الخاصة به من هذا الجهاز؟ إذا كان مفتاح الترخيص مربوطًا، فسيحاول WD أيضًا إلغاء ربطه.",
+      "هل تريد إزالة هذا الحساب ومعلومات دخول WD الخاصة به من هذا الجهاز؟ إذا كان مفتاح الترخيص مربوطًا، فسيحاول WD أيضًا إلغاء ربطه.",
   'delete_zero_trust_profile_body':
       'سيُحذف هذا الحساب ومعلومات دخوله من هذا الجهاز. لإلغاء تسجيل الجهاز في Zero Trust لدى المؤسسة، تواصل مع المسؤول.',
   'license_not_applicable': 'حساب مؤسسة · تجريبي',
@@ -272,12 +272,12 @@ const Map<String, String> kArCatalog = <String, String>{
   'update_package_unavailable':
       'لا يتوفر مُثبّت لهذا الجهاز. نزّله من صفحة الإصدار.',
   'notice': 'اكتمل',
-  'identity': 'حساب WARP',
+  'identity': 'حساب WD',
   'identity_and_license': 'الحساب والترخيص',
-  'license_cleanup_pending': 'لم تتم إزالة تسجيل جهاز WARP القديم بعد.',
+  'license_cleanup_pending': 'لم تتم إزالة تسجيل جهاز WD القديم بعد.',
   'copy_license': 'نسخ مفتاح الترخيص',
   'change_license': 'تغيير مفتاح الترخيص',
-  'unbind_license': 'العودة إلى WARP المجاني',
+  'unbind_license': 'العودة إلى WD المجاني',
   'export_warp_secret': 'تصدير config.json',
   'close': 'إغلاق',
   'advanced': 'إعدادات الشبكة المتقدمة',
@@ -382,14 +382,14 @@ const Map<String, String> kArCatalog = <String, String>{
   'license': 'الترخيص',
   'clear_all_data': 'مسح جميع البيانات',
   'clear_all_data_help':
-      'يقطع الاتصال ويحذف نهائيًا جميع الحسابات ومعلومات دخول WARP والإعدادات وذاكرة التخزين المؤقت وبيانات التشخيص من هذا الجهاز.',
+      'يقطع الاتصال ويحذف نهائيًا جميع الحسابات ومعلومات دخول WD والإعدادات وذاكرة التخزين المؤقت وبيانات التشخيص من هذا الجهاز.',
   'clear_all_data_confirm':
       'لا يمكن التراجع عن هذا الإجراء. سيُقطع الاتصال وتُحذف جميع الحسابات ومعلومات الدخول، وسيعود التطبيق إلى الإعداد الأولي.',
   'clear_all_data_complete': 'تم مسح جميع بيانات WD المحلية.',
   'unofficial':
-      'عميل غير رسمي متوافق مع خدمات Cloudflare® WARP®. غير تابع لشركة Cloudflare, Inc. ولا يحظى برعايتها أو تأييدها.',
+      'عميل غير رسمي متوافق مع خدمات Cloudflare® WD®. غير تابع لشركة Cloudflare, Inc. ولا يحظى برعايتها أو تأييدها.',
   'trademark_attribution':
-      'Cloudflare وWARP علامتان تجاريتان و/أو علامتان تجاريتان مسجلتان لشركة Cloudflare, Inc. في الولايات المتحدة وغيرها من الولايات القضائية.',
+      'Cloudflare وWD علامتان تجاريتان و/أو علامتان تجاريتان مسجلتان لشركة Cloudflare, Inc. في الولايات المتحدة وغيرها من الولايات القضائية.',
   'welcome_title': 'مرحبًا بك في WD',
   'setup_progress': 'خطوة الإعداد {current} من {total}',
   'get_started': 'البدء',
@@ -400,10 +400,10 @@ const Map<String, String> kArCatalog = <String, String>{
   'terms_body':
       'WD عميل مستقل. يبقى استخدام WARP الشخصي أو تسجيل Zero Trust التجريبي خاضعًا لشروط Cloudflare وسياسة الخصوصية الخاصة بها.',
   'terms_accept': 'أفهم هذه الشروط وأقبلها.',
-  'identity_title': 'إعداد حساب WARP شخصي',
-  'register_new': 'إنشاء حساب WARP مجاني',
-  'manual_secret': 'إدخال WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'إعداد حساب WD شخصي',
+  'register_new': 'إنشاء حساب WD مجاني',
+  'manual_secret': 'إدخال WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'إظهار السر',
   'hide_secret': 'إخفاء السر',
   'finish_setup': 'إنهاء الإعداد',
@@ -582,7 +582,7 @@ const Map<String, String> kArCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'تلقى HTTP/2 إشارة GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'فشل HTTP/3 وHTTP/2 معًا',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'تثبيت نقطة النهاية غير متطابق',
-  'diag_fail_IDENTITY_INVALID': 'حساب WARP غير صالح',
+  'diag_fail_IDENTITY_INVALID': 'حساب WD غير صالح',
   'diag_fail_AUTHENTICATION_FAILED': 'فشل المصادقة',
   'diag_fail_CONFIGURATION_INVALID': 'التكوين غير صالح',
   'diag_fail_CONNECT_IP_REJECTED': 'رُفض CONNECT-IP',
@@ -614,9 +614,9 @@ const Map<String, String> kArCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'تأكد من أن Wi-Fi أو بيانات الهاتف تعمل بدون WD، ثم أعد الاتصال.',
   'diag_fix_refresh_or_replace_identity':
-      'افتح الحسابات ثم «إعداد حساب WARP». سجّل الدخول مجددًا أو أنشئ حسابًا جديدًا، ثم اتصل.',
+      'افتح الحسابات ثم «إعداد حساب WD». سجّل الدخول مجددًا أو أنشئ حسابًا جديدًا، ثم اتصل.',
   'diag_fix_replace_identity':
-      'افتح الحسابات ثم «إعداد حساب WARP». سجّل الدخول مجددًا أو استورد معلومات دخول صالحة.',
+      'افتح الحسابات ثم «إعداد حساب WD». سجّل الدخول مجددًا أو استورد معلومات دخول صالحة.',
   'diag_fix_review_configuration':
       'من الإعدادات، افتح إعدادات الشبكة المتقدمة وصحّح الحقول المحددة ثم طبّق التغييرات.',
   'diag_fix_restore_platform_state':
@@ -706,7 +706,7 @@ const Map<String, String> kArCatalog = <String, String>{
       "عناوين البريد الإلكتروني المسموح بها، مفصولة بفواصل إنجليزية",
   'tunnelEgress': "الاتصال بـ Cloudflare",
   'tunnelPhysical': "الشبكة الفعلية · المنفذ 7844",
-  'tunnelWarp': "عبر WARP فقط",
+  'tunnelWarp': "عبر WD فقط",
   'tunnelReview': "مراجعة المشاركة",
   'tunnelConfirm':
       "لن تتاح إلا الوجهات المحلية المعتمدة. يمكن للأشخاص المخوّلين استخدام هذه الخدمات.",

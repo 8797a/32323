@@ -4,10 +4,10 @@ const kProtonKo = <String, String>{
   'verification_unavailable_macos':
       'Proton에서 요구하는 사람 인증은 이 macOS 앱에서 지원되지 않습니다. 다른 Proton 계정을 사용하거나 WireGuard 구성을 가져오세요.',
   'empty_login': 'Proton 계정을 추가하려면 로그인하세요.',
-  'fallback_account': 'Proton에 연결할 수 없습니다. 기존 WARP 계정을 선택하고 다시 시도하세요.',
-  'fallback_failed': 'WARP를 통해 연결할 수 없습니다. 선택한 WARP 계정과 네트워크를 확인하고 다시 시도하세요.',
-  'fallback_starting': 'WARP를 통해 연결 중…',
-  'fallback_active': '이 계정 작업은 인증을 포함하여 WARP를 통해 진행됩니다.',
+  'fallback_account': 'Proton에 연결할 수 없습니다. 기존 WD 계정을 선택하고 다시 시도하세요.',
+  'fallback_failed': 'WD를 통해 연결할 수 없습니다. 선택한 WD 계정과 네트워크를 확인하고 다시 시도하세요.',
+  'fallback_starting': 'WD를 통해 연결 중…',
+  'fallback_active': '이 계정 작업은 인증을 포함하여 WD를 통해 진행됩니다.',
   'connection_api':
       'Proton API 요청에 실패했습니다. 다시 시도하거나 체인 프록시에서 Proton 계정을 확인하세요.',
   'connection_authentication':

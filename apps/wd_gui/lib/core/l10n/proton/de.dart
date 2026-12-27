@@ -5,12 +5,12 @@ const kProtonDe = <String, String>{
       'Proton verlangt eine menschliche Verifizierung, die diese macOS-App nicht unterstützt. Verwende ein anderes Proton-Konto oder importiere eine WireGuard-Konfiguration.',
   'empty_login': 'Melde dich an, um ein Proton-Konto hinzuzufügen.',
   'fallback_account':
-      'Proton ist nicht erreichbar. Wähle ein vorhandenes WARP-Konto und versuche es erneut.',
+      'Proton ist nicht erreichbar. Wähle ein vorhandenes WD-Konto und versuche es erneut.',
   'fallback_failed':
-      'Verbindung über WARP fehlgeschlagen. Prüfe das gewählte WARP-Konto und das Netzwerk und versuche es erneut.',
-  'fallback_starting': 'Verbindung über WARP wird hergestellt…',
+      'Verbindung über WD fehlgeschlagen. Prüfe das gewählte WD-Konto und das Netzwerk und versuche es erneut.',
+  'fallback_starting': 'Verbindung über WD wird hergestellt…',
   'fallback_active':
-      'Dieser Kontovorgang läuft einschließlich Verifizierung über WARP.',
+      'Dieser Kontovorgang läuft einschließlich Verifizierung über WD.',
   'connection_api':
       'Eine Proton-API-Anfrage ist fehlgeschlagen. Versuche es erneut oder prüfe das Proton-Konto unter Kettenproxy.',
   'connection_authentication':

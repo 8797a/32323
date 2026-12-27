@@ -2,7 +2,7 @@
 const Map<String, String> kRuCatalog = <String, String>{
   'dns_doh_url': 'URL DoH',
   'dns_invalid_doh_url': 'Введите корректный HTTPS URL для DNS',
-  'zt_mesh_inbound': 'Разрешить входящие подключения WARP-to-WARP',
+  'zt_mesh_inbound': 'Разрешить входящие подключения WD-to-WD',
   'zt_mesh_hint':
       'Только стандартные диапазоны IP Mesh. После применения связь будет установлена заново.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kRuCatalog = <String, String>{
       'Требуются VPN, CONNECT-IP и Kill Switch. DNS и DNS прокси должны работать через туннель. Отключите цепной прокси.',
   'zt_mesh_status':
       'IP устройства · Доступность через Cloudflare Mesh не проверена',
-  'warp_exit_ip': 'Версия IP на выходе WARP',
+  'warp_exit_ip': 'Версия IP на выходе WD',
   'dual_stack': 'Двойной стек (IPv4 и IPv6)',
   'warp_exit_ip_hint':
-      'Влияет только на выход WARP. Настройки конечной точки, прямые подключения и выход цепного прокси не меняются.',
-  'warp_dns_type': 'DNS WARP',
+      'Влияет только на выход WD. Настройки конечной точки, прямые подключения и выход цепного прокси не меняются.',
+  'warp_dns_type': 'DNS WD',
   'warp_dns_bootstrap_optional': 'Необязательно',
   'warp_dns_plain': 'Обычный DNS',
   'warp_dns_unsupported': 'Шифрованный DNS недоступен',
@@ -27,7 +27,7 @@ const Map<String, String> kRuCatalog = <String, String>{
   'warp_dns_invalid_path': 'Введите допустимый путь',
   'warp_dns_invalid_bootstrap': 'Введите 1–8 IP-адресов',
   'warp_dns_ipv4_required':
-      'В режиме «Только IPv4» для WARP нужен хотя бы один IPv4-адрес DNS.',
+      'В режиме «Только IPv4» для WD нужен хотя бы один IPv4-адрес DNS.',
 
   'disable_quic': "Отключить QUIC",
   'disable_quic_managed': 'Автоматически управляется текущим подключением',
@@ -113,15 +113,15 @@ const Map<String, String> kRuCatalog = <String, String>{
   'new_profile': 'Добавить аккаунт',
   'profile_name': 'Имя аккаунта',
   'profile_name_too_long': 'Используйте не более 64 символов.',
-  'configure_identity': 'Настроить аккаунт WARP',
+  'configure_identity': 'Настроить аккаунт WD',
   'identity_ready': 'Аккаунт готов',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Настройте аккаунт',
   'identity_invalid': 'Аккаунт нужно настроить заново',
   'identity_setup_failed':
-      'Не удалось настроить аккаунт WARP. Повторите попытку.',
-  'use_license_key': "Использовать лицензионный ключ WARP",
-  'warp_license_key': "Лицензионный ключ WARP",
+      'Не удалось настроить аккаунт WD. Повторите попытку.',
+  'use_license_key': "Использовать лицензионный ключ WD",
+  'warp_license_key': "Лицензионный ключ WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Войдите с аккаунтом организации',
   'zero_trust_team': 'Имя команды организации',
@@ -130,14 +130,14 @@ const Map<String, String> kRuCatalog = <String, String>{
   'zero_trust_open_login': 'Открыть вход организации',
   'zero_trust_browser_failed': 'Не удалось открыть системный браузер.',
   'zero_trust_manual_callback':
-      'После входа вернитесь в WD. Если результат не получен автоматически, скопируйте со страницы входа ссылку для открытия WARP и вставьте её целиком ниже.',
+      'После входа вернитесь в WD. Если результат не получен автоматически, скопируйте со страницы входа ссылку для открытия WD и вставьте её целиком ниже.',
   'zero_trust_callback_received':
       'Результат входа получен. Продолжите настройку аккаунта.',
   'zero_trust_callback': 'Ссылка возврата после входа',
   'zero_trust_callback_required':
       'Вставьте полную ссылку со страницы входа или откройте страницу и войдите снова.',
   'zero_trust_callback_invalid':
-      'Ссылка не соответствует входу в эту организацию. Откройте страницу входа заново и скопируйте полную ссылку для открытия WARP.',
+      'Ссылка не соответствует входу в эту организацию. Откройте страницу входа заново и скопируйте полную ссылку для открытия WD.',
   'zero_trust_paste_clipboard': 'Заполнить из буфера обмена',
   'zero_trust_clipboard_empty':
       'В буфере обмена нет ссылки возврата после входа.',
@@ -178,7 +178,7 @@ const Map<String, String> kRuCatalog = <String, String>{
   'delete': 'Удалить',
   'delete_profile': 'Удалить аккаунт?',
   'delete_profile_body':
-      "Удалить этот аккаунт и его данные входа WARP с устройства? Если привязан лицензионный ключ, WD также попытается его отвязать.",
+      "Удалить этот аккаунт и его данные входа WD с устройства? Если привязан лицензионный ключ, WD также попытается его отвязать.",
   'delete_zero_trust_profile_body':
       'Аккаунт и данные входа будут удалены с этого устройства. Попросите администратора также удалить запись устройства из панели Zero Trust организации.',
   'license_not_applicable': 'Аккаунт организации · Экспериментально',
@@ -279,13 +279,13 @@ const Map<String, String> kRuCatalog = <String, String>{
   'update_package_unavailable':
       'Для этого устройства нет установщика. Скачайте его на странице выпуска.',
   'notice': 'Выполнено',
-  'identity': 'Аккаунт WARP',
+  'identity': 'Аккаунт WD',
   'identity_and_license': 'Аккаунт и лицензия',
   'license_cleanup_pending':
-      'Старая регистрация устройства WARP ещё не удалена.',
+      'Старая регистрация устройства WD ещё не удалена.',
   'copy_license': 'Копировать лицензионный ключ',
   'change_license': 'Изменить лицензионный ключ',
-  'unbind_license': 'Вернуться к бесплатному WARP',
+  'unbind_license': 'Вернуться к бесплатному WD',
   'export_warp_secret': 'Экспортировать config.json',
   'close': 'Закрыть',
   'advanced': 'Дополнительные сетевые настройки',
@@ -391,14 +391,14 @@ const Map<String, String> kRuCatalog = <String, String>{
   'license': 'Лицензия',
   'clear_all_data': 'Очистить все данные',
   'clear_all_data_help':
-      'Отключает соединение и безвозвратно удаляет с устройства все аккаунты, данные входа WARP, настройки, кэш и диагностические записи.',
+      'Отключает соединение и безвозвратно удаляет с устройства все аккаунты, данные входа WD, настройки, кэш и диагностические записи.',
   'clear_all_data_confirm':
       'Отменить это нельзя. WD отключится, удалит все аккаунты и данные входа, затем вернётся к первоначальной настройке.',
   'clear_all_data_complete': 'Все локальные данные WD очищены.',
   'unofficial':
-      'Неофициальный клиент, совместимый с сервисами Cloudflare® WARP®. Не связан с Cloudflare, Inc., не спонсируется и не одобрен этой компанией.',
+      'Неофициальный клиент, совместимый с сервисами Cloudflare® WD®. Не связан с Cloudflare, Inc., не спонсируется и не одобрен этой компанией.',
   'trademark_attribution':
-      'Cloudflare и WARP — товарные знаки и/или зарегистрированные товарные знаки Cloudflare, Inc. в США и других юрисдикциях.',
+      'Cloudflare и WD — товарные знаки и/или зарегистрированные товарные знаки Cloudflare, Inc. в США и других юрисдикциях.',
   'welcome_title': 'Добро пожаловать в WD',
   'setup_progress': 'Шаг настройки {current} из {total}',
   'get_started': 'Начать работу',
@@ -409,10 +409,10 @@ const Map<String, String> kRuCatalog = <String, String>{
   'terms_body':
       'WD — независимый клиент. Использование личного WARP или экспериментальной регистрации Zero Trust по-прежнему регулируется условиями и политикой конфиденциальности Cloudflare.',
   'terms_accept': 'Я понимаю и принимаю эти условия.',
-  'identity_title': 'Настроить личный аккаунт WARP',
-  'register_new': 'Создать бесплатный аккаунт WARP',
-  'manual_secret': 'Ввести WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Настроить личный аккаунт WD',
+  'register_new': 'Создать бесплатный аккаунт WD',
+  'manual_secret': 'Ввести WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Показать секрет',
   'hide_secret': 'Скрыть секрет',
   'finish_setup': 'Завершить настройку',
@@ -596,7 +596,7 @@ const Map<String, String> kRuCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 получил GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 и HTTP/2 завершились сбоем',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Несовпадение закрепления конечной точки',
-  'diag_fail_IDENTITY_INVALID': 'Аккаунт WARP недействителен',
+  'diag_fail_IDENTITY_INVALID': 'Аккаунт WD недействителен',
   'diag_fail_AUTHENTICATION_FAILED': 'Сбой проверки подлинности',
   'diag_fail_CONFIGURATION_INVALID': 'Недействительная конфигурация',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP отклонён',
@@ -632,9 +632,9 @@ const Map<String, String> kRuCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Проверьте работу Wi-Fi или мобильной сети и повторите подключение.',
   'diag_fix_refresh_or_replace_identity':
-      'В разделе «Аккаунты» выберите «Настроить аккаунт WARP». Войдите снова или создайте аккаунт WARP, затем подключитесь.',
+      'В разделе «Аккаунты» выберите «Настроить аккаунт WD». Войдите снова или создайте аккаунт WD, затем подключитесь.',
   'diag_fix_replace_identity':
-      'Откройте «Аккаунты» → «Настроить аккаунт WARP», войдите снова или импортируйте действительные данные входа WARP.',
+      'Откройте «Аккаунты» → «Настроить аккаунт WD», войдите снова или импортируйте действительные данные входа WD.',
   'diag_fix_review_configuration':
       'Откройте «Настройки» → «Дополнительные сетевые настройки», исправьте отмеченные поля и примените изменения.',
   'diag_fix_restore_platform_state':
@@ -727,7 +727,7 @@ const Map<String, String> kRuCatalog = <String, String>{
   'tunnelEmails': "Разрешённые адреса электронной почты через запятую",
   'tunnelEgress': "Подключение к Cloudflare",
   'tunnelPhysical': "Физическая сеть · порт 7844",
-  'tunnelWarp': "Только через WARP",
+  'tunnelWarp': "Только через WD",
   'tunnelReview': "Проверить настройки доступа",
   'tunnelConfirm':
       "Будут доступны только одобренные локальные адреса. Пользователи с правом доступа смогут работать с этими сервисами.",

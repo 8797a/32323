@@ -387,7 +387,7 @@ const Map<String, String> kChainPl = <String, String>{
 
   "add_proxy": "Dodaj proxy",
   "proxy_hint":
-      "Połączenie przez WARP. HTTP przesyła TCP; SOCKS5 może też przesyłać UDP przy H3/H2.",
+      "Połączenie przez WD. HTTP przesyła TCP; SOCKS5 może też przesyłać UDP przy H3/H2.",
   "dns_inherit":
       "Pozostaw puste, aby użyć DNS sieci. Zapytania przechodzą przez to wyjście.",
   "scope_proxy_only":
@@ -450,7 +450,7 @@ const Map<String, String> kChainPl = <String, String>{
   'metadata_limit':
       'W bibliotece konfiguracji nie ma miejsca na kolejne wpisy.',
   'title': 'Proxy łańcuchowe',
-  'subtitle': 'Wybierz wyjście osiągane przez WARP.',
+  'subtitle': 'Wybierz wyjście osiągane przez WD.',
   'source': 'Źródło wyjścia',
   'enable': 'Włącz proxy łańcuchowe',
   'import_file': 'Importuj plik',
@@ -497,21 +497,21 @@ const Map<String, String> kChainPl = <String, String>{
   'file_busy': 'Wybór pliku jest już otwarty.',
   'connected': 'Połączono',
   'connecting': 'Łączenie',
-  'connecting_warp': 'Łączenie z WARP',
+  'connecting_warp': 'Łączenie z WD',
   'connecting_node': 'Łączenie z węzłem proxy',
   'configuring_network': 'Konfigurowanie sieci',
-  'reconnecting_warp': 'Ponowne łączenie z WARP',
+  'reconnecting_warp': 'Ponowne łączenie z WD',
   'reconnecting_node': 'Ponowne łączenie z węzłem proxy',
-  'warp_failed': 'Błąd połączenia z WARP',
+  'warp_failed': 'Błąd połączenia z WD',
   'node_failed': 'Błąd połączenia z węzłem proxy',
   'node_error':
-      'Udało się połączyć z WARP, ale nie z węzłem proxy. Sprawdź ustawienia węzła lub wybierz inny.',
+      'Udało się połączyć z WD, ale nie z węzłem proxy. Sprawdź ustawienia węzła lub wybierz inny.',
   'node_auth_error':
-      'Udało się połączyć z WARP, ale uwierzytelnianie w węźle proxy nie powiodło się. Sprawdź dane logowania do węzła.',
+      'Udało się połączyć z WD, ale uwierzytelnianie w węźle proxy nie powiodło się. Sprawdź dane logowania do węzła.',
   'node_certificate_error':
-      'Udało się połączyć z WARP, ale weryfikacja certyfikatu węzła proxy nie powiodła się. Sprawdź ustawienia węzła.',
+      'Udało się połączyć z WD, ale weryfikacja certyfikatu węzła proxy nie powiodła się. Sprawdź ustawienia węzła.',
   'node_protocol_error':
-      'Udało się połączyć z WARP, ale negocjacje z węzłem proxy nie powiodły się. Sprawdź protokół i ustawienia węzła.',
+      'Udało się połączyć z WD, ale negocjacje z węzłem proxy nie powiodły się. Sprawdź protokół i ustawienia węzła.',
   'unknown_chain_error':
       'Nie udało się ustalić, na którym etapie wystąpił błąd. Uruchom diagnostykę.',
   'error': 'Połączenie nie powiodło się',

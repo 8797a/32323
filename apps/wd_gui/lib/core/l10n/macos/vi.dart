@@ -51,7 +51,7 @@ const kMacDesktopVi = <String, String>{
   "macos_proxy_failed":
       "Không thể áp dụng proxy hệ thống. Hãy kiểm tra dịch vụ mạng đang hoạt động rồi thử lại.",
   "macos_warp_connection_required":
-      "Chế độ bảo vệ VPN vẫn hoạt động. Hãy thử ngắt kết nối lần nữa rồi làm mới VPN Gate. Kết nối WARP tạm thời giữ nguyên cấu hình chuỗi proxy đã lưu.",
+      "Chế độ bảo vệ VPN vẫn hoạt động. Hãy thử ngắt kết nối lần nữa rồi làm mới VPN Gate. Kết nối WD tạm thời giữ nguyên cấu hình chuỗi proxy đã lưu.",
   "macos_output_unavailable":
       "Kiểm tra xem TUN có khả dụng hay không trong Cài đặt → Dịch vụ nền macOS.",
   "macos_proxy_unavailable":

@@ -165,7 +165,7 @@ class ChainCurrentConnection extends StatelessWidget {
           ),
           if (gateView?.warpKey case final warpKey?)
             Text(
-              'WARP: ${strings.get(warpKey)}',
+              'WD: ${strings.get(warpKey)}',
               style: theme.textTheme.bodyMedium?.copyWith(
                 color: theme.colorScheme.onSurfaceVariant,
               ),

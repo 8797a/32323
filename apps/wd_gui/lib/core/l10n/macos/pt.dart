@@ -55,7 +55,7 @@ const kMacDesktopPt = <String, String>{
   "macos_proxy_failed":
       "Não foi possível aplicar o proxy do sistema. Verifique o serviço de rede ativo e tente novamente.",
   "macos_warp_connection_required":
-      "A proteção da VPN continua ativa. Tente desconectar novamente e atualize o VPN Gate. A conexão WARP temporária mantém as configurações de encadeamento salvas.",
+      "A proteção da VPN continua ativa. Tente desconectar novamente e atualize o VPN Gate. A conexão WD temporária mantém as configurações de encadeamento salvas.",
   "macos_output_unavailable":
       "Confira a disponibilidade do TUN em Configurações → Serviço em segundo plano do macOS.",
   "macos_proxy_unavailable":

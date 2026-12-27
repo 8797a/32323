@@ -135,7 +135,7 @@ const Map<String, String> kUiWorkflowZhCn = <String, String>{
   'connection_details': '连接详情',
   'home_overview': '连接概览',
   'home_exit_region': '出口地区',
-  'home_kill_switch': 'Kill Switch',
+  'home_kill_switch': '断网保护',
   'home_traffic': '实时流量',
   'home_traffic_window': '最近 60 秒',
   'home_traffic_idle': '连接后显示流量',

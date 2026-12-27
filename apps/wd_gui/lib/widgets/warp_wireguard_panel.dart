@@ -155,7 +155,7 @@ class WarpWireguardPanelState extends State<WarpWireguardPanel> {
   Widget build(BuildContext context) {
     final strings = _app.strings;
     return ContentSection(
-      title: 'WARP via WireGuard',
+      title: 'WD via WireGuard',
       gap: 12,
       children: [
         // The endpoint belongs to a selected configuration; until one is

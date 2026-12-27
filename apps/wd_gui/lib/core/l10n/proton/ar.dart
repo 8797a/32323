@@ -5,11 +5,11 @@ const kProtonAr = <String, String>{
       'يتطلب Proton تحققًا بشريًا لا يدعمه تطبيق macOS هذا. استخدم حساب Proton آخر أو استورد إعداد WireGuard.',
   'empty_login': 'سجّل الدخول لإضافة حساب Proton.',
   'fallback_account':
-      'تعذر الوصول إلى Proton. اختر حساب WARP موجودًا وأعد المحاولة.',
+      'تعذر الوصول إلى Proton. اختر حساب WD موجودًا وأعد المحاولة.',
   'fallback_failed':
-      'تعذر الاتصال عبر WARP. تحقق من حساب WARP المحدد والشبكة، ثم أعد المحاولة.',
-  'fallback_starting': 'جارٍ الاتصال عبر WARP…',
-  'fallback_active': 'تجري عملية الحساب هذه عبر WARP، بما فيها التحقق.',
+      'تعذر الاتصال عبر WD. تحقق من حساب WD المحدد والشبكة، ثم أعد المحاولة.',
+  'fallback_starting': 'جارٍ الاتصال عبر WD…',
+  'fallback_active': 'تجري عملية الحساب هذه عبر WD، بما فيها التحقق.',
   'connection_api':
       'فشل طلب إلى واجهة API في Proton. أعد المحاولة أو راجع حساب Proton في الوكيل المتسلسل.',
   'connection_authentication':

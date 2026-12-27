@@ -54,7 +54,7 @@ const kMacDesktopPl = <String, String>{
   "macos_proxy_failed":
       "Nie udało się zastosować ustawień systemowego proxy. Sprawdź aktywną usługę sieciową i spróbuj ponownie.",
   "macos_warp_connection_required":
-      "Ochrona VPN jest nadal aktywna. Spróbuj ponownie się rozłączyć, a następnie odśwież VPN Gate. Tymczasowe połączenie WARP zachowuje zapisane ustawienia łańcucha.",
+      "Ochrona VPN jest nadal aktywna. Spróbuj ponownie się rozłączyć, a następnie odśwież VPN Gate. Tymczasowe połączenie WD zachowuje zapisane ustawienia łańcucha.",
   "macos_output_unavailable":
       "Sprawdź dostępność TUN w Ustawieniach → Usługa macOS działająca w tle.",
   "macos_proxy_unavailable":

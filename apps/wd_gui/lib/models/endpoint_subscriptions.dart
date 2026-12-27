@@ -4,7 +4,7 @@ import 'package:flutter/foundation.dart';
 /// subscription and matched 1:1 against the active account.
 enum EndpointSubscriptionTier {
   free('free', 'Free'),
-  plus('plus', 'WARP+'),
+  plus('plus', 'WD+'),
   zeroTrust('zero_trust', 'ZT');
 
   const EndpointSubscriptionTier(this.wireName, this.shortBadge);

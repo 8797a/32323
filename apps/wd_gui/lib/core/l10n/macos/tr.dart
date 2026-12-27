@@ -54,7 +54,7 @@ const kMacDesktopTr = <String, String>{
   "macos_proxy_failed":
       "Sistem vekil sunucusu uygulanamadı. Etkin ağ servisini kontrol edip yeniden deneyin.",
   "macos_warp_connection_required":
-      "VPN koruması hâlâ etkin. Bağlantıyı kesmeyi yeniden deneyin, ardından VPN Gate’i yenileyin. Geçici WARP bağlantısı kayıtlı zincir ayarlarınızı korur.",
+      "VPN koruması hâlâ etkin. Bağlantıyı kesmeyi yeniden deneyin, ardından VPN Gate’i yenileyin. Geçici WD bağlantısı kayıtlı zincir ayarlarınızı korur.",
   "macos_output_unavailable":
       "TUN’un kullanılabilirliğini Ayarlar → macOS arka plan servisi bölümünden kontrol edin.",
   "macos_proxy_unavailable":

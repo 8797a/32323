@@ -95,8 +95,6 @@ List<String> exitChangeNotices(
     if (enabling && !scene && regionTransportChanges(s, base).isNotEmpty)
       regionRuntimeHint(s, base),
     if (region?.direct == true) s.get('region_direct_warning'),
-    if (!scene && needsChainNotice(app, base, _chainOf(next)))
-      s.get('exit_chain_notice'),
     // A chain brings its own DNS settings page. The default exit has none, so
     // say that resolving at the proxy server ends with the proxy.
     if (!scene &&
@@ -116,6 +114,9 @@ Future<bool> confirmExitChoice(
   ExitChoice next, {
   bool scene = false,
 }) async {
+  // A WARP region applies at once. Only a direct connection still asks,
+  // because it shows this network's address to the temporary server.
+  if (next is RegionExit && !next.region.direct) return true;
   final s = app.strings;
   final explainSmart = !scene && needsSmartRegionNotice(app, _regionOf(next));
   final notices = exitChangeNotices(app, base, next, scene: scene);

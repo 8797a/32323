@@ -16,7 +16,7 @@ const kScenarioJa = <String, String>{
   'scenario_empty': "最初のシーンを保存",
   'scenario_empty_hint': "現在のネットワーク設定を再利用できるシーンとして保存します。",
   'scenario_name': "シーン名",
-  'scenario_binding': "WARP アカウント",
+  'scenario_binding': "WD アカウント",
   'scenario_follow_account': "現在のアカウントを使用",
   'scenario_bound_account': "紐付けたアカウント",
   'scenario_use': "シーンを使用",
@@ -82,7 +82,7 @@ const kScenarioJa = <String, String>{
   'account_selected': '選択済み',
   'account_connected': '接続済み',
   'account_default_name': '既定のアカウント',
-  'warp_via_wireguard': 'WireGuard 経由の WARP',
+  'warp_via_wireguard': 'WireGuard 経由の WD',
   'scenario_saving': 'シーンを保存しています…',
   'scenario_discard_title': 'シーンの未保存の変更を破棄しますか？',
   'scenario_discard_body': 'このシーンの未保存の変更は失われます。',
@@ -104,7 +104,7 @@ const kScenarioKo = <String, String>{
   'scenario_empty': "첫 시나리오 저장",
   'scenario_empty_hint': "현재 네트워크 설정을 다시 사용할 수 있는 시나리오로 저장합니다.",
   'scenario_name': "시나리오 이름",
-  'scenario_binding': "WARP 계정",
+  'scenario_binding': "WD 계정",
   'scenario_follow_account': "현재 계정 사용",
   'scenario_bound_account': "연결된 계정",
   'scenario_use': "시나리오 사용",
@@ -173,7 +173,7 @@ const kScenarioKo = <String, String>{
   'account_selected': '선택됨',
   'account_connected': '연결됨',
   'account_default_name': '기본 계정',
-  'warp_via_wireguard': 'WireGuard를 통한 WARP',
+  'warp_via_wireguard': 'WireGuard를 통한 WD',
   'scenario_saving': '시나리오 저장 중…',
   'scenario_discard_title': '저장하지 않은 시나리오 변경 사항을 취소할까요?',
   'scenario_discard_body': '이 시나리오의 저장하지 않은 변경 사항은 사라집니다.',
@@ -200,7 +200,7 @@ const kScenarioEs = <String, String>{
   'scenario_empty_hint':
       "Guarda los ajustes de red actuales como un escenario reutilizable.",
   'scenario_name': "Nombre del escenario",
-  'scenario_binding': "Cuenta de WARP",
+  'scenario_binding': "Cuenta de WD",
   'scenario_follow_account': "Usar la cuenta actual",
   'scenario_bound_account': "Cuenta vinculada",
   'scenario_use': "Usar escenario",
@@ -280,7 +280,7 @@ const kScenarioEs = <String, String>{
   'account_selected': 'Seleccionada',
   'account_connected': 'Conectada',
   'account_default_name': 'Cuenta predeterminada',
-  'warp_via_wireguard': 'WARP mediante WireGuard',
+  'warp_via_wireguard': 'WD mediante WireGuard',
   'scenario_saving': 'Guardando escenario…',
   'scenario_discard_title': '¿Descartar los cambios del escenario sin guardar?',
   'scenario_discard_body':
@@ -308,7 +308,7 @@ const kScenarioPt = <String, String>{
   'scenario_empty_hint':
       "Salve as configurações de rede atuais como um cenário reutilizável.",
   'scenario_name': "Nome do cenário",
-  'scenario_binding': "Conta WARP",
+  'scenario_binding': "Conta WD",
   'scenario_follow_account': "Usar a conta atual",
   'scenario_bound_account': "Conta associada",
   'scenario_use': "Usar cenário",
@@ -387,7 +387,7 @@ const kScenarioPt = <String, String>{
   'account_selected': 'Selecionada',
   'account_connected': 'Conectada',
   'account_default_name': 'Conta padrão',
-  'warp_via_wireguard': 'WARP via WireGuard',
+  'warp_via_wireguard': 'WD via WireGuard',
   'scenario_saving': 'Salvando cenário…',
   'scenario_discard_title': 'Descartar alterações não salvas do cenário?',
   'scenario_discard_body':
@@ -415,7 +415,7 @@ const kScenarioFr = <String, String>{
   'scenario_empty_hint':
       "Enregistrez les réglages réseau actuels dans un scénario réutilisable.",
   'scenario_name': "Nom du scénario",
-  'scenario_binding': "Compte WARP",
+  'scenario_binding': "Compte WD",
   'scenario_follow_account': "Utiliser le compte actuel",
   'scenario_bound_account': "Compte associé",
   'scenario_use': "Utiliser le scénario",
@@ -495,7 +495,7 @@ const kScenarioFr = <String, String>{
   'account_selected': 'Sélectionné',
   'account_connected': 'Connecté',
   'account_default_name': 'Compte par défaut',
-  'warp_via_wireguard': 'WARP via WireGuard',
+  'warp_via_wireguard': 'WD via WireGuard',
   'scenario_saving': 'Enregistrement du scénario…',
   'scenario_discard_title':
       'Abandonner les modifications non enregistrées du scénario ?',
@@ -524,7 +524,7 @@ const kScenarioNl = <String, String>{
   'scenario_empty_hint':
       "Sla de huidige netwerkinstellingen op als een herbruikbaar scenario.",
   'scenario_name': "Scenarionaam",
-  'scenario_binding': "WARP-account",
+  'scenario_binding': "WD-account",
   'scenario_follow_account': "Huidig account gebruiken",
   'scenario_bound_account': "Gekoppeld account",
   'scenario_use': "Scenario gebruiken",
@@ -604,7 +604,7 @@ const kScenarioNl = <String, String>{
   'account_selected': 'Geselecteerd',
   'account_connected': 'Verbonden',
   'account_default_name': 'Standaardaccount',
-  'warp_via_wireguard': 'WARP via WireGuard',
+  'warp_via_wireguard': 'WD via WireGuard',
   'scenario_saving': 'Scenario opslaan…',
   'scenario_discard_title': 'Niet-opgeslagen scenariowijzigingen verwerpen?',
   'scenario_discard_body':
@@ -632,7 +632,7 @@ const kScenarioTr = <String, String>{
   'scenario_empty_hint':
       "Geçerli ağ ayarlarını yeniden kullanılabilir bir senaryo olarak kaydedin.",
   'scenario_name': "Senaryo adı",
-  'scenario_binding': "WARP hesabı",
+  'scenario_binding': "WD hesabı",
   'scenario_follow_account': "Geçerli hesabı kullan",
   'scenario_bound_account': "Bağlı hesap",
   'scenario_use': "Senaryoyu kullan",
@@ -709,7 +709,7 @@ const kScenarioTr = <String, String>{
   'account_selected': 'Seçildi',
   'account_connected': 'Bağlandı',
   'account_default_name': 'Varsayılan hesap',
-  'warp_via_wireguard': 'WireGuard üzerinden WARP',
+  'warp_via_wireguard': 'WireGuard üzerinden WD',
   'scenario_saving': 'Senaryo kaydediliyor…',
   'scenario_discard_title': 'Kaydedilmemiş senaryo değişiklikleri atılsın mı?',
   'scenario_discard_body':
@@ -737,7 +737,7 @@ const kScenarioRu = <String, String>{
   'scenario_empty_hint':
       "Сохраните текущие настройки сети как сценарий для повторного использования.",
   'scenario_name': "Название сценария",
-  'scenario_binding': "Аккаунт WARP",
+  'scenario_binding': "Аккаунт WD",
   'scenario_follow_account': "Использовать текущий аккаунт",
   'scenario_bound_account': "Привязанный аккаунт",
   'scenario_use': "Использовать сценарий",
@@ -817,7 +817,7 @@ const kScenarioRu = <String, String>{
   'account_selected': 'Выбран',
   'account_connected': 'Подключено',
   'account_default_name': 'Аккаунт по умолчанию',
-  'warp_via_wireguard': 'WARP через WireGuard',
+  'warp_via_wireguard': 'WD через WireGuard',
   'scenario_saving': 'Сохранение сценария…',
   'scenario_discard_title': 'Отменить несохранённые изменения сценария?',
   'scenario_discard_body':
@@ -845,7 +845,7 @@ const kScenarioDe = <String, String>{
   'scenario_empty_hint':
       "Aktuelle Netzwerkeinstellungen als wiederverwendbares Szenario speichern.",
   'scenario_name': "Szenarioname",
-  'scenario_binding': "WARP-Konto",
+  'scenario_binding': "WD-Konto",
   'scenario_follow_account': "Aktuelles Konto verwenden",
   'scenario_bound_account': "Zugeordnetes Konto",
   'scenario_use': "Szenario verwenden",
@@ -926,7 +926,7 @@ const kScenarioDe = <String, String>{
   'account_selected': 'Ausgewählt',
   'account_connected': 'Verbunden',
   'account_default_name': 'Standardkonto',
-  'warp_via_wireguard': 'WARP über WireGuard',
+  'warp_via_wireguard': 'WD über WireGuard',
   'scenario_saving': 'Szenario wird gespeichert…',
   'scenario_discard_title': 'Nicht gespeicherte Szenarioänderungen verwerfen?',
   'scenario_discard_body':
@@ -954,7 +954,7 @@ const kScenarioIt = <String, String>{
   'scenario_empty_hint':
       "Salva le impostazioni di rete attuali come scenario riutilizzabile.",
   'scenario_name': "Nome dello scenario",
-  'scenario_binding': "Account WARP",
+  'scenario_binding': "Account WD",
   'scenario_follow_account': "Usa l’account attuale",
   'scenario_bound_account': "Account associato",
   'scenario_use': "Usa scenario",
@@ -1032,7 +1032,7 @@ const kScenarioIt = <String, String>{
   'account_selected': 'Selezionato',
   'account_connected': 'Connesso',
   'account_default_name': 'Account predefinito',
-  'warp_via_wireguard': 'WARP tramite WireGuard',
+  'warp_via_wireguard': 'WD tramite WireGuard',
   'scenario_saving': 'Salvataggio dello scenario…',
   'scenario_discard_title': 'Ignorare le modifiche non salvate dello scenario?',
   'scenario_discard_body':
@@ -1060,7 +1060,7 @@ const kScenarioPl = <String, String>{
   'scenario_empty_hint':
       "Zapisz bieżące ustawienia sieci jako scenariusz do ponownego użycia.",
   'scenario_name': "Nazwa scenariusza",
-  'scenario_binding': "Konto WARP",
+  'scenario_binding': "Konto WD",
   'scenario_follow_account': "Użyj bieżącego konta",
   'scenario_bound_account': "Powiązane konto",
   'scenario_use': "Użyj scenariusza",
@@ -1140,7 +1140,7 @@ const kScenarioPl = <String, String>{
   'account_selected': 'Wybrane',
   'account_connected': 'Połączono',
   'account_default_name': 'Konto domyślne',
-  'warp_via_wireguard': 'WARP przez WireGuard',
+  'warp_via_wireguard': 'WD przez WireGuard',
   'scenario_saving': 'Zapisywanie scenariusza…',
   'scenario_discard_title': 'Odrzucić niezapisane zmiany scenariusza?',
   'scenario_discard_body':

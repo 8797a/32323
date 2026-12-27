@@ -5,11 +5,11 @@ const kProtonId = <String, String>{
       'Proton memerlukan verifikasi manusia yang tidak didukung aplikasi macOS ini. Gunakan akun Proton lain atau impor konfigurasi WireGuard.',
   'empty_login': 'Login untuk menambahkan akun Proton.',
   'fallback_account':
-      'Tidak dapat menghubungi Proton. Pilih akun WARP yang sudah ada dan coba lagi.',
+      'Tidak dapat menghubungi Proton. Pilih akun WD yang sudah ada dan coba lagi.',
   'fallback_failed':
-      'Tidak dapat terhubung melalui WARP. Periksa akun WARP yang dipilih dan jaringan, lalu coba lagi.',
-  'fallback_starting': 'Menghubungkan melalui WARP…',
-  'fallback_active': 'Operasi akun ini menggunakan WARP, termasuk verifikasi.',
+      'Tidak dapat terhubung melalui WD. Periksa akun WD yang dipilih dan jaringan, lalu coba lagi.',
+  'fallback_starting': 'Menghubungkan melalui WD…',
+  'fallback_active': 'Operasi akun ini menggunakan WD, termasuk verifikasi.',
   'connection_api':
       'Permintaan API Proton gagal. Coba lagi atau periksa akun Proton di Proksi berantai.',
   'connection_authentication':

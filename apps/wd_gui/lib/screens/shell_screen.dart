@@ -15,6 +15,7 @@ import '../widgets/section_navigator.dart';
 import '../widgets/tv_input_scope.dart';
 import '../widgets/tv_shell_navigation.dart';
 import '../widgets/wd_logo.dart';
+import 'appearance_screen.dart';
 import 'exit_screen.dart';
 import 'home_screen.dart';
 
@@ -393,10 +394,12 @@ class _ShellScreenState extends State<ShellScreen> {
         final labels = <String>[
           strings.get('nav_home'),
           strings.get('nav_profiles'),
+          strings.get('nav_settings'),
         ];
         final fullLabels = <String>[
           strings.get('home'),
           strings.get('profiles'),
+          strings.get('settings'),
         ];
         final pages = <Widget>[
           // Home subscribes per block, so it takes the controller directly.
@@ -411,6 +414,14 @@ class _ShellScreenState extends State<ShellScreen> {
             onSubpageChanged: _onSubpageChanged(AppSection.profiles),
             onInteractionChanged: _nativeActionAvailabilityChanged,
             builder: (context) => ExitScreen(controller: controller),
+          ),
+          SectionNavigator(
+            key: _sectionNavigators[AppSection.settings],
+            active: section == AppSection.settings,
+            rootName: '/settings',
+            onSubpageChanged: _onSubpageChanged(AppSection.settings),
+            onInteractionChanged: _nativeActionAvailabilityChanged,
+            builder: (context) => AppearanceScreen(controller: controller),
           ),
         ];
         final selected = sections

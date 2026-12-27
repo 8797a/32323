@@ -2,7 +2,7 @@
 const Map<String, String> kFrCatalog = <String, String>{
   'dns_doh_url': 'URL DoH',
   'dns_invalid_doh_url': 'Saisissez une URL HTTPS DNS valide',
-  'zt_mesh_inbound': 'Autoriser les connexions WARP-to-WARP entrantes',
+  'zt_mesh_inbound': 'Autoriser les connexions WD-to-WD entrantes',
   'zt_mesh_hint':
       'Plages IP Mesh par défaut uniquement. La connexion redémarre après application.',
   'zt_mesh_warning':
@@ -13,11 +13,11 @@ const Map<String, String> kFrCatalog = <String, String>{
   'zt_private_requires':
       'Nécessite le VPN, CONNECT-IP et Kill Switch. Le DNS et le DNS du proxy doivent passer par le tunnel. Désactivez le proxy en chaîne.',
   'zt_mesh_status': 'IP de l’appareil · Accès via Cloudflare Mesh non vérifié',
-  'warp_exit_ip': 'Version IP de sortie de WARP',
+  'warp_exit_ip': 'Version IP de sortie de WD',
   'dual_stack': 'Double pile (IPv4 et IPv6)',
   'warp_exit_ip_hint':
-      'Ce choix ne concerne que la sortie WARP. Les préférences du point de terminaison, les connexions directes et la sortie du proxy en chaîne restent inchangées.',
-  'warp_dns_type': 'DNS WARP',
+      'Ce choix ne concerne que la sortie WD. Les préférences du point de terminaison, les connexions directes et la sortie du proxy en chaîne restent inchangées.',
+  'warp_dns_type': 'DNS WD',
   'warp_dns_bootstrap_optional': 'Facultatif',
   'warp_dns_plain': 'DNS classique',
   'warp_dns_unsupported': 'DNS chiffré indisponible',
@@ -26,7 +26,7 @@ const Map<String, String> kFrCatalog = <String, String>{
   'warp_dns_invalid_path': 'Saisissez un chemin valide',
   'warp_dns_invalid_bootstrap': 'Saisissez 1 à 8 adresses IP',
   'warp_dns_ipv4_required':
-      'En mode IPv4 uniquement, WARP exige au moins une adresse DNS IPv4.',
+      'En mode IPv4 uniquement, WD exige au moins une adresse DNS IPv4.',
 
   'disable_quic': "Désactiver QUIC",
   'disable_quic_managed': 'Géré automatiquement par cette connexion',
@@ -115,15 +115,15 @@ const Map<String, String> kFrCatalog = <String, String>{
   'new_profile': 'Ajouter un compte',
   'profile_name': 'Nom du compte',
   'profile_name_too_long': 'Utilisez 64 caractères au maximum.',
-  'configure_identity': 'Configurer le compte WARP',
+  'configure_identity': 'Configurer le compte WD',
   'identity_ready': 'Compte prêt',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Configuration du compte nécessaire',
   'identity_invalid': 'Le compte doit être reconfiguré',
   'identity_setup_failed':
-      'Impossible de configurer le compte WARP. Réessayez.',
-  'use_license_key': "Utiliser une clé de licence WARP",
-  'warp_license_key': "Clé de licence WARP",
+      'Impossible de configurer le compte WD. Réessayez.',
+  'use_license_key': "Utiliser une clé de licence WD",
+  'warp_license_key': "Clé de licence WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Connectez-vous avec un compte d’organisation',
   'zero_trust_team': 'Nom d’équipe de l’organisation',
@@ -133,14 +133,14 @@ const Map<String, String> kFrCatalog = <String, String>{
   'zero_trust_browser_failed':
       'Le navigateur du système n’a pas pu être ouvert.',
   'zero_trust_manual_callback':
-      'Après connexion, revenez à WD. Si le résultat n’arrive pas automatiquement, copiez le lien de la page de connexion servant à ouvrir WARP et collez-le en entier ci-dessous.',
+      'Après connexion, revenez à WD. Si le résultat n’arrive pas automatiquement, copiez le lien de la page de connexion servant à ouvrir WD et collez-le en entier ci-dessous.',
   'zero_trust_callback_received':
       'Connexion reçue. Continuez pour terminer la configuration du compte.',
   'zero_trust_callback': 'Lien de retour après connexion',
   'zero_trust_callback_required':
       'Collez le lien complet de la page de connexion ou rouvrez cette page pour vous reconnecter.',
   'zero_trust_callback_invalid':
-      'Ce lien ne correspond pas à la connexion de cette organisation. Rouvrez la page et copiez le lien complet servant à ouvrir WARP.',
+      'Ce lien ne correspond pas à la connexion de cette organisation. Rouvrez la page et copiez le lien complet servant à ouvrir WD.',
   'zero_trust_paste_clipboard': 'Remplir depuis le presse-papiers',
   'zero_trust_clipboard_empty':
       'Le presse-papiers ne contient aucun lien de retour de connexion.',
@@ -183,7 +183,7 @@ const Map<String, String> kFrCatalog = <String, String>{
   'delete': 'Supprimer',
   'delete_profile': 'Supprimer le compte ?',
   'delete_profile_body':
-      "Supprimer ce compte et ses informations de connexion WARP de cet appareil ? Si une clé de licence est associée, WD tentera aussi de la dissocier.",
+      "Supprimer ce compte et ses informations de connexion WD de cet appareil ? Si une clé de licence est associée, WD tentera aussi de la dissocier.",
   'delete_zero_trust_profile_body':
       'Le compte et ses informations de connexion seront supprimés de cet appareil. Demandez aussi à l’administrateur de retirer l’appareil du tableau de bord Zero Trust de l’organisation.',
   'license_not_applicable': 'Compte d’organisation · Expérimental',
@@ -287,13 +287,13 @@ const Map<String, String> kFrCatalog = <String, String>{
   'update_package_unavailable':
       'Aucun programme d’installation n’est disponible pour cet appareil. Téléchargez-le depuis la page de version.',
   'notice': 'Terminé',
-  'identity': 'Compte WARP',
+  'identity': 'Compte WD',
   'identity_and_license': 'Compte et licence',
   'license_cleanup_pending':
-      'L’ancien enregistrement d’appareil WARP n’a pas encore été supprimé.',
+      'L’ancien enregistrement d’appareil WD n’a pas encore été supprimé.',
   'copy_license': 'Copier la clé de licence',
   'change_license': 'Changer la clé de licence',
-  'unbind_license': 'Revenir à WARP Free',
+  'unbind_license': 'Revenir à WD Free',
   'export_warp_secret': 'Exporter config.json',
   'close': 'Fermer',
   'advanced': 'Paramètres réseau avancés',
@@ -400,15 +400,15 @@ const Map<String, String> kFrCatalog = <String, String>{
   'license': 'Licence',
   'clear_all_data': 'Effacer toutes les données',
   'clear_all_data_help':
-      'Déconnecte et supprime définitivement de cet appareil tous les comptes, informations de connexion WARP, paramètres, caches et diagnostics.',
+      'Déconnecte et supprime définitivement de cet appareil tous les comptes, informations de connexion WD, paramètres, caches et diagnostics.',
   'clear_all_data_confirm':
       'Cette action est irréversible. WD se déconnectera, supprimera tous les comptes et informations de connexion, puis reviendra à la configuration initiale.',
   'clear_all_data_complete':
       'Toutes les données locales WD ont été effacées.',
   'unofficial':
-      'Client non officiel compatible avec les services Cloudflare® WARP®. Ni affilié à Cloudflare, Inc., ni parrainé ou approuvé par cette société.',
+      'Client non officiel compatible avec les services Cloudflare® WD®. Ni affilié à Cloudflare, Inc., ni parrainé ou approuvé par cette société.',
   'trademark_attribution':
-      'Cloudflare et WARP sont des marques commerciales et/ou des marques déposées de Cloudflare, Inc. aux États-Unis et dans d’autres juridictions.',
+      'Cloudflare et WD sont des marques commerciales et/ou des marques déposées de Cloudflare, Inc. aux États-Unis et dans d’autres juridictions.',
   'welcome_title': 'Bienvenue dans WD',
   'setup_progress': 'Étape {current} sur {total}',
   'get_started': 'Commencer',
@@ -419,10 +419,10 @@ const Map<String, String> kFrCatalog = <String, String>{
   'terms_body':
       'WD est un client indépendant. L’utilisation de WARP personnel ou de l’inscription expérimentale Zero Trust reste soumise aux conditions et à la politique de confidentialité de Cloudflare.',
   'terms_accept': 'Je comprends et j’accepte ces conditions.',
-  'identity_title': 'Configurer un compte WARP personnel',
-  'register_new': 'Créer un compte WARP gratuit',
-  'manual_secret': 'Saisir le WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Configurer un compte WD personnel',
+  'register_new': 'Créer un compte WD gratuit',
+  'manual_secret': 'Saisir le WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Afficher le secret',
   'hide_secret': 'Masquer le secret',
   'finish_setup': 'Terminer la configuration',
@@ -613,7 +613,7 @@ const Map<String, String> kFrCatalog = <String, String>{
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 et HTTP/2 ont tous deux échoué',
   'diag_fail_ENDPOINT_PIN_MISMATCH':
       'Clé épinglée du point de terminaison non concordante',
-  'diag_fail_IDENTITY_INVALID': 'Compte WARP non valide',
+  'diag_fail_IDENTITY_INVALID': 'Compte WD non valide',
   'diag_fail_AUTHENTICATION_FAILED': 'Échec de l’authentification',
   'diag_fail_CONFIGURATION_INVALID': 'Configuration non valide',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP refusé',
@@ -648,9 +648,9 @@ const Map<String, String> kFrCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Vérifiez que le Wi-Fi ou le réseau mobile fonctionne sans WD, puis réessayez de vous connecter.',
   'diag_fix_refresh_or_replace_identity':
-      'Dans Comptes, choisissez Configurer le compte WARP. Reconnectez-vous ou créez un compte WARP, puis rétablissez la connexion.',
+      'Dans Comptes, choisissez Configurer le compte WD. Reconnectez-vous ou créez un compte WD, puis rétablissez la connexion.',
   'diag_fix_replace_identity':
-      'Dans Comptes → Configurer le compte WARP, reconnectez-vous ou importez des informations de connexion WARP valides.',
+      'Dans Comptes → Configurer le compte WD, reconnectez-vous ou importez des informations de connexion WD valides.',
   'diag_fix_review_configuration':
       'Dans Paramètres → Paramètres réseau avancés, corrigez les champs signalés puis appliquez les modifications.',
   'diag_fix_restore_platform_state':
@@ -742,7 +742,7 @@ const Map<String, String> kFrCatalog = <String, String>{
   'tunnelEmails': "Adresses e-mail autorisées, séparées par des virgules",
   'tunnelEgress': "Connexion à Cloudflare",
   'tunnelPhysical': "Réseau physique · port 7844",
-  'tunnelWarp': "Via WARP uniquement",
+  'tunnelWarp': "Via WD uniquement",
   'tunnelReview': "Vérifier le partage",
   'tunnelConfirm':
       "Seules les destinations locales approuvées seront accessibles. Les personnes autorisées pourront utiliser ces services.",

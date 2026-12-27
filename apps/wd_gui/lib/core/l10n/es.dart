@@ -2,7 +2,7 @@
 const Map<String, String> kEsCatalog = <String, String>{
   'dns_doh_url': 'URL de DoH',
   'dns_invalid_doh_url': 'Introduce una URL HTTPS de DNS válida',
-  'zt_mesh_inbound': 'Permitir conexiones WARP-to-WARP entrantes',
+  'zt_mesh_inbound': 'Permitir conexiones WD-to-WD entrantes',
   'zt_mesh_hint':
       'Solo rangos IP predeterminados de Mesh. Al aplicar se vuelve a conectar.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kEsCatalog = <String, String>{
       'Requiere VPN, CONNECT-IP y Kill Switch. El DNS y el DNS del proxy deben pasar por el túnel. Desactiva el proxy en cadena.',
   'zt_mesh_status':
       'IP del dispositivo · Acceso por Cloudflare Mesh sin verificar',
-  'warp_exit_ip': 'Versión de IP de salida de WARP',
+  'warp_exit_ip': 'Versión de IP de salida de WD',
   'dual_stack': 'Pila dual (IPv4 e IPv6)',
   'warp_exit_ip_hint':
-      'Solo afecta a la salida de WARP. No cambia las preferencias del endpoint, las conexiones directas ni la salida del proxy en cadena.',
-  'warp_dns_type': 'DNS de WARP',
+      'Solo afecta a la salida de WD. No cambia las preferencias del endpoint, las conexiones directas ni la salida del proxy en cadena.',
+  'warp_dns_type': 'DNS de WD',
   'warp_dns_bootstrap_optional': 'Opcional',
   'warp_dns_plain': 'DNS normal',
   'warp_dns_unsupported': 'DNS cifrado no disponible',
@@ -27,7 +27,7 @@ const Map<String, String> kEsCatalog = <String, String>{
   'warp_dns_invalid_path': 'Introduce una ruta válida',
   'warp_dns_invalid_bootstrap': 'Introduce de 1 a 8 direcciones IP',
   'warp_dns_ipv4_required':
-      'WARP en modo solo IPv4 necesita al menos una dirección DNS IPv4.',
+      'WD en modo solo IPv4 necesita al menos una dirección DNS IPv4.',
 
   'disable_quic': "Desactivar QUIC",
   'disable_quic_managed': 'Esta conexión lo gestiona automáticamente',
@@ -115,15 +115,15 @@ const Map<String, String> kEsCatalog = <String, String>{
   'new_profile': 'Añadir cuenta',
   'profile_name': 'Nombre de la cuenta',
   'profile_name_too_long': 'No uses más de 64 caracteres.',
-  'configure_identity': 'Configurar cuenta WARP',
+  'configure_identity': 'Configurar cuenta WD',
   'identity_ready': 'Cuenta lista',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Configura la cuenta',
   'identity_invalid': 'Es necesario configurar la cuenta de nuevo',
   'identity_setup_failed':
-      'No se pudo configurar la cuenta WARP. Inténtalo de nuevo.',
-  'use_license_key': "Usar una clave de licencia WARP",
-  'warp_license_key': "Clave de licencia WARP",
+      'No se pudo configurar la cuenta WD. Inténtalo de nuevo.',
+  'use_license_key': "Usar una clave de licencia WD",
+  'warp_license_key': "Clave de licencia WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Iniciar sesión con una cuenta de organización',
   'zero_trust_team': 'Nombre de equipo de la organización',
@@ -132,14 +132,14 @@ const Map<String, String> kEsCatalog = <String, String>{
   'zero_trust_open_login': 'Abrir inicio de sesión de la organización',
   'zero_trust_browser_failed': 'No se pudo abrir el navegador del sistema.',
   'zero_trust_manual_callback':
-      'Tras iniciar sesión, vuelve a WD. Si no se recibe el resultado automáticamente, copia el enlace que la página de acceso usa para abrir WARP y pégalo completo abajo.',
+      'Tras iniciar sesión, vuelve a WD. Si no se recibe el resultado automáticamente, copia el enlace que la página de acceso usa para abrir WD y pégalo completo abajo.',
   'zero_trust_callback_received':
       'Inicio de sesión recibido. Continúa para completar la configuración.',
   'zero_trust_callback': 'Enlace de regreso tras iniciar sesión',
   'zero_trust_callback_required':
       'Pega el enlace completo de la página de acceso o vuelve a abrirla e inicia sesión de nuevo.',
   'zero_trust_callback_invalid':
-      'El enlace no corresponde a esta organización. Abre de nuevo la página de acceso y copia el enlace completo para abrir WARP.',
+      'El enlace no corresponde a esta organización. Abre de nuevo la página de acceso y copia el enlace completo para abrir WD.',
   'zero_trust_paste_clipboard': 'Rellenar desde el portapapeles',
   'zero_trust_clipboard_empty':
       'El portapapeles no contiene un enlace de regreso del inicio de sesión.',
@@ -182,7 +182,7 @@ const Map<String, String> kEsCatalog = <String, String>{
   'delete': 'Eliminar',
   'delete_profile': '¿Eliminar cuenta?',
   'delete_profile_body':
-      "¿Eliminar esta cuenta y sus datos de acceso de WARP de este dispositivo? Si hay una clave de licencia vinculada, WD también intentará desvincularla.",
+      "¿Eliminar esta cuenta y sus datos de acceso de WD de este dispositivo? Si hay una clave de licencia vinculada, WD también intentará desvincularla.",
   'delete_zero_trust_profile_body':
       'Se borrarán la cuenta y sus datos de acceso de este dispositivo. Pide al administrador que elimine también el registro del dispositivo en el panel Zero Trust de la organización.',
   'license_not_applicable': 'Cuenta de organización · Experimental',
@@ -285,13 +285,13 @@ const Map<String, String> kEsCatalog = <String, String>{
   'update_package_unavailable':
       'No hay un instalador disponible para este dispositivo. Descárgalo desde la página de la versión.',
   'notice': 'Completado',
-  'identity': 'Cuenta WARP',
+  'identity': 'Cuenta WD',
   'identity_and_license': 'Cuenta y licencia',
   'license_cleanup_pending':
-      'El registro antiguo del dispositivo WARP aún no se ha eliminado.',
+      'El registro antiguo del dispositivo WD aún no se ha eliminado.',
   'copy_license': 'Copiar clave de licencia',
   'change_license': 'Cambiar clave de licencia',
-  'unbind_license': 'Volver a WARP gratuito',
+  'unbind_license': 'Volver a WD gratuito',
   'export_warp_secret': 'Exportar config.json',
   'close': 'Cerrar',
   'advanced': 'Ajustes avanzados de red',
@@ -397,14 +397,14 @@ const Map<String, String> kEsCatalog = <String, String>{
   'license': 'Licencia',
   'clear_all_data': 'Borrar todos los datos',
   'clear_all_data_help':
-      'Desconecta y elimina permanentemente de este dispositivo todas las cuentas, datos de acceso WARP, ajustes, cachés y registros de diagnóstico.',
+      'Desconecta y elimina permanentemente de este dispositivo todas las cuentas, datos de acceso WD, ajustes, cachés y registros de diagnóstico.',
   'clear_all_data_confirm':
       'No se puede deshacer. WD desconectará, borrará todas las cuentas y sus datos de acceso y volverá a la configuración inicial.',
   'clear_all_data_complete': 'Se borraron todos los datos locales de WD.',
   'unofficial':
-      'Cliente no oficial compatible con los servicios Cloudflare® WARP®. No está afiliado, patrocinado ni respaldado por Cloudflare, Inc.',
+      'Cliente no oficial compatible con los servicios Cloudflare® WD®. No está afiliado, patrocinado ni respaldado por Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare y WARP son marcas comerciales y/o marcas registradas de Cloudflare, Inc. en Estados Unidos y otras jurisdicciones.',
+      'Cloudflare y WD son marcas comerciales y/o marcas registradas de Cloudflare, Inc. en Estados Unidos y otras jurisdicciones.',
   'welcome_title': 'Bienvenido a WD',
   'setup_progress': 'Paso de configuración {current} de {total}',
   'get_started': 'Empezar',
@@ -415,10 +415,10 @@ const Map<String, String> kEsCatalog = <String, String>{
   'terms_body':
       'WD es un cliente independiente. El uso de WARP personal o del registro experimental de Zero Trust sigue sujeto a los términos y la política de privacidad de Cloudflare.',
   'terms_accept': 'Entiendo y acepto estas condiciones.',
-  'identity_title': 'Configurar una cuenta WARP personal',
-  'register_new': 'Crear cuenta WARP gratuita',
-  'manual_secret': 'Introducir WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Configurar una cuenta WD personal',
+  'register_new': 'Crear cuenta WD gratuita',
+  'manual_secret': 'Introducir WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Mostrar secreto',
   'hide_secret': 'Ocultar secreto',
   'finish_setup': 'Finalizar configuración',
@@ -607,7 +607,7 @@ const Map<String, String> kEsCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 recibió GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'Fallaron HTTP/3 y HTTP/2',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'El pin de extremo no coincide',
-  'diag_fail_IDENTITY_INVALID': 'Cuenta WARP no válida',
+  'diag_fail_IDENTITY_INVALID': 'Cuenta WD no válida',
   'diag_fail_AUTHENTICATION_FAILED': 'Error de autenticación',
   'diag_fail_CONFIGURATION_INVALID': 'Configuración no válida',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP rechazado',
@@ -646,9 +646,9 @@ const Map<String, String> kEsCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Comprueba que el Wi-Fi o los datos móviles funcionan sin WD e intenta conectar de nuevo.',
   'diag_fix_refresh_or_replace_identity':
-      'En Cuentas, elige Configurar cuenta WARP para esta cuenta. Inicia sesión de nuevo o crea una cuenta WARP y vuelve a conectar.',
+      'En Cuentas, elige Configurar cuenta WD para esta cuenta. Inicia sesión de nuevo o crea una cuenta WD y vuelve a conectar.',
   'diag_fix_replace_identity':
-      'En Cuentas → Configurar cuenta WARP, inicia sesión de nuevo o importa datos de acceso WARP válidos.',
+      'En Cuentas → Configurar cuenta WD, inicia sesión de nuevo o importa datos de acceso WD válidos.',
   'diag_fix_review_configuration':
       'En Ajustes → Ajustes avanzados de red, corrige los campos marcados y aplica los cambios.',
   'diag_fix_restore_platform_state':
@@ -741,7 +741,7 @@ const Map<String, String> kEsCatalog = <String, String>{
   'tunnelEmails': "Correos permitidos, separados por comas",
   'tunnelEgress': "Conexión a Cloudflare",
   'tunnelPhysical': "Red física · puerto 7844",
-  'tunnelWarp': "Solo a través de WARP",
+  'tunnelWarp': "Solo a través de WD",
   'tunnelReview': "Revisar lo que se comparte",
   'tunnelConfirm':
       "Solo se podrá acceder a los destinos locales aprobados. Las personas autorizadas podrán utilizar estos servicios.",

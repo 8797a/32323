@@ -41,13 +41,13 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_read_failed': "The file could not be read.",
     'cfg_err_file_required': "Choose a config.json first.",
     'cfg_err_provider_mismatch':
-        "The file's account type does not match this account. A WARP account and an organization account cannot replace each other.",
+        "The file's account type does not match this account. A WD account and an organization account cannot replace each other.",
     'cfg_scene_library_full':
         "The scene library is full, so the file's endpoint addresses will not be saved as a scene. The account is still imported.",
     'cfg_scene_saved':
         "The file's endpoint addresses were saved as the scene “{scene}”.",
     'identity_provider_change_unsupported':
-        "An account's type cannot be changed. A WARP account and an organization account cannot replace each other.",
+        "An account's type cannot be changed. A WD account and an organization account cannot replace each other.",
   },
   'zh_CN': {
     'cfg_import_title': "导入 config.json",
@@ -74,15 +74,15 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_zero_trust_endpoint':
         "组织账号的 config.json 必须同时包含 endpoint_v4 和 endpoint_v6。",
     'cfg_err_rejected': "Cloudflare 拒绝了此文件中的凭据，该设备可能已被移除。",
-    'cfg_err_exists': "此账号已有可用的 WARP 登录信息，因此未导入该文件。请改为添加新账号。",
+    'cfg_err_exists': "此账号已有可用的 WD 登录信息，因此未导入该文件。请改为添加新账号。",
     'cfg_err_unavailable': "当前版本无法导入 config.json。",
     'cfg_err_picker': "文件选择器不可用，或已经打开。",
     'cfg_err_read_failed': "无法读取该文件。",
     'cfg_err_file_required': "请先选择 config.json。",
-    'cfg_err_provider_mismatch': "文件的账号类型与此账号不一致。WARP 账号与组织账号不能互相替换。",
+    'cfg_err_provider_mismatch': "文件的账号类型与此账号不一致。WD 账号与组织账号不能互相替换。",
     'cfg_scene_library_full': "场景库已满，文件中的端点地址不会保存为场景，账号仍会照常导入。",
     'cfg_scene_saved': "文件中的端点地址已保存为场景“{scene}”。",
-    'identity_provider_change_unsupported': "账号类型无法更改。WARP 账号与组织账号不能互相替换。",
+    'identity_provider_change_unsupported': "账号类型无法更改。WD 账号与组织账号不能互相替换。",
   },
   'zh_TW': {
     'cfg_import_title': "匯入 config.json",
@@ -110,15 +110,15 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_zero_trust_endpoint':
         "組織帳號的 config.json 必須同時包含 endpoint_v4 與 endpoint_v6。",
     'cfg_err_rejected': "Cloudflare 拒絕了此檔案中的憑證，該裝置可能已被移除。",
-    'cfg_err_exists': "此帳號已有可用的 WARP 登入資訊，因此未匯入該檔案。請改為新增帳號。",
+    'cfg_err_exists': "此帳號已有可用的 WD 登入資訊，因此未匯入該檔案。請改為新增帳號。",
     'cfg_err_unavailable': "目前版本無法匯入 config.json。",
     'cfg_err_picker': "檔案選擇器無法使用，或已經開啟。",
     'cfg_err_read_failed': "無法讀取該檔案。",
     'cfg_err_file_required': "請先選擇 config.json。",
-    'cfg_err_provider_mismatch': "檔案的帳號類型與此帳號不一致。WARP 帳號與組織帳號無法互相取代。",
+    'cfg_err_provider_mismatch': "檔案的帳號類型與此帳號不一致。WD 帳號與組織帳號無法互相取代。",
     'cfg_scene_library_full': "情境庫已滿，檔案中的端點位址不會儲存為情境，帳號仍會照常匯入。",
     'cfg_scene_saved': "檔案中的端點位址已儲存為情境「{scene}」。",
-    'identity_provider_change_unsupported': "帳號類型無法變更。WARP 帳號與組織帳號無法互相取代。",
+    'identity_provider_change_unsupported': "帳號類型無法變更。WD 帳號與組織帳號無法互相取代。",
   },
   'zh_HK': {
     'cfg_import_title': "匯入 config.json",
@@ -146,15 +146,15 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_zero_trust_endpoint':
         "組織帳戶的 config.json 必須同時包含 endpoint_v4 與 endpoint_v6。",
     'cfg_err_rejected': "Cloudflare 拒絕了此檔案中的憑證，該裝置可能已被移除。",
-    'cfg_err_exists': "此帳戶已有可用的 WARP 登入資料，因此未匯入該檔案。請改為新增帳戶。",
+    'cfg_err_exists': "此帳戶已有可用的 WD 登入資料，因此未匯入該檔案。請改為新增帳戶。",
     'cfg_err_unavailable': "目前版本無法匯入 config.json。",
     'cfg_err_picker': "檔案選擇器無法使用，或已經開啟。",
     'cfg_err_read_failed': "無法讀取該檔案。",
     'cfg_err_file_required': "請先選擇 config.json。",
-    'cfg_err_provider_mismatch': "檔案的帳戶類型與此帳戶不一致。WARP 帳戶與組織帳戶無法互相取代。",
+    'cfg_err_provider_mismatch': "檔案的帳戶類型與此帳戶不一致。WD 帳戶與組織帳戶無法互相取代。",
     'cfg_scene_library_full': "情境庫已滿，檔案中的端點位址不會儲存為情境，帳戶仍會照常匯入。",
     'cfg_scene_saved': "檔案中的端點位址已儲存為情境「{scene}」。",
-    'identity_provider_change_unsupported': "帳戶類型無法變更。WARP 帳戶與組織帳戶無法互相取代。",
+    'identity_provider_change_unsupported': "帳戶類型無法變更。WD 帳戶與組織帳戶無法互相取代。",
   },
   'ja': {
     'cfg_import_title': "config.json をインポート",
@@ -185,18 +185,18 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
         "組織アカウントの config.json には endpoint_v4 と endpoint_v6 の両方が必要です。",
     'cfg_err_rejected': "このファイルの認証情報は Cloudflare に拒否されました。端末が削除された可能性があります。",
     'cfg_err_exists':
-        "このアカウントにはすでに有効な WARP ログイン情報があるため、ファイルをインポートしませんでした。代わりに新しいアカウントを追加してください。",
+        "このアカウントにはすでに有効な WD ログイン情報があるため、ファイルをインポートしませんでした。代わりに新しいアカウントを追加してください。",
     'cfg_err_unavailable': "このバージョンでは config.json をインポートできません。",
     'cfg_err_picker': "ファイルピッカーを使用できないか、すでに開いています。",
     'cfg_err_read_failed': "ファイルを読み取れませんでした。",
     'cfg_err_file_required': "先に config.json を選択してください。",
     'cfg_err_provider_mismatch':
-        "ファイルのアカウント種別がこのアカウントと一致しません。WARP アカウントと組織アカウントは互いに置き換えられません。",
+        "ファイルのアカウント種別がこのアカウントと一致しません。WD アカウントと組織アカウントは互いに置き換えられません。",
     'cfg_scene_library_full':
         "シーンライブラリがいっぱいのため、ファイルのエンドポイントアドレスはシーンとして保存されません。アカウントは通常どおりインポートされます。",
     'cfg_scene_saved': "ファイルのエンドポイントアドレスをシーン「{scene}」として保存しました。",
     'identity_provider_change_unsupported':
-        "アカウントの種別は変更できません。WARP アカウントと組織アカウントは互いに置き換えられません。",
+        "アカウントの種別は変更できません。WD アカウントと組織アカウントは互いに置き換えられません。",
   },
   'ko': {
     'cfg_import_title': "config.json 가져오기",
@@ -227,18 +227,18 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
         "조직 계정의 config.json에는 endpoint_v4와 endpoint_v6가 모두 있어야 합니다.",
     'cfg_err_rejected': "Cloudflare가 이 파일의 자격 증명을 거부했습니다. 기기가 제거되었을 수 있습니다.",
     'cfg_err_exists':
-        "이 계정에는 이미 사용 가능한 WARP 로그인 정보가 있어 파일을 가져오지 않았습니다. 대신 새 계정을 추가하세요.",
+        "이 계정에는 이미 사용 가능한 WD 로그인 정보가 있어 파일을 가져오지 않았습니다. 대신 새 계정을 추가하세요.",
     'cfg_err_unavailable': "이 버전에서는 config.json을 가져올 수 없습니다.",
     'cfg_err_picker': "파일 선택기를 사용할 수 없거나 이미 열려 있습니다.",
     'cfg_err_read_failed': "파일을 읽을 수 없습니다.",
     'cfg_err_file_required': "먼저 config.json을 선택하세요.",
     'cfg_err_provider_mismatch':
-        "파일의 계정 유형이 이 계정과 일치하지 않습니다. WARP 계정과 조직 계정은 서로 바꿀 수 없습니다.",
+        "파일의 계정 유형이 이 계정과 일치하지 않습니다. WD 계정과 조직 계정은 서로 바꿀 수 없습니다.",
     'cfg_scene_library_full':
         "시나리오 라이브러리가 가득 차서 파일의 엔드포인트 주소는 시나리오로 저장되지 않습니다. 계정은 그대로 가져옵니다.",
     'cfg_scene_saved': "파일의 엔드포인트 주소를 시나리오 “{scene}”(으)로 저장했습니다.",
     'identity_provider_change_unsupported':
-        "계정 유형은 변경할 수 없습니다. WARP 계정과 조직 계정은 서로 바꿀 수 없습니다.",
+        "계정 유형은 변경할 수 없습니다. WD 계정과 조직 계정은 서로 바꿀 수 없습니다.",
   },
   'es': {
     'cfg_import_title': "Importar config.json",
@@ -273,20 +273,20 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare rechazó las credenciales de este archivo. Puede que el dispositivo se haya eliminado.",
     'cfg_err_exists':
-        "Esta cuenta ya tiene datos de acceso de WARP válidos, así que no se importó el archivo. Añade una cuenta nueva.",
+        "Esta cuenta ya tiene datos de acceso de WD válidos, así que no se importó el archivo. Añade una cuenta nueva.",
     'cfg_err_unavailable': "Esta versión no puede importar un config.json.",
     'cfg_err_picker':
         "El selector de archivos no está disponible o ya está abierto.",
     'cfg_err_read_failed': "No se pudo leer el archivo.",
     'cfg_err_file_required': "Elige primero un config.json.",
     'cfg_err_provider_mismatch':
-        "El tipo de cuenta del archivo no coincide con esta cuenta. Una cuenta WARP y una de organización no pueden sustituirse entre sí.",
+        "El tipo de cuenta del archivo no coincide con esta cuenta. Una cuenta WD y una de organización no pueden sustituirse entre sí.",
     'cfg_scene_library_full':
         "La biblioteca de escenarios está llena, así que las direcciones de endpoint del archivo no se guardarán como escenario. La cuenta se importa igualmente.",
     'cfg_scene_saved':
         "Las direcciones de endpoint del archivo se guardaron como el escenario «{scene}».",
     'identity_provider_change_unsupported':
-        "No se puede cambiar el tipo de una cuenta. Una cuenta WARP y una de organización no pueden sustituirse entre sí.",
+        "No se puede cambiar el tipo de una cuenta. Una cuenta WD y una de organización no pueden sustituirse entre sí.",
   },
   'pt': {
     'cfg_import_title': "Importar config.json",
@@ -321,20 +321,20 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "A Cloudflare rejeitou as credenciais deste arquivo. O dispositivo pode ter sido removido.",
     'cfg_err_exists':
-        "Esta conta já tem dados de login WARP válidos, então o arquivo não foi importado. Adicione uma nova conta.",
+        "Esta conta já tem dados de login WD válidos, então o arquivo não foi importado. Adicione uma nova conta.",
     'cfg_err_unavailable': "Esta versão não consegue importar um config.json.",
     'cfg_err_picker':
         "O seletor de arquivos está indisponível ou já está aberto.",
     'cfg_err_read_failed': "Não foi possível ler o arquivo.",
     'cfg_err_file_required': "Escolha primeiro um config.json.",
     'cfg_err_provider_mismatch':
-        "O tipo de conta do arquivo não corresponde a esta conta. Uma conta WARP e uma conta de organização não podem substituir uma à outra.",
+        "O tipo de conta do arquivo não corresponde a esta conta. Uma conta WD e uma conta de organização não podem substituir uma à outra.",
     'cfg_scene_library_full':
         "A biblioteca de cenários está cheia, então os endereços de endpoint do arquivo não serão salvos como cenário. A conta é importada normalmente.",
     'cfg_scene_saved':
         "Os endereços de endpoint do arquivo foram salvos como o cenário “{scene}”.",
     'identity_provider_change_unsupported':
-        "Não é possível alterar o tipo de uma conta. Uma conta WARP e uma conta de organização não podem substituir uma à outra.",
+        "Não é possível alterar o tipo de uma conta. Uma conta WD e uma conta de organização não podem substituir uma à outra.",
   },
   'fr': {
     'cfg_import_title': "Importer config.json",
@@ -370,20 +370,20 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare a rejeté les identifiants de ce fichier. L’appareil a peut-être été supprimé.",
     'cfg_err_exists':
-        "Ce compte a déjà des informations de connexion WARP valides : le fichier n’a pas été importé. Ajoutez plutôt un nouveau compte.",
+        "Ce compte a déjà des informations de connexion WD valides : le fichier n’a pas été importé. Ajoutez plutôt un nouveau compte.",
     'cfg_err_unavailable': "Cette version ne peut pas importer de config.json.",
     'cfg_err_picker':
         "Le sélecteur de fichiers est indisponible ou déjà ouvert.",
     'cfg_err_read_failed': "Impossible de lire le fichier.",
     'cfg_err_file_required': "Choisissez d’abord un config.json.",
     'cfg_err_provider_mismatch':
-        "Le type de compte du fichier ne correspond pas à ce compte. Un compte WARP et un compte d’organisation ne peuvent pas se remplacer.",
+        "Le type de compte du fichier ne correspond pas à ce compte. Un compte WD et un compte d’organisation ne peuvent pas se remplacer.",
     'cfg_scene_library_full':
         "La bibliothèque de scénarios est pleine : les adresses de point de terminaison du fichier ne seront pas enregistrées comme scénario. Le compte est tout de même importé.",
     'cfg_scene_saved':
         "Les adresses de point de terminaison du fichier ont été enregistrées dans le scénario « {scene} ».",
     'identity_provider_change_unsupported':
-        "Le type d’un compte ne peut pas être modifié. Un compte WARP et un compte d’organisation ne peuvent pas se remplacer.",
+        "Le type d’un compte ne peut pas être modifié. Un compte WD et un compte d’organisation ne peuvent pas se remplacer.",
   },
   'nl': {
     'cfg_import_title': "config.json importeren",
@@ -418,19 +418,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare heeft de inloggegevens in dit bestand geweigerd. Het apparaat is mogelijk verwijderd.",
     'cfg_err_exists':
-        "Dit account heeft al werkende WARP-aanmeldgegevens, dus het bestand is niet geïmporteerd. Voeg in plaats daarvan een nieuw account toe.",
+        "Dit account heeft al werkende WD-aanmeldgegevens, dus het bestand is niet geïmporteerd. Voeg in plaats daarvan een nieuw account toe.",
     'cfg_err_unavailable': "Deze versie kan geen config.json importeren.",
     'cfg_err_picker': "De bestandskiezer is niet beschikbaar of staat al open.",
     'cfg_err_read_failed': "Het bestand kon niet worden gelezen.",
     'cfg_err_file_required': "Kies eerst een config.json.",
     'cfg_err_provider_mismatch':
-        "Het accounttype in het bestand komt niet overeen met dit account. Een WARP-account en een organisatieaccount kunnen elkaar niet vervangen.",
+        "Het accounttype in het bestand komt niet overeen met dit account. Een WD-account en een organisatieaccount kunnen elkaar niet vervangen.",
     'cfg_scene_library_full':
         "De scenariobibliotheek is vol, dus de eindpuntadressen uit het bestand worden niet als scenario opgeslagen. Het account wordt wel geïmporteerd.",
     'cfg_scene_saved':
         "De eindpuntadressen uit het bestand zijn opgeslagen als scenario ‘{scene}’.",
     'identity_provider_change_unsupported':
-        "Het type van een account kan niet worden gewijzigd. Een WARP-account en een organisatieaccount kunnen elkaar niet vervangen.",
+        "Het type van een account kan niet worden gewijzigd. Een WD-account en een organisatieaccount kunnen elkaar niet vervangen.",
   },
   'tr': {
     'cfg_import_title': "config.json içe aktar",
@@ -463,19 +463,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare bu dosyadaki kimlik bilgilerini reddetti. Cihaz kaldırılmış olabilir.",
     'cfg_err_exists':
-        "Bu hesabın zaten çalışan WARP oturum açma bilgileri var, bu yüzden dosya içe aktarılmadı. Bunun yerine yeni bir hesap ekleyin.",
+        "Bu hesabın zaten çalışan WD oturum açma bilgileri var, bu yüzden dosya içe aktarılmadı. Bunun yerine yeni bir hesap ekleyin.",
     'cfg_err_unavailable': "Bu sürüm config.json içe aktaramaz.",
     'cfg_err_picker': "Dosya seçici kullanılamıyor veya zaten açık.",
     'cfg_err_read_failed': "Dosya okunamadı.",
     'cfg_err_file_required': "Önce bir config.json seçin.",
     'cfg_err_provider_mismatch':
-        "Dosyadaki hesap türü bu hesapla eşleşmiyor. Bir WARP hesabı ile bir kuruluş hesabı birbirinin yerini alamaz.",
+        "Dosyadaki hesap türü bu hesapla eşleşmiyor. Bir WD hesabı ile bir kuruluş hesabı birbirinin yerini alamaz.",
     'cfg_scene_library_full':
         "Senaryo kitaplığı dolu olduğundan dosyadaki uç nokta adresleri senaryo olarak kaydedilmeyecek. Hesap yine de içe aktarılır.",
     'cfg_scene_saved':
         "Dosyadaki uç nokta adresleri “{scene}” senaryosu olarak kaydedildi.",
     'identity_provider_change_unsupported':
-        "Bir hesabın türü değiştirilemez. Bir WARP hesabı ile bir kuruluş hesabı birbirinin yerini alamaz.",
+        "Bir hesabın türü değiştirilemez. Bir WD hesabı ile bir kuruluş hesabı birbirinin yerini alamaz.",
   },
   'ru': {
     'cfg_import_title': "Импорт config.json",
@@ -509,19 +509,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare отклонил учётные данные из этого файла. Возможно, устройство было удалено.",
     'cfg_err_exists':
-        "У этого аккаунта уже есть рабочие данные входа WARP, поэтому файл не импортирован. Добавьте новый аккаунт.",
+        "У этого аккаунта уже есть рабочие данные входа WD, поэтому файл не импортирован. Добавьте новый аккаунт.",
     'cfg_err_unavailable': "Эта версия не может импортировать config.json.",
     'cfg_err_picker': "Выбор файла недоступен или уже открыт.",
     'cfg_err_read_failed': "Не удалось прочитать файл.",
     'cfg_err_file_required': "Сначала выберите config.json.",
     'cfg_err_provider_mismatch':
-        "Тип аккаунта в файле не совпадает с этим аккаунтом. Аккаунт WARP и аккаунт организации нельзя заменять друг другом.",
+        "Тип аккаунта в файле не совпадает с этим аккаунтом. Аккаунт WD и аккаунт организации нельзя заменять друг другом.",
     'cfg_scene_library_full':
         "Библиотека сценариев заполнена, поэтому адреса конечных точек из файла не будут сохранены как сценарий. Аккаунт всё равно будет импортирован.",
     'cfg_scene_saved':
         "Адреса конечных точек из файла сохранены как сценарий «{scene}».",
     'identity_provider_change_unsupported':
-        "Тип аккаунта изменить нельзя. Аккаунт WARP и аккаунт организации нельзя заменять друг другом.",
+        "Тип аккаунта изменить нельзя. Аккаунт WD и аккаунт организации нельзя заменять друг другом.",
   },
   'fa': {
     'cfg_import_title': "درون‌ریزی config.json",
@@ -555,19 +555,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare اطلاعات اعتباری این فایل را رد کرد. ممکن است دستگاه حذف شده باشد.",
     'cfg_err_exists':
-        "این حساب از قبل اطلاعات ورود WARP کارآمد دارد؛ بنابراین فایل درون‌ریزی نشد. به‌جای آن یک حساب جدید اضافه کنید.",
+        "این حساب از قبل اطلاعات ورود WD کارآمد دارد؛ بنابراین فایل درون‌ریزی نشد. به‌جای آن یک حساب جدید اضافه کنید.",
     'cfg_err_unavailable': "این نسخه نمی‌تواند config.json را درون‌ریزی کند.",
     'cfg_err_picker': "انتخابگر فایل در دسترس نیست یا از قبل باز است.",
     'cfg_err_read_failed': "خواندن فایل ممکن نشد.",
     'cfg_err_file_required': "ابتدا یک config.json انتخاب کنید.",
     'cfg_err_provider_mismatch':
-        "نوع حساب در فایل با این حساب مطابقت ندارد. حساب WARP و حساب سازمانی جایگزین یکدیگر نمی‌شوند.",
+        "نوع حساب در فایل با این حساب مطابقت ندارد. حساب WD و حساب سازمانی جایگزین یکدیگر نمی‌شوند.",
     'cfg_scene_library_full':
         "کتابخانهٔ سناریوها پر است، بنابراین نشانی‌های نقطهٔ پایانی فایل به‌صورت سناریو ذخیره نمی‌شوند. حساب همچنان درون‌ریزی می‌شود.",
     'cfg_scene_saved':
         "نشانی‌های نقطهٔ پایانی فایل به‌صورت سناریوی «{scene}» ذخیره شد.",
     'identity_provider_change_unsupported':
-        "نوع حساب قابل تغییر نیست. حساب WARP و حساب سازمانی جایگزین یکدیگر نمی‌شوند.",
+        "نوع حساب قابل تغییر نیست. حساب WD و حساب سازمانی جایگزین یکدیگر نمی‌شوند.",
   },
   'ar': {
     'cfg_import_title': "استيراد config.json",
@@ -600,18 +600,18 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "رفضت Cloudflare بيانات الاعتماد في هذا الملف. ربما أُزيل الجهاز.",
     'cfg_err_exists':
-        "لدى هذا الحساب معلومات دخول WARP صالحة بالفعل، لذا لم يُستورد الملف. أضف حسابًا جديدًا بدلًا من ذلك.",
+        "لدى هذا الحساب معلومات دخول WD صالحة بالفعل، لذا لم يُستورد الملف. أضف حسابًا جديدًا بدلًا من ذلك.",
     'cfg_err_unavailable': "لا يمكن لهذا الإصدار استيراد config.json.",
     'cfg_err_picker': "أداة اختيار الملفات غير متاحة أو مفتوحة بالفعل.",
     'cfg_err_read_failed': "تعذّرت قراءة الملف.",
     'cfg_err_file_required': "اختر ملف config.json أولًا.",
     'cfg_err_provider_mismatch':
-        "نوع الحساب في الملف لا يطابق هذا الحساب. لا يمكن لحساب WARP وحساب مؤسسي أن يحل أحدهما محل الآخر.",
+        "نوع الحساب في الملف لا يطابق هذا الحساب. لا يمكن لحساب WD وحساب مؤسسي أن يحل أحدهما محل الآخر.",
     'cfg_scene_library_full':
         "مكتبة المشاهد ممتلئة، لذا لن تُحفَظ عناوين نقطة النهاية من الملف كمشهد. سيُستورَد الحساب كالمعتاد.",
     'cfg_scene_saved': "حُفظت عناوين نقطة النهاية من الملف كمشهد «{scene}».",
     'identity_provider_change_unsupported':
-        "لا يمكن تغيير نوع الحساب. لا يمكن لحساب WARP وحساب مؤسسي أن يحل أحدهما محل الآخر.",
+        "لا يمكن تغيير نوع الحساب. لا يمكن لحساب WD وحساب مؤسسي أن يحل أحدهما محل الآخر.",
   },
   'de': {
     'cfg_import_title': "config.json importieren",
@@ -646,20 +646,20 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare hat die Zugangsdaten in dieser Datei abgelehnt. Das Gerät wurde möglicherweise entfernt.",
     'cfg_err_exists':
-        "Dieses Konto hat bereits funktionierende WARP-Anmeldedaten, daher wurde die Datei nicht importiert. Füge stattdessen ein neues Konto hinzu.",
+        "Dieses Konto hat bereits funktionierende WD-Anmeldedaten, daher wurde die Datei nicht importiert. Füge stattdessen ein neues Konto hinzu.",
     'cfg_err_unavailable': "Diese Version kann keine config.json importieren.",
     'cfg_err_picker':
         "Die Dateiauswahl ist nicht verfügbar oder bereits geöffnet.",
     'cfg_err_read_failed': "Die Datei konnte nicht gelesen werden.",
     'cfg_err_file_required': "Wähle zuerst eine config.json aus.",
     'cfg_err_provider_mismatch':
-        "Der Kontotyp der Datei passt nicht zu diesem Konto. Ein WARP-Konto und ein Organisationskonto können einander nicht ersetzen.",
+        "Der Kontotyp der Datei passt nicht zu diesem Konto. Ein WD-Konto und ein Organisationskonto können einander nicht ersetzen.",
     'cfg_scene_library_full':
         "Die Szenariobibliothek ist voll, daher werden die Endpunktadressen der Datei nicht als Szenario gespeichert. Das Konto wird trotzdem importiert.",
     'cfg_scene_saved':
         "Die Endpunktadressen der Datei wurden als Szenario „{scene}“ gespeichert.",
     'identity_provider_change_unsupported':
-        "Der Typ eines Kontos lässt sich nicht ändern. Ein WARP-Konto und ein Organisationskonto können einander nicht ersetzen.",
+        "Der Typ eines Kontos lässt sich nicht ändern. Ein WD-Konto und ein Organisationskonto können einander nicht ersetzen.",
   },
   'id': {
     'cfg_import_title': "Impor config.json",
@@ -693,19 +693,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare menolak kredensial di berkas ini. Perangkat mungkin sudah dihapus.",
     'cfg_err_exists':
-        "Akun ini sudah memiliki informasi masuk WARP yang berfungsi, jadi berkas tidak diimpor. Tambahkan akun baru.",
+        "Akun ini sudah memiliki informasi masuk WD yang berfungsi, jadi berkas tidak diimpor. Tambahkan akun baru.",
     'cfg_err_unavailable': "Versi ini tidak dapat mengimpor config.json.",
     'cfg_err_picker': "Pemilih berkas tidak tersedia atau sudah terbuka.",
     'cfg_err_read_failed': "Berkas tidak dapat dibaca.",
     'cfg_err_file_required': "Pilih config.json terlebih dahulu.",
     'cfg_err_provider_mismatch':
-        "Jenis akun di berkas tidak cocok dengan akun ini. Akun WARP dan akun organisasi tidak dapat saling menggantikan.",
+        "Jenis akun di berkas tidak cocok dengan akun ini. Akun WD dan akun organisasi tidak dapat saling menggantikan.",
     'cfg_scene_library_full':
         "Pustaka skenario sudah penuh, jadi alamat endpoint dari berkas tidak akan disimpan sebagai skenario. Akun tetap diimpor.",
     'cfg_scene_saved':
         "Alamat endpoint dari berkas disimpan sebagai skenario “{scene}”.",
     'identity_provider_change_unsupported':
-        "Jenis akun tidak dapat diubah. Akun WARP dan akun organisasi tidak dapat saling menggantikan.",
+        "Jenis akun tidak dapat diubah. Akun WD dan akun organisasi tidak dapat saling menggantikan.",
   },
   'it': {
     'cfg_import_title': "Importa config.json",
@@ -740,19 +740,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare ha rifiutato le credenziali di questo file. Il dispositivo potrebbe essere stato rimosso.",
     'cfg_err_exists':
-        "Questo account ha già dati di accesso WARP funzionanti, quindi il file non è stato importato. Aggiungi invece un nuovo account.",
+        "Questo account ha già dati di accesso WD funzionanti, quindi il file non è stato importato. Aggiungi invece un nuovo account.",
     'cfg_err_unavailable': "Questa versione non può importare un config.json.",
     'cfg_err_picker': "Il selettore di file non è disponibile o è già aperto.",
     'cfg_err_read_failed': "Impossibile leggere il file.",
     'cfg_err_file_required': "Scegli prima un config.json.",
     'cfg_err_provider_mismatch':
-        "Il tipo di account nel file non corrisponde a questo account. Un account WARP e un account dell’organizzazione non possono sostituirsi a vicenda.",
+        "Il tipo di account nel file non corrisponde a questo account. Un account WD e un account dell’organizzazione non possono sostituirsi a vicenda.",
     'cfg_scene_library_full':
         "La libreria degli scenari è piena, quindi gli indirizzi endpoint del file non verranno salvati come scenario. L’account viene comunque importato.",
     'cfg_scene_saved':
         "Gli indirizzi endpoint del file sono stati salvati come scenario «{scene}».",
     'identity_provider_change_unsupported':
-        "Il tipo di un account non può essere modificato. Un account WARP e un account dell’organizzazione non possono sostituirsi a vicenda.",
+        "Il tipo di un account non può essere modificato. Un account WD e un account dell’organizzazione non possono sostituirsi a vicenda.",
   },
   'pl': {
     'cfg_import_title': "Importuj config.json",
@@ -786,19 +786,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare odrzucił dane uwierzytelniające z tego pliku. Urządzenie mogło zostać usunięte.",
     'cfg_err_exists':
-        "To konto ma już działające dane logowania WARP, więc nie zaimportowano pliku. Dodaj zamiast tego nowe konto.",
+        "To konto ma już działające dane logowania WD, więc nie zaimportowano pliku. Dodaj zamiast tego nowe konto.",
     'cfg_err_unavailable': "Ta wersja nie może zaimportować pliku config.json.",
     'cfg_err_picker': "Wybór pliku jest niedostępny lub już otwarty.",
     'cfg_err_read_failed': "Nie udało się odczytać pliku.",
     'cfg_err_file_required': "Najpierw wybierz plik config.json.",
     'cfg_err_provider_mismatch':
-        "Typ konta w pliku nie pasuje do tego konta. Konto WARP i konto organizacji nie mogą się nawzajem zastępować.",
+        "Typ konta w pliku nie pasuje do tego konta. Konto WD i konto organizacji nie mogą się nawzajem zastępować.",
     'cfg_scene_library_full':
         "Biblioteka scenariuszy jest pełna, więc adresy punktów końcowych z pliku nie zostaną zapisane jako scenariusz. Konto zostanie zaimportowane mimo to.",
     'cfg_scene_saved':
         "Adresy punktów końcowych z pliku zapisano jako scenariusz „{scene}”.",
     'identity_provider_change_unsupported':
-        "Typu konta nie można zmienić. Konto WARP i konto organizacji nie mogą się nawzajem zastępować.",
+        "Typu konta nie można zmienić. Konto WD i konto organizacji nie mogą się nawzajem zastępować.",
   },
   'th': {
     'cfg_import_title': "นำเข้า config.json",
@@ -830,18 +830,18 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare ปฏิเสธข้อมูลรับรองในไฟล์นี้ อุปกรณ์อาจถูกลบไปแล้ว",
     'cfg_err_exists':
-        "บัญชีนี้มีข้อมูลเข้าสู่ระบบ WARP ที่ใช้งานได้อยู่แล้ว จึงไม่ได้นำเข้าไฟล์ โปรดเพิ่มบัญชีใหม่แทน",
+        "บัญชีนี้มีข้อมูลเข้าสู่ระบบ WD ที่ใช้งานได้อยู่แล้ว จึงไม่ได้นำเข้าไฟล์ โปรดเพิ่มบัญชีใหม่แทน",
     'cfg_err_unavailable': "เวอร์ชันนี้นำเข้า config.json ไม่ได้",
     'cfg_err_picker': "ตัวเลือกไฟล์ใช้งานไม่ได้หรือเปิดอยู่แล้ว",
     'cfg_err_read_failed': "อ่านไฟล์ไม่ได้",
     'cfg_err_file_required': "โปรดเลือก config.json ก่อน",
     'cfg_err_provider_mismatch':
-        "ประเภทบัญชีในไฟล์ไม่ตรงกับบัญชีนี้ บัญชี WARP และบัญชีองค์กรไม่สามารถแทนที่กันได้",
+        "ประเภทบัญชีในไฟล์ไม่ตรงกับบัญชีนี้ บัญชี WD และบัญชีองค์กรไม่สามารถแทนที่กันได้",
     'cfg_scene_library_full':
         "คลังสถานการณ์เต็มแล้ว ที่อยู่ปลายทางในไฟล์จึงจะไม่ถูกบันทึกเป็นสถานการณ์ แต่บัญชียังคงถูกนำเข้าตามปกติ",
     'cfg_scene_saved': "บันทึกที่อยู่ปลายทางในไฟล์เป็นสถานการณ์ “{scene}” แล้ว",
     'identity_provider_change_unsupported':
-        "ไม่สามารถเปลี่ยนประเภทบัญชีได้ บัญชี WARP และบัญชีองค์กรไม่สามารถแทนที่กันได้",
+        "ไม่สามารถเปลี่ยนประเภทบัญชีได้ บัญชี WD และบัญชีองค์กรไม่สามารถแทนที่กันได้",
   },
   'uk': {
     'cfg_import_title': "Імпорт config.json",
@@ -875,19 +875,19 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare відхилив облікові дані з цього файлу. Можливо, пристрій було видалено.",
     'cfg_err_exists':
-        "Цей обліковий запис уже має робочі дані входу WARP, тому файл не імпортовано. Додайте новий обліковий запис.",
+        "Цей обліковий запис уже має робочі дані входу WD, тому файл не імпортовано. Додайте новий обліковий запис.",
     'cfg_err_unavailable': "Ця версія не може імпортувати config.json.",
     'cfg_err_picker': "Вибір файлу недоступний або вже відкритий.",
     'cfg_err_read_failed': "Не вдалося прочитати файл.",
     'cfg_err_file_required': "Спершу виберіть config.json.",
     'cfg_err_provider_mismatch':
-        "Тип облікового запису у файлі не збігається з цим обліковим записом. Обліковий запис WARP і обліковий запис організації не можуть замінювати один одного.",
+        "Тип облікового запису у файлі не збігається з цим обліковим записом. Обліковий запис WD і обліковий запис організації не можуть замінювати один одного.",
     'cfg_scene_library_full':
         "Бібліотека сценаріїв заповнена, тому адреси кінцевих точок із файлу не буде збережено як сценарій. Обліковий запис усе одно буде імпортовано.",
     'cfg_scene_saved':
         "Адреси кінцевих точок із файлу збережено як сценарій «{scene}».",
     'identity_provider_change_unsupported':
-        "Тип облікового запису змінити не можна. Обліковий запис WARP і обліковий запис організації не можуть замінювати один одного.",
+        "Тип облікового запису змінити не можна. Обліковий запис WD і обліковий запис організації не можуть замінювати один одного.",
   },
   'vi': {
     'cfg_import_title': "Nhập config.json",
@@ -920,18 +920,18 @@ const kConfigTransferCatalogs = <String, Map<String, String>>{
     'cfg_err_rejected':
         "Cloudflare đã từ chối thông tin xác thực trong tệp này. Thiết bị có thể đã bị gỡ.",
     'cfg_err_exists':
-        "Tài khoản này đã có thông tin đăng nhập WARP hoạt động, nên tệp không được nhập. Hãy thêm tài khoản mới.",
+        "Tài khoản này đã có thông tin đăng nhập WD hoạt động, nên tệp không được nhập. Hãy thêm tài khoản mới.",
     'cfg_err_unavailable': "Phiên bản này không thể nhập config.json.",
     'cfg_err_picker': "Bộ chọn tệp không khả dụng hoặc đã mở.",
     'cfg_err_read_failed': "Không thể đọc tệp.",
     'cfg_err_file_required': "Hãy chọn config.json trước.",
     'cfg_err_provider_mismatch':
-        "Loại tài khoản trong tệp không khớp với tài khoản này. Tài khoản WARP và tài khoản tổ chức không thể thay thế nhau.",
+        "Loại tài khoản trong tệp không khớp với tài khoản này. Tài khoản WD và tài khoản tổ chức không thể thay thế nhau.",
     'cfg_scene_library_full':
         "Thư viện kịch bản đã đầy nên các địa chỉ điểm cuối trong tệp sẽ không được lưu thành kịch bản. Tài khoản vẫn được nhập như thường.",
     'cfg_scene_saved':
         "Đã lưu các địa chỉ điểm cuối trong tệp thành kịch bản “{scene}”.",
     'identity_provider_change_unsupported':
-        "Không thể thay đổi loại tài khoản. Tài khoản WARP và tài khoản tổ chức không thể thay thế nhau.",
+        "Không thể thay đổi loại tài khoản. Tài khoản WD và tài khoản tổ chức không thể thay thế nhau.",
   },
 };

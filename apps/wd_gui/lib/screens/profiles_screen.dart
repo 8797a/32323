@@ -1077,7 +1077,7 @@ String _accountIdentityLabel(ProfileIdentityStatus status, AppStrings strings) {
     return 'Zero Trust';
   }
   if (status.licenseState == LicenseState.warpPlus) {
-    return 'WARP+';
+    return 'WD+';
   }
   return strings.get('warp_free');
 }

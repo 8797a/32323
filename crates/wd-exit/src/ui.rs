@@ -728,7 +728,7 @@ impl App {
         let selected = |code: &str| matches!(saved, Some(Choice::Region(c)) if c == code);
         let mut list = |ui: &mut egui::Ui, items: &[(String, u32)]| {
             grid(ui, items, |ui, width, (code, n)| {
-                let detail = format!("{n} 个辅助节点");
+                let detail = format!("{n} 个 IP");
                 if tile(ui, width, enabled, Some(code.as_str()), &label(code), &detail, selected(code)) {
                     picked = Some(Choice::Region(code.clone()));
                 }
@@ -810,7 +810,7 @@ impl App {
             section(ui, "国家和地区");
             grid(ui, &counts, |ui, width, (code, n)| {
                 let selected = matches!(saved, Some(Choice::ChainCountry(c)) if c == code);
-                let detail = format!("{n} 个节点");
+                let detail = format!("{n} 个 IP");
                 if tile(ui, width, enabled, Some(code.as_str()), &label(code), &detail, selected) {
                     picked = Some(Choice::ChainCountry(code.clone()));
                 }

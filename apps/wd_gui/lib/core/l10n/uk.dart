@@ -2,7 +2,7 @@
 const Map<String, String> kUkCatalog = <String, String>{
   'dns_doh_url': 'URL DoH',
   'dns_invalid_doh_url': 'Введіть коректну HTTPS-адресу DNS',
-  'zt_mesh_inbound': 'Дозволити вхідні з’єднання WARP-to-WARP',
+  'zt_mesh_inbound': 'Дозволити вхідні з’єднання WD-to-WD',
   'zt_mesh_hint':
       'Лише стандартні діапазони IP Mesh. Після застосування з’єднання перезапуститься.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kUkCatalog = <String, String>{
       'Потрібні VPN, CONNECT-IP і Kill Switch. DNS і DNS проксі мають працювати через тунель. Вимкніть ланцюговий проксі.',
   'zt_mesh_status':
       'IP пристрою · Доступність через Cloudflare Mesh не перевірено',
-  'warp_exit_ip': 'Версія IP на виході WARP',
+  'warp_exit_ip': 'Версія IP на виході WD',
   'dual_stack': 'Подвійний стек (IPv4 та IPv6)',
   'warp_exit_ip_hint':
-      'Застосовується лише до виходу WARP. Налаштування кінцевої точки, прямі з’єднання та вихід ланцюгового проксі не змінюються.',
-  'warp_dns_type': 'DNS WARP',
+      'Застосовується лише до виходу WD. Налаштування кінцевої точки, прямі з’єднання та вихід ланцюгового проксі не змінюються.',
+  'warp_dns_type': 'DNS WD',
   'warp_dns_bootstrap_optional': 'Необов’язково',
   'warp_dns_plain': 'Звичайний DNS',
   'warp_dns_unsupported': 'Шифрований DNS недоступний',
@@ -27,7 +27,7 @@ const Map<String, String> kUkCatalog = <String, String>{
   'warp_dns_invalid_path': 'Введіть допустимий шлях',
   'warp_dns_invalid_bootstrap': 'Введіть 1–8 IP-адрес',
   'warp_dns_ipv4_required':
-      'У режимі «Лише IPv4» для WARP потрібна принаймні одна IPv4-адреса DNS.',
+      'У режимі «Лише IPv4» для WD потрібна принаймні одна IPv4-адреса DNS.',
 
   'disable_quic': "Вимкнути QUIC",
   'disable_quic_managed': 'Автоматично керується поточним з’єднанням',
@@ -113,15 +113,15 @@ const Map<String, String> kUkCatalog = <String, String>{
   'new_profile': 'Додати обліковий запис',
   'profile_name': 'Назва облікового запису',
   'profile_name_too_long': 'Використовуйте не більше ніж 64 символи.',
-  'configure_identity': 'Налаштувати обліковий запис WARP',
+  'configure_identity': 'Налаштувати обліковий запис WD',
   'identity_ready': 'Обліковий запис готовий',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Потрібно налаштувати обліковий запис',
   'identity_invalid': 'Потрібно повторно налаштувати обліковий запис',
   'identity_setup_failed':
-      'Не вдалося налаштувати обліковий запис WARP. Спробуйте ще раз.',
-  'use_license_key': "Використати ліцензійний ключ WARP",
-  'warp_license_key': "Ліцензійний ключ WARP",
+      'Не вдалося налаштувати обліковий запис WD. Спробуйте ще раз.',
+  'use_license_key': "Використати ліцензійний ключ WD",
+  'warp_license_key': "Ліцензійний ключ WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Увійти за допомогою облікового запису організації',
   'zero_trust_team': 'Назва команди організації',
@@ -130,14 +130,14 @@ const Map<String, String> kUkCatalog = <String, String>{
   'zero_trust_open_login': 'Відкрити вхід організації',
   'zero_trust_browser_failed': 'Не вдалося відкрити системний браузер.',
   'zero_trust_manual_callback':
-      'Після входу поверніться до WD. Якщо вхід не завершиться автоматично, скопіюйте зі сторінки входу повне посилання, яке відкриває WARP, і вставте його нижче.',
+      'Після входу поверніться до WD. Якщо вхід не завершиться автоматично, скопіюйте зі сторінки входу повне посилання, яке відкриває WD, і вставте його нижче.',
   'zero_trust_callback_received':
       'Дані входу отримано. Продовжте налаштування облікового запису.',
   'zero_trust_callback': 'Посилання для повернення після входу',
   'zero_trust_callback_required':
       'Вставте повне посилання зі сторінки входу або відкрийте сторінку знову й повторіть вхід.',
   'zero_trust_callback_invalid':
-      'Це посилання не відповідає вибраній організації. Відкрийте сторінку входу знову й скопіюйте повне посилання, яке відкриває WARP.',
+      'Це посилання не відповідає вибраній організації. Відкрийте сторінку входу знову й скопіюйте повне посилання, яке відкриває WD.',
   'zero_trust_paste_clipboard': 'Заповнити з буфера обміну',
   'zero_trust_clipboard_empty':
       'У буфері обміну немає посилання для повернення після входу.',
@@ -178,7 +178,7 @@ const Map<String, String> kUkCatalog = <String, String>{
   'delete': 'Видалити',
   'delete_profile': 'Видалити обліковий запис?',
   'delete_profile_body':
-      "Видалити цей обліковий запис і його дані входу WARP з пристрою? Якщо прив’язано ліцензійний ключ, WD також спробує його відв’язати.",
+      "Видалити цей обліковий запис і його дані входу WD з пристрою? Якщо прив’язано ліцензійний ключ, WD також спробує його відв’язати.",
   'delete_zero_trust_profile_body':
       'Обліковий запис і дані входу буде видалено з цього пристрою. Щоб скасувати реєстрацію пристрою в Zero Trust організації, зверніться до адміністратора.',
   'license_not_applicable': 'Обліковий запис організації · Експериментально',
@@ -280,12 +280,12 @@ const Map<String, String> kUkCatalog = <String, String>{
   'update_package_unavailable':
       'Для цього пристрою немає інсталятора. Завантажте його зі сторінки випуску.',
   'notice': 'Завершено',
-  'identity': 'Обліковий запис WARP',
+  'identity': 'Обліковий запис WD',
   'identity_and_license': 'Обліковий запис і ліцензія',
-  'license_cleanup_pending': 'Стару реєстрацію пристрою WARP ще не видалено.',
+  'license_cleanup_pending': 'Стару реєстрацію пристрою WD ще не видалено.',
   'copy_license': 'Копіювати ліцензійний ключ',
   'change_license': 'Змінити ліцензійний ключ',
-  'unbind_license': 'Повернутися до WARP Free',
+  'unbind_license': 'Повернутися до WD Free',
   'export_warp_secret': 'Експортувати config.json',
   'close': 'Закрити',
   'advanced': 'Розширені мережеві налаштування',
@@ -390,14 +390,14 @@ const Map<String, String> kUkCatalog = <String, String>{
   'license': 'Ліцензія',
   'clear_all_data': 'Очистити всі дані',
   'clear_all_data_help':
-      'Розриває з’єднання й назавжди видаляє з цього пристрою всі облікові записи, дані входу WARP, налаштування, кеш і діагностичні дані.',
+      'Розриває з’єднання й назавжди видаляє з цього пристрою всі облікові записи, дані входу WD, налаштування, кеш і діагностичні дані.',
   'clear_all_data_confirm':
       'Цю дію неможливо скасувати. З’єднання буде розірвано, всі облікові записи й дані входу видалено, а програма повернеться до початкового налаштування.',
   'clear_all_data_complete': 'Усі локальні дані WD очищено.',
   'unofficial':
-      'Неофіційний клієнт, сумісний із сервісами Cloudflare® WARP®. Не пов’язаний із Cloudflare, Inc., не спонсорується й не схвалений цією компанією.',
+      'Неофіційний клієнт, сумісний із сервісами Cloudflare® WD®. Не пов’язаний із Cloudflare, Inc., не спонсорується й не схвалений цією компанією.',
   'trademark_attribution':
-      'Cloudflare і WARP є торговельними марками та/або зареєстрованими торговельними марками Cloudflare, Inc. у США та інших юрисдикціях.',
+      'Cloudflare і WD є торговельними марками та/або зареєстрованими торговельними марками Cloudflare, Inc. у США та інших юрисдикціях.',
   'welcome_title': 'Вітаємо в WD',
   'setup_progress': 'Крок налаштування {current} з {total}',
   'get_started': 'Почати',
@@ -408,10 +408,10 @@ const Map<String, String> kUkCatalog = <String, String>{
   'terms_body':
       'WD — незалежний клієнт. Використання особистого WARP або експериментальної реєстрації Zero Trust і надалі регулюється умовами та політикою конфіденційності Cloudflare.',
   'terms_accept': 'Я розумію ці умови та приймаю їх.',
-  'identity_title': 'Налаштувати особистий обліковий запис WARP',
-  'register_new': 'Створити безкоштовний обліковий запис WARP',
-  'manual_secret': 'Ввести WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Налаштувати особистий обліковий запис WD',
+  'register_new': 'Створити безкоштовний обліковий запис WD',
+  'manual_secret': 'Ввести WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Показати секрет',
   'hide_secret': 'Сховати секрет',
   'finish_setup': 'Завершити налаштування',
@@ -597,7 +597,7 @@ const Map<String, String> kUkCatalog = <String, String>{
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 і HTTP/2 завершилися збоєм',
   'diag_fail_ENDPOINT_PIN_MISMATCH':
       'Невідповідність закріплення кінцевої точки',
-  'diag_fail_IDENTITY_INVALID': 'Обліковий запис WARP недійсний',
+  'diag_fail_IDENTITY_INVALID': 'Обліковий запис WD недійсний',
   'diag_fail_AUTHENTICATION_FAILED': 'Збій автентифікації',
   'diag_fail_CONFIGURATION_INVALID': 'Недійсна конфігурація',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP відхилено',
@@ -632,9 +632,9 @@ const Map<String, String> kUkCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Перевірте, чи працює Wi-Fi або мобільний інтернет, і підключіться знову.',
   'diag_fix_refresh_or_replace_identity':
-      'Відкрийте «Облікові записи» → «Налаштувати обліковий запис WARP». Увійдіть знову або створіть новий обліковий запис, а потім підключіться.',
+      'Відкрийте «Облікові записи» → «Налаштувати обліковий запис WD». Увійдіть знову або створіть новий обліковий запис, а потім підключіться.',
   'diag_fix_replace_identity':
-      'Відкрийте «Облікові записи» → «Налаштувати обліковий запис WARP». Увійдіть знову або імпортуйте дійсні дані входу WARP.',
+      'Відкрийте «Облікові записи» → «Налаштувати обліковий запис WD». Увійдіть знову або імпортуйте дійсні дані входу WD.',
   'diag_fix_review_configuration':
       'Відкрийте «Налаштування» → «Розширені мережеві налаштування», виправте позначені поля й застосуйте зміни.',
   'diag_fix_restore_platform_state':
@@ -729,7 +729,7 @@ const Map<String, String> kUkCatalog = <String, String>{
   'tunnelEmails': "Дозволені електронні адреси через кому",
   'tunnelEgress': "Підключення до Cloudflare",
   'tunnelPhysical': "Фізична мережа · порт 7844",
-  'tunnelWarp': "Лише через WARP",
+  'tunnelWarp': "Лише через WD",
   'tunnelReview': "Перевірити параметри доступу",
   'tunnelConfirm':
       "Доступними будуть лише схвалені локальні адреси. Користувачі з доступом зможуть працювати з цими сервісами.",

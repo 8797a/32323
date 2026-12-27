@@ -2,7 +2,7 @@
 const Map<String, String> kPtCatalog = <String, String>{
   'dns_doh_url': 'URL de DoH',
   'dns_invalid_doh_url': 'Digite uma URL HTTPS de DNS válida',
-  'zt_mesh_inbound': 'Permitir conexões WARP-to-WARP de entrada',
+  'zt_mesh_inbound': 'Permitir conexões WD-to-WD de entrada',
   'zt_mesh_hint':
       'Apenas intervalos IP padrão do Mesh. A conexão será reiniciada ao aplicar.',
   'zt_mesh_warning':
@@ -14,11 +14,11 @@ const Map<String, String> kPtCatalog = <String, String>{
       'Requer VPN, CONNECT-IP e Kill Switch. O DNS e o DNS do proxy devem passar pelo túnel. Desative o proxy em cadeia.',
   'zt_mesh_status':
       'IP do dispositivo · Acesso via Cloudflare Mesh não verificado',
-  'warp_exit_ip': 'Versão de IP da saída do WARP',
+  'warp_exit_ip': 'Versão de IP da saída do WD',
   'dual_stack': 'Pilha dupla (IPv4 e IPv6)',
   'warp_exit_ip_hint':
-      'Aplica-se apenas à saída do WARP. As preferências do endpoint, as conexões diretas e a saída do proxy em cadeia não mudam.',
-  'warp_dns_type': 'DNS do WARP',
+      'Aplica-se apenas à saída do WD. As preferências do endpoint, as conexões diretas e a saída do proxy em cadeia não mudam.',
+  'warp_dns_type': 'DNS do WD',
   'warp_dns_bootstrap_optional': 'Opcional',
   'warp_dns_plain': 'DNS comum',
   'warp_dns_unsupported': 'DNS criptografado indisponível',
@@ -27,7 +27,7 @@ const Map<String, String> kPtCatalog = <String, String>{
   'warp_dns_invalid_path': 'Digite um caminho válido',
   'warp_dns_invalid_bootstrap': 'Digite de 1 a 8 endereços IP',
   'warp_dns_ipv4_required':
-      'O modo somente IPv4 do WARP exige pelo menos um endereço DNS IPv4.',
+      'O modo somente IPv4 do WD exige pelo menos um endereço DNS IPv4.',
 
   'disable_quic': "Desativar QUIC",
   'disable_quic_managed': 'Gerenciado automaticamente por esta conexão',
@@ -114,15 +114,15 @@ const Map<String, String> kPtCatalog = <String, String>{
   'new_profile': 'Adicionar conta',
   'profile_name': 'Nome da conta',
   'profile_name_too_long': 'Use no máximo 64 caracteres.',
-  'configure_identity': 'Configurar conta WARP',
+  'configure_identity': 'Configurar conta WD',
   'identity_ready': 'Conta pronta',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Configure a conta',
   'identity_invalid': 'Configure a conta novamente',
   'identity_setup_failed':
-      'Não foi possível configurar a conta WARP. Tente novamente.',
-  'use_license_key': "Usar uma chave de licença WARP",
-  'warp_license_key': "Chave de licença WARP",
+      'Não foi possível configurar a conta WD. Tente novamente.',
+  'use_license_key': "Usar uma chave de licença WD",
+  'warp_license_key': "Chave de licença WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Entre com uma conta da organização',
   'zero_trust_team': 'Nome da equipe da organização',
@@ -131,14 +131,14 @@ const Map<String, String> kPtCatalog = <String, String>{
   'zero_trust_open_login': 'Abrir login da organização',
   'zero_trust_browser_failed': 'Não foi possível abrir o navegador do sistema.',
   'zero_trust_manual_callback':
-      'Após entrar, volte ao WD. Se o resultado não aparecer automaticamente, copie o link usado pela página de login para abrir o WARP e cole-o inteiro abaixo.',
+      'Após entrar, volte ao WD. Se o resultado não aparecer automaticamente, copie o link usado pela página de login para abrir o WD e cole-o inteiro abaixo.',
   'zero_trust_callback_received':
       'Login recebido. Continue para concluir a configuração da conta.',
   'zero_trust_callback': 'Link de retorno do login',
   'zero_trust_callback_required':
       'Cole o link completo da página de login ou abra a página e entre novamente.',
   'zero_trust_callback_invalid':
-      'Este link não corresponde ao login da organização. Abra a página novamente e copie o link completo para abrir o WARP.',
+      'Este link não corresponde ao login da organização. Abra a página novamente e copie o link completo para abrir o WD.',
   'zero_trust_paste_clipboard': 'Preencher da área de transferência',
   'zero_trust_clipboard_empty':
       'Não há um link de retorno do login na área de transferência.',
@@ -180,7 +180,7 @@ const Map<String, String> kPtCatalog = <String, String>{
   'delete': 'Excluir',
   'delete_profile': 'Remover conta?',
   'delete_profile_body':
-      "Remover esta conta e os dados de login WARP deste dispositivo? Se houver uma chave de licença vinculada, o WD também tentará desvinculá-la.",
+      "Remover esta conta e os dados de login WD deste dispositivo? Se houver uma chave de licença vinculada, o WD também tentará desvinculá-la.",
   'delete_zero_trust_profile_body':
       'Apaga a conta e seus dados de login deste dispositivo. Peça ao administrador que também remova o registro do dispositivo no painel Zero Trust da organização.',
   'license_not_applicable': 'Conta da organização · Experimental',
@@ -282,13 +282,13 @@ const Map<String, String> kPtCatalog = <String, String>{
   'update_package_unavailable':
       'Não há instalador disponível para este dispositivo. Baixe-o na página da versão.',
   'notice': 'Concluído',
-  'identity': 'Conta WARP',
+  'identity': 'Conta WD',
   'identity_and_license': 'Conta e licença',
   'license_cleanup_pending':
-      'O registro antigo do dispositivo WARP ainda não foi removido.',
+      'O registro antigo do dispositivo WD ainda não foi removido.',
   'copy_license': 'Copiar chave de licença',
   'change_license': 'Alterar chave de licença',
-  'unbind_license': 'Voltar ao WARP Free',
+  'unbind_license': 'Voltar ao WD Free',
   'export_warp_secret': 'Exportar config.json',
   'close': 'Fechar',
   'advanced': 'Configurações avançadas de rede',
@@ -394,14 +394,14 @@ const Map<String, String> kPtCatalog = <String, String>{
   'license': 'Licença',
   'clear_all_data': 'Limpar todos os dados',
   'clear_all_data_help':
-      'Desconecta e apaga permanentemente deste dispositivo todas as contas, dados de login WARP, configurações, caches e registros de diagnóstico.',
+      'Desconecta e apaga permanentemente deste dispositivo todas as contas, dados de login WD, configurações, caches e registros de diagnóstico.',
   'clear_all_data_confirm':
       'Não é possível desfazer. O WD desconectará, apagará todas as contas e dados de login e voltará à configuração inicial.',
   'clear_all_data_complete': 'Todos os dados locais do WD foram limpos.',
   'unofficial':
-      'Cliente não oficial compatível com os serviços Cloudflare® WARP®. Não é afiliado, patrocinado nem endossado pela Cloudflare, Inc.',
+      'Cliente não oficial compatível com os serviços Cloudflare® WD®. Não é afiliado, patrocinado nem endossado pela Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare e WARP são marcas comerciais e/ou marcas registradas da Cloudflare, Inc. nos Estados Unidos e em outras jurisdições.',
+      'Cloudflare e WD são marcas comerciais e/ou marcas registradas da Cloudflare, Inc. nos Estados Unidos e em outras jurisdições.',
   'welcome_title': 'Bem-vindo ao WD',
   'setup_progress': 'Etapa {current} de {total} da configuração',
   'get_started': 'Começar',
@@ -410,12 +410,12 @@ const Map<String, String> kPtCatalog = <String, String>{
       'O WD precisa de permissão para encaminhar o tráfego dos aplicativos pela VPN. Conforme o modo de conexão, também configura DNS, rotas de rede, proteção do firewall ou proxy do sistema.',
   'terms_title': 'Termos da Cloudflare',
   'terms_body':
-      'O WD é um cliente independente. O uso do WARP pessoal ou do registro experimental do Zero Trust continua sujeito aos termos e à política de privacidade da Cloudflare.',
+      'O WD é um cliente independente. O uso do WD pessoal ou do registro experimental do Zero Trust continua sujeito aos termos e à política de privacidade da Cloudflare.',
   'terms_accept': 'Eu entendo e aceito estas condições.',
-  'identity_title': 'Configurar conta WARP pessoal',
-  'register_new': 'Criar conta WARP gratuita',
-  'manual_secret': 'Inserir WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Configurar conta WD pessoal',
+  'register_new': 'Criar conta WD gratuita',
+  'manual_secret': 'Inserir WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Mostrar segredo',
   'hide_secret': 'Ocultar segredo',
   'finish_setup': 'Concluir configuração',
@@ -601,7 +601,7 @@ const Map<String, String> kPtCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 recebeu GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 e HTTP/2 falharam',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Pin do endpoint não confere',
-  'diag_fail_IDENTITY_INVALID': 'Conta WARP inválida',
+  'diag_fail_IDENTITY_INVALID': 'Conta WD inválida',
   'diag_fail_AUTHENTICATION_FAILED': 'Falha na autenticação',
   'diag_fail_CONFIGURATION_INVALID': 'Configuração inválida',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP rejeitado',
@@ -637,9 +637,9 @@ const Map<String, String> kPtCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Verifique se o Wi-Fi ou os dados móveis funcionam sem o WD e tente conectar novamente.',
   'diag_fix_refresh_or_replace_identity':
-      'Em Contas, escolha Configurar conta WARP para esta conta. Entre novamente ou crie uma conta WARP e reconecte.',
+      'Em Contas, escolha Configurar conta WD para esta conta. Entre novamente ou crie uma conta WD e reconecte.',
   'diag_fix_replace_identity':
-      'Em Contas → Configurar conta WARP, entre novamente ou importe dados de login WARP válidos.',
+      'Em Contas → Configurar conta WD, entre novamente ou importe dados de login WD válidos.',
   'diag_fix_review_configuration':
       'Em Configurações → Configurações avançadas de rede, corrija os campos destacados e aplique as alterações.',
   'diag_fix_restore_platform_state':
@@ -733,7 +733,7 @@ const Map<String, String> kPtCatalog = <String, String>{
   'tunnelEmails': "E-mails permitidos, separados por vírgulas",
   'tunnelEgress': "Conexão com a Cloudflare",
   'tunnelPhysical': "Rede física · porta 7844",
-  'tunnelWarp': "Somente via WARP",
+  'tunnelWarp': "Somente via WD",
   'tunnelReview': "Revisar compartilhamento",
   'tunnelConfirm':
       "Somente os destinos locais aprovados estarão acessíveis. Pessoas com acesso poderão usar esses serviços.",

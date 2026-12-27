@@ -3,7 +3,7 @@ import 'package:flutter/foundation.dart';
 enum ChainSource {
   openvpnCustom('openvpn_custom', 'OpenVPN'),
   wireguardCustom('wireguard_custom', 'WireGuard'),
-  warpWireguard('warp_wireguard', 'WARP via WireGuard'),
+  warpWireguard('warp_wireguard', 'WD via WireGuard'),
   vpnGate('vpn_gate', 'VPN Gate'),
   httpProxy('http_proxy', 'HTTP'),
   socks5Proxy('socks5_proxy', 'SOCKS5'),

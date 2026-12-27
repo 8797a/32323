@@ -360,7 +360,7 @@ const Map<String, String> kChainVi = <String, String>{
 
   "add_proxy": "Thêm proxy",
   "proxy_hint":
-      "Kết nối qua WARP. HTTP truyền TCP; SOCKS5 còn có thể truyền UDP với H3/H2.",
+      "Kết nối qua WD. HTTP truyền TCP; SOCKS5 còn có thể truyền UDP với H3/H2.",
   "dns_inherit": "Để trống để dùng DNS mạng. Truy vấn đi qua lối ra này.",
   "scope_proxy_only":
       "WD chỉ chuyển tiếp qua proxy những kết nối mà ứng dụng gửi tới. Các kết nối khác có thể làm lộ IP công cộng của thiết bị.",
@@ -420,7 +420,7 @@ const Map<String, String> kChainVi = <String, String>{
   'profile_limit': 'Thư viện cấu hình đã đầy (128 cấu hình).',
   'metadata_limit': 'Thư viện cấu hình không còn chỗ cho mục mới.',
   'title': 'Proxy chuỗi',
-  'subtitle': 'Chọn lối ra đi qua WARP.',
+  'subtitle': 'Chọn lối ra đi qua WD.',
   'source': 'Nguồn lối ra',
   'enable': 'Bật proxy chuỗi',
   'import_file': 'Nhập tệp',
@@ -467,21 +467,21 @@ const Map<String, String> kChainVi = <String, String>{
   'file_busy': 'Hộp chọn tệp đang mở.',
   'connected': 'Đã kết nối',
   'connecting': 'Đang kết nối',
-  'connecting_warp': 'Đang kết nối với WARP',
+  'connecting_warp': 'Đang kết nối với WD',
   'connecting_node': 'Đang kết nối với nút proxy',
   'configuring_network': 'Đang cấu hình mạng',
-  'reconnecting_warp': 'Đang kết nối lại với WARP',
+  'reconnecting_warp': 'Đang kết nối lại với WD',
   'reconnecting_node': 'Đang kết nối lại với nút proxy',
-  'warp_failed': 'Không thể kết nối với WARP',
+  'warp_failed': 'Không thể kết nối với WD',
   'node_failed': 'Không thể kết nối với nút proxy',
   'node_error':
-      'Đã kết nối được với WARP nhưng không thể kết nối với nút proxy. Hãy kiểm tra cấu hình nút hoặc chọn nút khác.',
+      'Đã kết nối được với WD nhưng không thể kết nối với nút proxy. Hãy kiểm tra cấu hình nút hoặc chọn nút khác.',
   'node_auth_error':
-      'Đã kết nối được với WARP nhưng xác thực tại nút proxy thất bại. Hãy kiểm tra thông tin đăng nhập của nút.',
+      'Đã kết nối được với WD nhưng xác thực tại nút proxy thất bại. Hãy kiểm tra thông tin đăng nhập của nút.',
   'node_certificate_error':
-      'Đã kết nối được với WARP nhưng không thể xác minh chứng chỉ của nút proxy. Hãy kiểm tra cấu hình nút.',
+      'Đã kết nối được với WD nhưng không thể xác minh chứng chỉ của nút proxy. Hãy kiểm tra cấu hình nút.',
   'node_protocol_error':
-      'Đã kết nối được với WARP nhưng không thể thương lượng với nút proxy. Hãy kiểm tra giao thức và cấu hình của nút.',
+      'Đã kết nối được với WD nhưng không thể thương lượng với nút proxy. Hãy kiểm tra giao thức và cấu hình của nút.',
   'unknown_chain_error': 'Không thể xác định bước gặp lỗi. Hãy chạy chẩn đoán.',
   'error': 'Kết nối thất bại',
   'no_selection': 'Chưa chọn cấu hình',

@@ -70,7 +70,7 @@ class HomeScreen extends StatelessWidget {
       final expansion = _phoneExpansion(context);
       return PageFrame(
         title: strings.get('home'),
-        titleWidget: HomePhoneHeader(controller: controller),
+        titleWidget: const HomePhoneHeader(),
         child: SetupEntranceTransition(
           child: Column(
             crossAxisAlignment: CrossAxisAlignment.stretch,

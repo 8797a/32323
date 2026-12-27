@@ -5,11 +5,11 @@ const kProtonVi = <String, String>{
       'Proton yêu cầu xác minh con người mà ứng dụng macOS này không hỗ trợ. Hãy dùng tài khoản Proton khác hoặc nhập cấu hình WireGuard.',
   'empty_login': 'Đăng nhập để thêm tài khoản Proton.',
   'fallback_account':
-      'Không thể liên lạc với Proton. Hãy chọn tài khoản WARP hiện có rồi thử lại.',
+      'Không thể liên lạc với Proton. Hãy chọn tài khoản WD hiện có rồi thử lại.',
   'fallback_failed':
-      'Không thể kết nối qua WARP. Hãy kiểm tra tài khoản WARP đã chọn và mạng rồi thử lại.',
-  'fallback_starting': 'Đang kết nối qua WARP…',
-  'fallback_active': 'Thao tác tài khoản này dùng WARP, bao gồm cả xác minh.',
+      'Không thể kết nối qua WD. Hãy kiểm tra tài khoản WD đã chọn và mạng rồi thử lại.',
+  'fallback_starting': 'Đang kết nối qua WD…',
+  'fallback_active': 'Thao tác tài khoản này dùng WD, bao gồm cả xác minh.',
   'connection_api':
       'Yêu cầu API Proton thất bại. Hãy thử lại hoặc kiểm tra tài khoản Proton trong Proxy chuỗi.',
   'connection_authentication':

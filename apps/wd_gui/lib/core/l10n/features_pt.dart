@@ -389,7 +389,7 @@ const Map<String, String> kChainPt = <String, String>{
 
   "add_proxy": "Adicionar proxy",
   "proxy_hint":
-      "Conexão via WARP. HTTP transporta TCP; SOCKS5 também pode transportar UDP com H3/H2.",
+      "Conexão via WD. HTTP transporta TCP; SOCKS5 também pode transportar UDP com H3/H2.",
   "dns_inherit":
       "Deixe vazio para usar o DNS da rede. As consultas usam esta saída.",
   "scope_proxy_only":
@@ -449,7 +449,7 @@ const Map<String, String> kChainPt = <String, String>{
       'A biblioteca de configurações está cheia (128 configurações).',
   'metadata_limit': 'Os metadados da biblioteca de configurações estão cheios.',
   'title': 'Proxy em cadeia',
-  'subtitle': 'Escolha uma saída alcançada pelo WARP.',
+  'subtitle': 'Escolha uma saída alcançada pelo WD.',
   'source': 'Origem da saída',
   'enable': 'Ativar proxy em cadeia',
   'import_file': 'Importar arquivo',
@@ -496,21 +496,21 @@ const Map<String, String> kChainPt = <String, String>{
   'file_busy': 'Um seletor de arquivos já está aberto.',
   'connected': 'Conectado',
   'connecting': 'Conectando',
-  'connecting_warp': 'Conectando ao WARP',
+  'connecting_warp': 'Conectando ao WD',
   'connecting_node': 'Conectando ao nó proxy',
   'configuring_network': 'Configurando a rede',
-  'reconnecting_warp': 'Reconectando ao WARP',
+  'reconnecting_warp': 'Reconectando ao WD',
   'reconnecting_node': 'Reconectando ao nó proxy',
-  'warp_failed': 'Falha ao conectar ao WARP',
+  'warp_failed': 'Falha ao conectar ao WD',
   'node_failed': 'Falha ao conectar ao nó proxy',
   'node_error':
-      'A conexão ao WARP foi bem-sucedida, mas não foi possível conectar ao nó proxy. Verifique as configurações do nó ou escolha outro.',
+      'A conexão ao WD foi bem-sucedida, mas não foi possível conectar ao nó proxy. Verifique as configurações do nó ou escolha outro.',
   'node_auth_error':
-      'A conexão ao WARP foi bem-sucedida, mas a autenticação no nó proxy falhou. Verifique as credenciais do nó.',
+      'A conexão ao WD foi bem-sucedida, mas a autenticação no nó proxy falhou. Verifique as credenciais do nó.',
   'node_certificate_error':
-      'A conexão ao WARP foi bem-sucedida, mas não foi possível verificar o certificado do nó proxy. Verifique as configurações do nó.',
+      'A conexão ao WD foi bem-sucedida, mas não foi possível verificar o certificado do nó proxy. Verifique as configurações do nó.',
   'node_protocol_error':
-      'A conexão ao WARP foi bem-sucedida, mas a negociação com o nó proxy falhou. Verifique o protocolo e as configurações do nó.',
+      'A conexão ao WD foi bem-sucedida, mas a negociação com o nó proxy falhou. Verifique o protocolo e as configurações do nó.',
   'unknown_chain_error':
       'Não foi possível identificar a etapa que falhou. Execute o diagnóstico.',
   'error': 'Falha na conexão',

@@ -45,17 +45,9 @@ class ExitScreen extends StatelessWidget {
               ),
               const Divider(height: 1),
               Expanded(
-                child: Center(
-                  child: ConstrainedBox(
-                    constraints: const BoxConstraints(maxWidth: 720),
-                    child: Padding(
-                      padding: const EdgeInsets.symmetric(horizontal: 20),
-                      child: ExitPickerPage(
-                        app: controller,
-                        onOpenChainProxy: onOpenChainProxy,
-                      ),
-                    ),
-                  ),
+                child: ExitPickerPage(
+                  app: controller,
+                  onOpenChainProxy: onOpenChainProxy,
                 ),
               ),
             ],

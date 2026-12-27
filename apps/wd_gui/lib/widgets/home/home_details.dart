@@ -43,6 +43,46 @@ String killSwitchStatusKey({
   _ => (LucideIcons.shield, StatusTone.neutral),
 };
 
+/// Grey until the connection is up, then lit.
+class EncryptionStatus extends StatelessWidget {
+  const EncryptionStatus({
+    required this.connected,
+    required this.strings,
+    super.key,
+  });
+
+  final bool connected;
+  final AppStrings strings;
+
+  @override
+  Widget build(BuildContext context) {
+    final theme = Theme.of(context);
+    final color = connected
+        ? statusToneColor(context, StatusTone.success)
+        : theme.disabledColor;
+    return Semantics(
+      enabled: connected,
+      child: Row(
+        children: [
+          ExcludeSemantics(
+            child: Icon(LucideIcons.lockKeyhole, size: 16, color: color),
+          ),
+          const SizedBox(width: WDSpace.xs - 2),
+          Flexible(
+            child: Text(
+              strings.languageCode == 'zh' ? '加密成功' : 'Encrypted',
+              style: theme.textTheme.bodySmall?.copyWith(
+                color: color,
+                fontWeight: FontWeight.w600,
+              ),
+            ),
+          ),
+        ],
+      ),
+    );
+  }
+}
+
 /// Exit addresses and configured interfaces, folded under one row.
 class HomeDetails extends StatelessWidget {
   const HomeDetails({

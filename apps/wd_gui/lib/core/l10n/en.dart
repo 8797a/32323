@@ -2,7 +2,7 @@
 const Map<String, String> kEnCatalog = <String, String>{
   'dns_doh_url': 'DoH URL',
   'dns_invalid_doh_url': 'Enter a valid HTTPS DNS URL',
-  'zt_mesh_inbound': 'Allow incoming WARP-to-WARP connections',
+  'zt_mesh_inbound': 'Allow incoming WD-to-WD connections',
   'zt_mesh_hint': 'Default Mesh IP ranges only. Apply to reconnect.',
   'zt_mesh_warning':
       'Other devices in your organization may reach services on this device through Cloudflare, including via TCP, UDP and ping. Check your firewall and organization policies first.',
@@ -12,11 +12,11 @@ const Map<String, String> kEnCatalog = <String, String>{
   'zt_private_requires':
       'Requires VPN, CONNECT-IP and Kill Switch. DNS and proxy DNS must go through the tunnel. Turn off Chain proxy.',
   'zt_mesh_status': 'Device IP · Cloudflare Mesh reachability unverified',
-  'warp_exit_ip': 'WARP exit IP version',
+  'warp_exit_ip': 'WD exit IP version',
   'dual_stack': 'Dual stack (IPv4 and IPv6)',
   'warp_exit_ip_hint':
-      'Applies only to the WARP exit. Endpoint preferences, direct connections and chain proxy exits stay unchanged.',
-  'warp_dns_type': 'WARP DNS',
+      'Applies only to the WD exit. Endpoint preferences, direct connections and chain proxy exits stay unchanged.',
+  'warp_dns_type': 'WD DNS',
   'warp_dns_bootstrap_optional': 'Optional',
   'warp_dns_plain': 'Plain DNS',
   'warp_dns_unsupported': 'Encrypted DNS unavailable',
@@ -25,7 +25,7 @@ const Map<String, String> kEnCatalog = <String, String>{
   'warp_dns_invalid_path': 'Enter a valid path',
   'warp_dns_invalid_bootstrap': 'Enter 1–8 IP addresses',
   'warp_dns_ipv4_required':
-      'IPv4-only WARP needs at least one IPv4 DNS address.',
+      'IPv4-only WD needs at least one IPv4 DNS address.',
 
   'disable_quic': "Disable QUIC",
   'disable_quic_managed': 'Automatically managed by this connection',
@@ -110,14 +110,14 @@ const Map<String, String> kEnCatalog = <String, String>{
   'new_profile': 'Add account',
   'profile_name': 'Account name',
   'profile_name_too_long': 'Use no more than 64 characters.',
-  'configure_identity': 'Set up WARP account',
+  'configure_identity': 'Set up WD account',
   'identity_ready': 'Account ready',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Account setup required',
   'identity_invalid': 'Account needs setup again',
-  'identity_setup_failed': 'Could not set up the WARP account. Try again.',
-  'use_license_key': 'Use a WARP License Key',
-  'warp_license_key': 'WARP License Key',
+  'identity_setup_failed': 'Could not set up the WD account. Try again.',
+  'use_license_key': 'Use a WD License Key',
+  'warp_license_key': 'WD License Key',
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Sign in with an organization account',
   'zero_trust_team': 'Organization team name',
@@ -126,14 +126,14 @@ const Map<String, String> kEnCatalog = <String, String>{
   'zero_trust_open_login': 'Open organization login',
   'zero_trust_browser_failed': 'The system browser could not be opened.',
   'zero_trust_manual_callback':
-      'After signing in, return to WD. If sign-in is not received automatically, copy the link that the login page uses to open WARP and paste it below.',
+      'After signing in, return to WD. If sign-in is not received automatically, copy the link that the login page uses to open WD and paste it below.',
   'zero_trust_callback_received':
       'Sign-in received. Continue to finish account setup.',
   'zero_trust_callback': 'Login return link',
   'zero_trust_callback_required':
       'Paste the complete link from the login page, or open the login page and sign in again.',
   'zero_trust_callback_invalid':
-      'This link does not match this organization login. Open the login page again and copy the complete link used to open WARP.',
+      'This link does not match this organization login. Open the login page again and copy the complete link used to open WD.',
   'zero_trust_paste_clipboard': 'Fill from clipboard',
   'zero_trust_clipboard_empty': 'No login return link found in the clipboard.',
   'zero_trust_scope_note':
@@ -173,7 +173,7 @@ const Map<String, String> kEnCatalog = <String, String>{
   'delete': 'Delete',
   'delete_profile': 'Remove account?',
   'delete_profile_body':
-      "Remove this account and its WARP sign-in information from this device? If a License Key is bound, WD also tries to unbind it.",
+      "Remove this account and its WD sign-in information from this device? If a License Key is bound, WD also tries to unbind it.",
   'delete_zero_trust_profile_body':
       'This removes the account and its login information from this device. Ask your administrator to also remove this device from the organization’s Zero Trust dashboard.',
   'license_not_applicable': 'Organization account · Experimental',
@@ -273,13 +273,13 @@ const Map<String, String> kEnCatalog = <String, String>{
   'update_package_unavailable':
       'No installer is available for this device. Download it from the release page.',
   'notice': 'Completed',
-  'identity': 'WARP account',
+  'identity': 'WD account',
   'identity_and_license': 'Account and license',
   'license_cleanup_pending':
-      'The old WARP device registration has not been removed yet.',
+      'The old WD device registration has not been removed yet.',
   'copy_license': 'Copy License Key',
   'change_license': 'Change License Key',
-  'unbind_license': 'Return to free WARP',
+  'unbind_license': 'Return to free WD',
   'export_warp_secret': 'Export config.json',
   'close': 'Close',
   'advanced': 'Advanced network settings',
@@ -384,14 +384,14 @@ const Map<String, String> kEnCatalog = <String, String>{
   'license': 'License',
   'clear_all_data': 'Clear all data',
   'clear_all_data_help':
-      'Disconnect and permanently delete all accounts, WARP login information, settings, caches and diagnostic records from this device.',
+      'Disconnect and permanently delete all accounts, WD login information, settings, caches and diagnostic records from this device.',
   'clear_all_data_confirm':
       'This cannot be undone. WD will disconnect, delete all saved accounts and login information, then return to setup.',
   'clear_all_data_complete': 'All local WD data was cleared.',
   'unofficial':
-      'Unofficial client compatible with Cloudflare® WARP® services. Not affiliated with, sponsored by, or endorsed by Cloudflare, Inc.',
+      'Unofficial client compatible with Cloudflare® WD® services. Not affiliated with, sponsored by, or endorsed by Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare and WARP are trademarks and/or registered trademarks of Cloudflare, Inc. in the United States and other jurisdictions.',
+      'Cloudflare and WD are trademarks and/or registered trademarks of Cloudflare, Inc. in the United States and other jurisdictions.',
   'welcome_title': 'Welcome to WD',
   'setup_progress': 'Setup step {current} of {total}',
   'get_started': 'Get started',
@@ -402,10 +402,10 @@ const Map<String, String> kEnCatalog = <String, String>{
   'terms_body':
       'WD is an independent client. Using personal WARP or experimental Zero Trust enrollment is still subject to Cloudflare’s terms and privacy policy.',
   'terms_accept': 'I understand and accept these conditions.',
-  'identity_title': 'Set up a personal WARP account',
-  'register_new': 'Create a free WARP account',
-  'manual_secret': 'Enter WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Set up a personal WD account',
+  'register_new': 'Create a free WD account',
+  'manual_secret': 'Enter WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Show secret',
   'hide_secret': 'Hide secret',
   'finish_setup': 'Finish setup',
@@ -589,7 +589,7 @@ const Map<String, String> kEnCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 GOAWAY received',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 and HTTP/2 both failed',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Endpoint pin mismatch',
-  'diag_fail_IDENTITY_INVALID': 'WARP account invalid',
+  'diag_fail_IDENTITY_INVALID': 'WD account invalid',
   'diag_fail_AUTHENTICATION_FAILED': 'Authentication failed',
   'diag_fail_CONFIGURATION_INVALID': 'Configuration invalid',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP rejected',
@@ -622,9 +622,9 @@ const Map<String, String> kEnCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Check that Wi-Fi or mobile data works without WD, then retry the connection.',
   'diag_fix_refresh_or_replace_identity':
-      'Open Accounts and choose Set up WARP account for this account. Sign in again or create a new WARP account, then reconnect.',
+      'Open Accounts and choose Set up WD account for this account. Sign in again or create a new WD account, then reconnect.',
   'diag_fix_replace_identity':
-      'Open Accounts and use Set up WARP account to sign in again or import valid WARP login information.',
+      'Open Accounts and use Set up WD account to sign in again or import valid WD login information.',
   'diag_fix_review_configuration':
       'Open Settings → Advanced network settings, correct the highlighted values and apply changes.',
   'diag_fix_restore_platform_state':
@@ -716,7 +716,7 @@ const Map<String, String> kEnCatalog = <String, String>{
   'tunnelEmails': "Allowed emails, separated by commas",
   'tunnelEgress': "Connection to Cloudflare",
   'tunnelPhysical': "Physical network · port 7844",
-  'tunnelWarp': "Through WARP only",
+  'tunnelWarp': "Through WD only",
   'tunnelReview': "Review sharing",
   'tunnelConfirm':
       "Only approved local destinations will be reachable. People with access can interact with these services.",

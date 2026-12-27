@@ -2,7 +2,7 @@
 const Map<String, String> kDeCatalog = <String, String>{
   'dns_doh_url': 'DoH-URL',
   'dns_invalid_doh_url': 'Gib eine gültige HTTPS-DNS-URL ein',
-  'zt_mesh_inbound': 'Eingehende WARP-to-WARP-Verbindungen zulassen',
+  'zt_mesh_inbound': 'Eingehende WD-to-WD-Verbindungen zulassen',
   'zt_mesh_hint':
       'Nur Standard-IP-Bereiche von Mesh. Beim Anwenden wird die Verbindung neu aufgebaut.',
   'zt_mesh_warning':
@@ -13,11 +13,11 @@ const Map<String, String> kDeCatalog = <String, String>{
   'zt_private_requires':
       'Erfordert VPN, CONNECT-IP und Kill Switch. DNS und Proxy-DNS müssen über den Tunnel laufen. Schalte den Kettenproxy aus.',
   'zt_mesh_status': 'Geräte-IP · Erreichbarkeit über Cloudflare Mesh ungeprüft',
-  'warp_exit_ip': 'IP-Version am WARP-Ausgang',
+  'warp_exit_ip': 'IP-Version am WD-Ausgang',
   'dual_stack': 'Dual Stack (IPv4 und IPv6)',
   'warp_exit_ip_hint':
-      'Gilt nur für den WARP-Ausgang. Endpunkteinstellungen, direkte Verbindungen und der Ausgang des Kettenproxys bleiben unverändert.',
-  'warp_dns_type': 'WARP-DNS',
+      'Gilt nur für den WD-Ausgang. Endpunkteinstellungen, direkte Verbindungen und der Ausgang des Kettenproxys bleiben unverändert.',
+  'warp_dns_type': 'WD-DNS',
   'warp_dns_bootstrap_optional': 'Optional',
   'warp_dns_plain': 'Normales DNS',
   'warp_dns_unsupported': 'Verschlüsseltes DNS nicht verfügbar',
@@ -26,7 +26,7 @@ const Map<String, String> kDeCatalog = <String, String>{
   'warp_dns_invalid_path': 'Gültigen Pfad eingeben',
   'warp_dns_invalid_bootstrap': '1–8 IP-Adressen eingeben',
   'warp_dns_ipv4_required':
-      'Für WARP nur mit IPv4 ist mindestens eine IPv4-Adresse für DNS erforderlich.',
+      'Für WD nur mit IPv4 ist mindestens eine IPv4-Adresse für DNS erforderlich.',
 
   'disable_quic': "QUIC deaktivieren",
   'disable_quic_managed': 'Automatisch von dieser Verbindung verwaltet',
@@ -114,15 +114,15 @@ const Map<String, String> kDeCatalog = <String, String>{
   'new_profile': 'Konto hinzufügen',
   'profile_name': 'Kontoname',
   'profile_name_too_long': 'Verwende höchstens 64 Zeichen.',
-  'configure_identity': 'WARP-Konto einrichten',
+  'configure_identity': 'WD-Konto einrichten',
   'identity_ready': 'Konto bereit',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Konto einrichten',
   'identity_invalid': 'Konto erneut einrichten',
   'identity_setup_failed':
-      'Das WARP-Konto konnte nicht eingerichtet werden. Versuche es erneut.',
-  'use_license_key': "WARP-Lizenzschlüssel verwenden",
-  'warp_license_key': "WARP-Lizenzschlüssel",
+      'Das WD-Konto konnte nicht eingerichtet werden. Versuche es erneut.',
+  'use_license_key': "WD-Lizenzschlüssel verwenden",
+  'warp_license_key': "WD-Lizenzschlüssel",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Mit einem Organisationskonto anmelden',
   'zero_trust_team': 'Teamname der Organisation',
@@ -132,14 +132,14 @@ const Map<String, String> kDeCatalog = <String, String>{
   'zero_trust_browser_failed':
       'Der Systembrowser konnte nicht geöffnet werden.',
   'zero_trust_manual_callback':
-      'Kehre nach der Anmeldung zu WD zurück. Kommt das Ergebnis nicht automatisch an, kopiere den Link der Anmeldeseite zum Öffnen von WARP und füge ihn unten vollständig ein.',
+      'Kehre nach der Anmeldung zu WD zurück. Kommt das Ergebnis nicht automatisch an, kopiere den Link der Anmeldeseite zum Öffnen von WD und füge ihn unten vollständig ein.',
   'zero_trust_callback_received':
       'Anmeldung empfangen. Fahre fort, um das Konto einzurichten.',
   'zero_trust_callback': 'Rückkehrlink nach der Anmeldung',
   'zero_trust_callback_required':
       'Füge den vollständigen Link der Anmeldeseite ein oder öffne sie erneut und melde dich an.',
   'zero_trust_callback_invalid':
-      'Dieser Link passt nicht zur Anmeldung dieser Organisation. Öffne die Anmeldeseite erneut und kopiere den vollständigen Link zum Öffnen von WARP.',
+      'Dieser Link passt nicht zur Anmeldung dieser Organisation. Öffne die Anmeldeseite erneut und kopiere den vollständigen Link zum Öffnen von WD.',
   'zero_trust_paste_clipboard': 'Aus Zwischenablage übernehmen',
   'zero_trust_clipboard_empty':
       'Die Zwischenablage enthält keinen Rückkehrlink der Anmeldung.',
@@ -182,7 +182,7 @@ const Map<String, String> kDeCatalog = <String, String>{
   'delete': 'Löschen',
   'delete_profile': 'Konto entfernen?',
   'delete_profile_body':
-      "Dieses Konto und seine WARP-Anmeldedaten von diesem Gerät entfernen? Ist ein Lizenzschlüssel verknüpft, versucht WD auch, die Verknüpfung aufzuheben.",
+      "Dieses Konto und seine WD-Anmeldedaten von diesem Gerät entfernen? Ist ein Lizenzschlüssel verknüpft, versucht WD auch, die Verknüpfung aufzuheben.",
   'delete_zero_trust_profile_body':
       'Löscht das Konto und seine Anmeldedaten von diesem Gerät. Bitte die Administration, auch den Geräteeintrag im Zero-Trust-Dashboard der Organisation zu entfernen.',
   'license_not_applicable': 'Organisationskonto · Experimentell',
@@ -284,13 +284,13 @@ const Map<String, String> kDeCatalog = <String, String>{
   'update_package_unavailable':
       'Für dieses Gerät ist kein Installationspaket verfügbar. Lade es von der Release-Seite herunter.',
   'notice': 'Abgeschlossen',
-  'identity': 'WARP-Konto',
+  'identity': 'WD-Konto',
   'identity_and_license': 'Konto und Lizenz',
   'license_cleanup_pending':
-      'Die alte WARP-Geräteregistrierung wurde noch nicht entfernt.',
+      'Die alte WD-Geräteregistrierung wurde noch nicht entfernt.',
   'copy_license': 'Lizenzschlüssel kopieren',
   'change_license': 'Lizenzschlüssel ändern',
-  'unbind_license': 'Zu WARP Free zurückkehren',
+  'unbind_license': 'Zu WD Free zurückkehren',
   'export_warp_secret': 'config.json exportieren',
   'close': 'Schließen',
   'advanced': 'Erweiterte Netzwerkeinstellungen',
@@ -397,14 +397,14 @@ const Map<String, String> kDeCatalog = <String, String>{
   'license': 'Lizenz',
   'clear_all_data': 'Alle Daten löschen',
   'clear_all_data_help':
-      'Trennt die Verbindung und löscht alle Konten, WARP-Anmeldedaten, Einstellungen, Caches und Diagnosedaten dauerhaft von diesem Gerät.',
+      'Trennt die Verbindung und löscht alle Konten, WD-Anmeldedaten, Einstellungen, Caches und Diagnosedaten dauerhaft von diesem Gerät.',
   'clear_all_data_confirm':
       'Das lässt sich nicht rückgängig machen. WD trennt die Verbindung, löscht alle Konten samt Anmeldedaten und kehrt zur Ersteinrichtung zurück.',
   'clear_all_data_complete': 'Alle lokalen WD-Daten wurden gelöscht.',
   'unofficial':
-      'Inoffizieller Client, kompatibel mit den Diensten von Cloudflare® WARP®. Nicht mit Cloudflare, Inc. verbunden und nicht von diesem Unternehmen gesponsert oder empfohlen.',
+      'Inoffizieller Client, kompatibel mit den Diensten von Cloudflare® WD®. Nicht mit Cloudflare, Inc. verbunden und nicht von diesem Unternehmen gesponsert oder empfohlen.',
   'trademark_attribution':
-      'Cloudflare und WARP sind Marken und/oder eingetragene Marken von Cloudflare, Inc. in den Vereinigten Staaten und anderen Rechtsordnungen.',
+      'Cloudflare und WD sind Marken und/oder eingetragene Marken von Cloudflare, Inc. in den Vereinigten Staaten und anderen Rechtsordnungen.',
   'welcome_title': 'Willkommen bei WD',
   'setup_progress': 'Einrichtungsschritt {current} von {total}',
   'get_started': 'Loslegen',
@@ -413,12 +413,12 @@ const Map<String, String> kDeCatalog = <String, String>{
       'WD benötigt die Erlaubnis, App-Datenverkehr durch das VPN zu leiten. Je nach Modus werden auch DNS, Netzwerkrouten, Firewall-Schutz oder Systemproxy eingerichtet.',
   'terms_title': 'Cloudflare-Bedingungen',
   'terms_body':
-      'WD ist ein unabhängiger Client. Für die Nutzung von persönlichem WARP oder der experimentellen Zero-Trust-Registrierung gelten weiterhin die Bedingungen und die Datenschutzrichtlinie von Cloudflare.',
+      'WD ist ein unabhängiger Client. Für die Nutzung von persönlichem WD oder der experimentellen Zero-Trust-Registrierung gelten weiterhin die Bedingungen und die Datenschutzrichtlinie von Cloudflare.',
   'terms_accept': 'Ich verstehe und akzeptiere diese Bedingungen.',
-  'identity_title': 'Persönliches WARP-Konto einrichten',
-  'register_new': 'Kostenloses WARP-Konto erstellen',
-  'manual_secret': 'WARP Secret eingeben',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Persönliches WD-Konto einrichten',
+  'register_new': 'Kostenloses WD-Konto erstellen',
+  'manual_secret': 'WD Secret eingeben',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Geheimnis anzeigen',
   'hide_secret': 'Geheimnis ausblenden',
   'finish_setup': 'Einrichtung abschließen',
@@ -605,7 +605,7 @@ const Map<String, String> kDeCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 GOAWAY empfangen',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 und HTTP/2 beide fehlgeschlagen',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Endpunkt-Pin stimmt nicht überein',
-  'diag_fail_IDENTITY_INVALID': 'WARP-Konto ungültig',
+  'diag_fail_IDENTITY_INVALID': 'WD-Konto ungültig',
   'diag_fail_AUTHENTICATION_FAILED': 'Authentifizierung fehlgeschlagen',
   'diag_fail_CONFIGURATION_INVALID': 'Konfiguration ungültig',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP abgelehnt',
@@ -641,9 +641,9 @@ const Map<String, String> kDeCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Prüfe, ob WLAN oder mobile Daten ohne WD funktionieren, und versuche die Verbindung erneut.',
   'diag_fix_refresh_or_replace_identity':
-      'Wähle unter Konten für dieses Konto WARP-Konto einrichten. Melde dich erneut an oder erstelle ein WARP-Konto und verbinde dich dann.',
+      'Wähle unter Konten für dieses Konto WD-Konto einrichten. Melde dich erneut an oder erstelle ein WD-Konto und verbinde dich dann.',
   'diag_fix_replace_identity':
-      'Melde dich unter Konten → WARP-Konto einrichten erneut an oder importiere gültige WARP-Anmeldedaten.',
+      'Melde dich unter Konten → WD-Konto einrichten erneut an oder importiere gültige WD-Anmeldedaten.',
   'diag_fix_review_configuration':
       'Korrigiere unter Einstellungen → Erweiterte Netzwerkeinstellungen die markierten Felder und übernimm die Änderungen.',
   'diag_fix_restore_platform_state':
@@ -739,7 +739,7 @@ const Map<String, String> kDeCatalog = <String, String>{
   'tunnelEmails': "Zulässige E-Mail-Adressen, durch Kommas getrennt",
   'tunnelEgress': "Verbindung zu Cloudflare",
   'tunnelPhysical': "Physisches Netzwerk · Port 7844",
-  'tunnelWarp': "Nur über WARP",
+  'tunnelWarp': "Nur über WD",
   'tunnelReview': "Freigabe prüfen",
   'tunnelConfirm':
       "Nur genehmigte lokale Ziele sind erreichbar. Personen mit Zugriff können diese Dienste nutzen.",

@@ -396,7 +396,7 @@ const Map<String, String> kChainFr = <String, String>{
 
   "add_proxy": "Ajouter un proxy",
   "proxy_hint":
-      "Connexion via WARP. HTTP transporte TCP ; SOCKS5 peut aussi transporter UDP avec H3/H2.",
+      "Connexion via WD. HTTP transporte TCP ; SOCKS5 peut aussi transporter UDP avec H3/H2.",
   "dns_inherit":
       "Laisser vide pour utiliser le DNS réseau. Les requêtes passent par cette sortie.",
   "scope_proxy_only":
@@ -459,7 +459,7 @@ const Map<String, String> kChainFr = <String, String>{
   'metadata_limit':
       'La bibliothèque de configurations n’a plus de place pour de nouvelles entrées.',
   'title': 'Proxy en chaîne',
-  'subtitle': 'Choisissez une sortie atteinte via WARP.',
+  'subtitle': 'Choisissez une sortie atteinte via WD.',
   'source': 'Source de sortie',
   'enable': 'Activer le proxy en chaîne',
   'import_file': 'Importer un fichier',
@@ -508,21 +508,21 @@ const Map<String, String> kChainFr = <String, String>{
   'file_busy': 'Un sélecteur de fichiers est déjà ouvert.',
   'connected': 'Connecté',
   'connecting': 'Connexion en cours',
-  'connecting_warp': 'Connexion à WARP',
+  'connecting_warp': 'Connexion à WD',
   'connecting_node': 'Connexion au nœud proxy',
   'configuring_network': 'Configuration du réseau',
-  'reconnecting_warp': 'Reconnexion à WARP',
+  'reconnecting_warp': 'Reconnexion à WD',
   'reconnecting_node': 'Reconnexion au nœud proxy',
-  'warp_failed': 'Échec de la connexion à WARP',
+  'warp_failed': 'Échec de la connexion à WD',
   'node_failed': 'Échec de la connexion au nœud proxy',
   'node_error':
-      'La connexion à WARP a réussi, mais celle au nœud proxy a échoué. Vérifiez les paramètres du nœud ou choisissez-en un autre.',
+      'La connexion à WD a réussi, mais celle au nœud proxy a échoué. Vérifiez les paramètres du nœud ou choisissez-en un autre.',
   'node_auth_error':
-      'La connexion à WARP a réussi, mais l’authentification auprès du nœud proxy a échoué. Vérifiez les identifiants du nœud.',
+      'La connexion à WD a réussi, mais l’authentification auprès du nœud proxy a échoué. Vérifiez les identifiants du nœud.',
   'node_certificate_error':
-      'La connexion à WARP a réussi, mais le certificat du nœud proxy n’a pas pu être vérifié. Vérifiez les paramètres du nœud.',
+      'La connexion à WD a réussi, mais le certificat du nœud proxy n’a pas pu être vérifié. Vérifiez les paramètres du nœud.',
   'node_protocol_error':
-      'La connexion à WARP a réussi, mais la négociation avec le nœud proxy a échoué. Vérifiez le protocole et les paramètres du nœud.',
+      'La connexion à WD a réussi, mais la négociation avec le nœud proxy a échoué. Vérifiez le protocole et les paramètres du nœud.',
   'unknown_chain_error':
       'Impossible de déterminer quelle étape a échoué. Lancez le diagnostic.',
   'error': 'Échec de la connexion',

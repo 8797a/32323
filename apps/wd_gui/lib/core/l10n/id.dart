@@ -2,7 +2,7 @@
 const Map<String, String> kIdCatalog = <String, String>{
   'dns_doh_url': 'URL DoH',
   'dns_invalid_doh_url': 'Masukkan URL HTTPS DNS yang valid',
-  'zt_mesh_inbound': 'Izinkan koneksi WARP-to-WARP masuk',
+  'zt_mesh_inbound': 'Izinkan koneksi WD-to-WD masuk',
   'zt_mesh_hint':
       'Hanya rentang IP bawaan Mesh. Koneksi dimulai ulang saat diterapkan.',
   'zt_mesh_warning':
@@ -13,11 +13,11 @@ const Map<String, String> kIdCatalog = <String, String>{
   'zt_private_requires':
       'Memerlukan VPN, CONNECT-IP, dan Kill Switch. DNS dan DNS proksi harus melalui terowongan. Matikan proksi berantai.',
   'zt_mesh_status': 'IP perangkat · Akses Cloudflare Mesh belum diverifikasi',
-  'warp_exit_ip': 'Versi IP keluar WARP',
+  'warp_exit_ip': 'Versi IP keluar WD',
   'dual_stack': 'Dual stack (IPv4 dan IPv6)',
   'warp_exit_ip_hint':
-      'Hanya berlaku untuk pintu keluar WARP. Preferensi endpoint, koneksi langsung, dan pintu keluar proksi berantai tetap sama.',
-  'warp_dns_type': 'DNS WARP',
+      'Hanya berlaku untuk pintu keluar WD. Preferensi endpoint, koneksi langsung, dan pintu keluar proksi berantai tetap sama.',
+  'warp_dns_type': 'DNS WD',
   'warp_dns_bootstrap_optional': 'Opsional',
   'warp_dns_plain': 'DNS biasa',
   'warp_dns_unsupported': 'DNS terenkripsi tidak tersedia',
@@ -26,7 +26,7 @@ const Map<String, String> kIdCatalog = <String, String>{
   'warp_dns_invalid_path': 'Masukkan jalur yang valid',
   'warp_dns_invalid_bootstrap': 'Masukkan 1–8 alamat IP',
   'warp_dns_ipv4_required':
-      'Mode khusus IPv4 di WARP memerlukan setidaknya satu alamat DNS IPv4.',
+      'Mode khusus IPv4 di WD memerlukan setidaknya satu alamat DNS IPv4.',
 
   'disable_quic': "Nonaktifkan QUIC",
   'disable_quic_managed': 'Dikelola otomatis oleh koneksi ini',
@@ -111,14 +111,14 @@ const Map<String, String> kIdCatalog = <String, String>{
   'new_profile': 'Tambah akun',
   'profile_name': 'Nama akun',
   'profile_name_too_long': 'Gunakan paling banyak 64 karakter.',
-  'configure_identity': 'Siapkan akun WARP',
+  'configure_identity': 'Siapkan akun WD',
   'identity_ready': 'Akun siap',
-  'warp_free': 'WARP Free',
+  'warp_free': 'WD Free',
   'identity_missing': 'Akun perlu disiapkan',
   'identity_invalid': 'Akun perlu disiapkan ulang',
-  'identity_setup_failed': 'Akun WARP tidak dapat disiapkan. Coba lagi.',
-  'use_license_key': "Gunakan kunci lisensi WARP",
-  'warp_license_key': "Kunci lisensi WARP",
+  'identity_setup_failed': 'Akun WD tidak dapat disiapkan. Coba lagi.',
+  'use_license_key': "Gunakan kunci lisensi WD",
+  'warp_license_key': "Kunci lisensi WD",
   'zero_trust_title': 'Cloudflare Zero Trust',
   'zero_trust_subtitle': 'Masuk dengan akun organisasi',
   'zero_trust_team': 'Nama tim organisasi',
@@ -127,14 +127,14 @@ const Map<String, String> kIdCatalog = <String, String>{
   'zero_trust_open_login': 'Buka halaman masuk organisasi',
   'zero_trust_browser_failed': 'Peramban sistem tidak dapat dibuka.',
   'zero_trust_manual_callback':
-      'Setelah masuk, kembali ke WD. Jika hasilnya tidak diterima otomatis, salin tautan di halaman masuk yang digunakan untuk membuka WARP, lalu tempel seluruhnya di bawah.',
+      'Setelah masuk, kembali ke WD. Jika hasilnya tidak diterima otomatis, salin tautan di halaman masuk yang digunakan untuk membuka WD, lalu tempel seluruhnya di bawah.',
   'zero_trust_callback_received':
       'Hasil masuk diterima. Lanjutkan untuk menyelesaikan penyiapan akun.',
   'zero_trust_callback': 'Tautan kembali setelah masuk',
   'zero_trust_callback_required':
       'Tempel tautan lengkap dari halaman masuk, atau buka kembali halaman itu dan masuk lagi.',
   'zero_trust_callback_invalid':
-      'Tautan ini tidak cocok dengan organisasi saat ini. Buka kembali halaman masuk dan salin tautan lengkap untuk membuka WARP.',
+      'Tautan ini tidak cocok dengan organisasi saat ini. Buka kembali halaman masuk dan salin tautan lengkap untuk membuka WD.',
   'zero_trust_paste_clipboard': 'Isi dari papan klip',
   'zero_trust_clipboard_empty':
       'Papan klip tidak berisi tautan kembali setelah masuk.',
@@ -175,7 +175,7 @@ const Map<String, String> kIdCatalog = <String, String>{
   'delete': 'Hapus',
   'delete_profile': 'Hapus akun?',
   'delete_profile_body':
-      "Hapus akun ini dan informasi masuk WARP-nya dari perangkat ini? Jika kunci lisensi terikat, WD juga mencoba melepaskannya.",
+      "Hapus akun ini dan informasi masuk WD-nya dari perangkat ini? Jika kunci lisensi terikat, WD juga mencoba melepaskannya.",
   'delete_zero_trust_profile_body':
       'Akun dan informasi masuk dihapus dari perangkat ini. Minta administrator menghapus juga catatan perangkat di dasbor Zero Trust organisasi.',
   'license_not_applicable': 'Akun organisasi · Eksperimental',
@@ -277,12 +277,12 @@ const Map<String, String> kIdCatalog = <String, String>{
   'update_package_unavailable':
       'Tidak ada pemasang untuk perangkat ini. Unduh dari halaman rilis.',
   'notice': 'Selesai',
-  'identity': 'Akun WARP',
+  'identity': 'Akun WD',
   'identity_and_license': 'Akun dan lisensi',
-  'license_cleanup_pending': 'Pendaftaran perangkat WARP lama belum dihapus.',
+  'license_cleanup_pending': 'Pendaftaran perangkat WD lama belum dihapus.',
   'copy_license': 'Salin kunci lisensi',
   'change_license': 'Ubah kunci lisensi',
-  'unbind_license': 'Kembali ke WARP Free',
+  'unbind_license': 'Kembali ke WD Free',
   'export_warp_secret': 'Ekspor config.json',
   'close': 'Tutup',
   'advanced': 'Pengaturan jaringan lanjutan',
@@ -388,14 +388,14 @@ const Map<String, String> kIdCatalog = <String, String>{
   'license': 'Lisensi',
   'clear_all_data': 'Hapus semua data',
   'clear_all_data_help':
-      'Putuskan koneksi dan hapus permanen semua akun, informasi masuk WARP, pengaturan, cache, serta catatan diagnostik dari perangkat ini.',
+      'Putuskan koneksi dan hapus permanen semua akun, informasi masuk WD, pengaturan, cache, serta catatan diagnostik dari perangkat ini.',
   'clear_all_data_confirm':
       'Tidak dapat dibatalkan. WD akan memutuskan koneksi, menghapus semua akun dan informasi masuk, lalu kembali ke penyiapan awal.',
   'clear_all_data_complete': 'Semua data WD lokal telah dihapus.',
   'unofficial':
-      'Klien tidak resmi yang kompatibel dengan layanan Cloudflare® WARP®. Tidak berafiliasi dengan, disponsori, atau didukung oleh Cloudflare, Inc.',
+      'Klien tidak resmi yang kompatibel dengan layanan Cloudflare® WD®. Tidak berafiliasi dengan, disponsori, atau didukung oleh Cloudflare, Inc.',
   'trademark_attribution':
-      'Cloudflare dan WARP adalah merek dagang dan/atau merek dagang terdaftar milik Cloudflare, Inc. di Amerika Serikat dan yurisdiksi lainnya.',
+      'Cloudflare dan WD adalah merek dagang dan/atau merek dagang terdaftar milik Cloudflare, Inc. di Amerika Serikat dan yurisdiksi lainnya.',
   'welcome_title': 'Selamat datang di WD',
   'setup_progress': 'Langkah penyiapan {current} dari {total}',
   'get_started': 'Mulai',
@@ -406,10 +406,10 @@ const Map<String, String> kIdCatalog = <String, String>{
   'terms_body':
       'WD adalah klien independen. Penggunaan WARP pribadi atau pendaftaran Zero Trust eksperimental tetap tunduk pada ketentuan dan kebijakan privasi Cloudflare.',
   'terms_accept': 'Saya memahami dan menerima ketentuan ini.',
-  'identity_title': 'Siapkan akun WARP pribadi',
-  'register_new': 'Buat akun WARP gratis',
-  'manual_secret': 'Masukkan WARP Secret',
-  'warp_secret': 'WARP Secret',
+  'identity_title': 'Siapkan akun WD pribadi',
+  'register_new': 'Buat akun WD gratis',
+  'manual_secret': 'Masukkan WD Secret',
+  'warp_secret': 'WD Secret',
   'show_secret': 'Tampilkan rahasia',
   'hide_secret': 'Sembunyikan rahasia',
   'finish_setup': 'Selesaikan penyiapan',
@@ -591,7 +591,7 @@ const Map<String, String> kIdCatalog = <String, String>{
   'diag_fail_H2_GOAWAY': 'HTTP/2 menerima GOAWAY',
   'diag_fail_ALL_TRANSPORTS_FAILED': 'HTTP/3 dan HTTP/2 keduanya gagal',
   'diag_fail_ENDPOINT_PIN_MISMATCH': 'Pin endpoint tidak cocok',
-  'diag_fail_IDENTITY_INVALID': 'Akun WARP tidak valid',
+  'diag_fail_IDENTITY_INVALID': 'Akun WD tidak valid',
   'diag_fail_AUTHENTICATION_FAILED': 'Autentikasi gagal',
   'diag_fail_CONFIGURATION_INVALID': 'Konfigurasi tidak valid',
   'diag_fail_CONNECT_IP_REJECTED': 'CONNECT-IP ditolak',
@@ -625,9 +625,9 @@ const Map<String, String> kIdCatalog = <String, String>{
   'diag_fix_check_physical_network':
       'Pastikan Wi-Fi atau data seluler berfungsi tanpa WD, lalu coba sambungkan lagi.',
   'diag_fix_refresh_or_replace_identity':
-      'Di Akun, pilih Siapkan akun WARP untuk akun ini. Masuk lagi atau buat akun WARP baru, lalu sambungkan kembali.',
+      'Di Akun, pilih Siapkan akun WD untuk akun ini. Masuk lagi atau buat akun WD baru, lalu sambungkan kembali.',
   'diag_fix_replace_identity':
-      'Di Akun → Siapkan akun WARP, masuk kembali atau impor informasi masuk WARP yang valid.',
+      'Di Akun → Siapkan akun WD, masuk kembali atau impor informasi masuk WD yang valid.',
   'diag_fix_review_configuration':
       'Di Pengaturan → Pengaturan jaringan lanjutan, perbaiki isian yang ditandai lalu terapkan perubahan.',
   'diag_fix_restore_platform_state':
@@ -721,7 +721,7 @@ const Map<String, String> kIdCatalog = <String, String>{
   'tunnelEmails': "Alamat email yang diizinkan, pisahkan dengan koma",
   'tunnelEgress': "Koneksi ke Cloudflare",
   'tunnelPhysical': "Jaringan fisik · port 7844",
-  'tunnelWarp': "Hanya melalui WARP",
+  'tunnelWarp': "Hanya melalui WD",
   'tunnelReview': "Tinjau pengaturan berbagi",
   'tunnelConfirm':
       "Hanya tujuan lokal yang disetujui yang dapat dijangkau. Orang dengan hak akses dapat menggunakan layanan ini.",

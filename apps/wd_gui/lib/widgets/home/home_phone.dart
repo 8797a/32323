@@ -10,12 +10,9 @@ import '../controller_selector.dart';
 import '../wd_logo.dart';
 import 'home_details.dart';
 
-/// Phone page heading: the brand and the active account, which opens
-/// Accounts.
+/// Phone page heading: the brand.
 class HomePhoneHeader extends StatelessWidget {
-  const HomePhoneHeader({required this.controller, super.key});
-
-  final AppController controller;
+  const HomePhoneHeader({super.key});
 
   @override
   Widget build(BuildContext context) {
@@ -35,77 +32,7 @@ class HomePhoneHeader extends StatelessWidget {
             ],
           ),
         ),
-        const SizedBox(width: WDSpace.m),
-        Expanded(
-          child: Align(
-            alignment: AlignmentDirectional.centerEnd,
-            child: ControllerSelector<(String, String)>(
-              controller: controller,
-              active: (app) => app.section == AppSection.home,
-              selector: (app) => (app.homeAccountName, app.strings.catalogId),
-              builder: (context, view) =>
-                  _AccountChip(controller: controller, name: view.$1),
-            ),
-          ),
-        ),
       ],
-    );
-  }
-}
-
-class _AccountChip extends StatelessWidget {
-  const _AccountChip({required this.controller, required this.name});
-
-  final AppController controller;
-  final String name;
-
-  @override
-  Widget build(BuildContext context) {
-    final theme = Theme.of(context);
-    final label = '${controller.strings.get('active_profile')}: $name';
-    return Tooltip(
-      message: label,
-      child: Semantics(
-        button: true,
-        label: label,
-        excludeSemantics: true,
-        child: Material(
-          key: const ValueKey('home-account-chip'),
-          color: theme.colorScheme.surfaceContainerHigh,
-          shape: const StadiumBorder(),
-          clipBehavior: Clip.antiAlias,
-          child: InkWell(
-            onTap: null,
-            child: ConstrainedBox(
-              constraints: const BoxConstraints(minHeight: 40),
-              child: Padding(
-                padding: const EdgeInsetsDirectional.fromSTEB(10, 6, 14, 6),
-                child: Row(
-                  mainAxisSize: MainAxisSize.min,
-                  children: [
-                    Icon(
-                      LucideIcons.circleUserRound,
-                      size: 18,
-                      color: theme.colorScheme.onSurfaceVariant,
-                    ),
-                    const SizedBox(width: WDSpace.xs - 2),
-                    Flexible(
-                      child: Text(
-                        name,
-                        maxLines: 1,
-                        overflow: TextOverflow.ellipsis,
-                        style: theme.textTheme.labelLarge?.copyWith(
-                          fontWeight: FontWeight.w600,
-                        ),
-                      ),
-                    ),
-                  ],
-                ),
-              ),
-            ),
-          ),
-        ),
-      ),
     );
   }
 }
@@ -182,6 +109,11 @@ class HomeStatusCard extends StatelessWidget {
               ? null
               : statusToneColor(context, killTone),
         ),
+      ),
+      EncryptionStatus(
+        key: const ValueKey('home-encryption'),
+        connected: view.connected,
+        strings: strings,
       ),
       if (view.alwaysOn)
         ReadoutRow(

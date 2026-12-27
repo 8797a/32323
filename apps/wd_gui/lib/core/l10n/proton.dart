@@ -25,11 +25,11 @@ const kProtonEn = <String, String>{
       'Proton requires human verification, which is unavailable in this macOS app. Use another Proton account or import a WireGuard configuration.',
   'empty_login': 'Sign in to add a Proton account.',
   'fallback_account':
-      'Could not reach Proton. Select an existing WARP account and retry.',
+      'Could not reach Proton. Select an existing WD account and retry.',
   'fallback_failed':
-      'Could not connect through WARP. Check the selected WARP account and network, then retry.',
-  'fallback_starting': 'Connecting through WARP…',
-  'fallback_active': 'This account task is using WARP, including verification.',
+      'Could not connect through WD. Check the selected WD account and network, then retry.',
+  'fallback_starting': 'Connecting through WD…',
+  'fallback_active': 'This account task is using WD, including verification.',
   'connection_api':
       'A Proton API request failed. Retry or review the Proton account in Chain proxy.',
   "connection_authentication":
@@ -179,10 +179,10 @@ const kProtonZhCn = <String, String>{
   'verification_unavailable_macos':
       'Proton 要求人机验证，但此 macOS 应用不支持该功能。请使用其他 Proton 账号，或导入 WireGuard 配置。',
   'empty_login': '请登录以添加 Proton 账号。',
-  'fallback_account': '无法连接 Proton。请选择已有的 WARP 账号后重试。',
-  'fallback_failed': '无法通过 WARP 连接。请检查所选 WARP 账号及网络后重试。',
-  'fallback_starting': '正在通过 WARP 连接…',
-  'fallback_active': '本次账号操作及人机验证正在通过 WARP 连接。',
+  'fallback_account': '无法连接 Proton。请选择已有的 WD 账号后重试。',
+  'fallback_failed': '无法通过 WD 连接。请检查所选 WD 账号及网络后重试。',
+  'fallback_starting': '正在通过 WD 连接…',
+  'fallback_active': '本次账号操作及人机验证正在通过 WD 连接。',
   'connection_api': 'Proton API 请求失败，请重试或在“链式代理”中检查 Proton 账号。',
   "connection_authentication": "Proton 授权失败，请打开“链式代理”重新登录 Proton。",
   "connection_certificate": "Proton 拒绝了连接证书且自动恢复失败，请重新连接或重新登录 Proton。",
@@ -241,7 +241,7 @@ const kProtonZhCn = <String, String>{
   'automatic_hint': '连接时选择延迟最低的服务器。',
   'available_servers': '可用服务器',
   'choose_server': '选择服务器',
-  'search_servers': '搜索名称、国家或城市',
+  'search_servers': '搜索名称、地区或城市',
   'load_servers': '加载服务器列表',
   'change_server': '切换服务器',
   'refresh_servers': '刷新列表',

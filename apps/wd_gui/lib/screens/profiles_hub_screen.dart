@@ -290,7 +290,7 @@ class _ProfilesScreenState extends State<ProfilesScreen> {
                     : 'chain_exit',
                 exitNames: _exitNames,
               )
-            : 'WARP',
+            : 'WD',
       ),
       _SceneFact(
         icon: LucideIcons.mapPin,

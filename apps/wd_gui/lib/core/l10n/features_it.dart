@@ -386,7 +386,7 @@ const Map<String, String> kChainIt = <String, String>{
 
   "add_proxy": "Aggiungi proxy",
   "proxy_hint":
-      "Connessione tramite WARP. HTTP trasporta TCP; SOCKS5 può trasportare anche UDP con H3/H2.",
+      "Connessione tramite WD. HTTP trasporta TCP; SOCKS5 può trasportare anche UDP con H3/H2.",
   "dns_inherit":
       "Lascia vuoto per ereditare il DNS di rete. Le richieste usano questa uscita.",
   "scope_proxy_only":
@@ -448,7 +448,7 @@ const Map<String, String> kChainIt = <String, String>{
   'metadata_limit':
       'La raccolta di configurazioni non ha spazio per altre voci.',
   'title': 'Proxy a catena',
-  'subtitle': 'Scegli un’uscita raggiunta tramite WARP.',
+  'subtitle': 'Scegli un’uscita raggiunta tramite WD.',
   'source': 'Origine dell’uscita',
   'enable': 'Attiva proxy a catena',
   'import_file': 'Importa file',
@@ -495,21 +495,21 @@ const Map<String, String> kChainIt = <String, String>{
   'file_busy': 'Un selettore di file è già aperto.',
   'connected': 'Connesso',
   'connecting': 'Connessione in corso',
-  'connecting_warp': 'Connessione a WARP',
+  'connecting_warp': 'Connessione a WD',
   'connecting_node': 'Connessione al nodo proxy',
   'configuring_network': 'Configurazione della rete',
-  'reconnecting_warp': 'Riconnessione a WARP',
+  'reconnecting_warp': 'Riconnessione a WD',
   'reconnecting_node': 'Riconnessione al nodo proxy',
-  'warp_failed': 'Connessione a WARP non riuscita',
+  'warp_failed': 'Connessione a WD non riuscita',
   'node_failed': 'Connessione al nodo proxy non riuscita',
   'node_error':
-      'La connessione a WARP è riuscita, ma quella al nodo proxy è fallita. Controlla le impostazioni del nodo o scegline un altro.',
+      'La connessione a WD è riuscita, ma quella al nodo proxy è fallita. Controlla le impostazioni del nodo o scegline un altro.',
   'node_auth_error':
-      'La connessione a WARP è riuscita, ma l’autenticazione sul nodo proxy è fallita. Controlla le credenziali del nodo.',
+      'La connessione a WD è riuscita, ma l’autenticazione sul nodo proxy è fallita. Controlla le credenziali del nodo.',
   'node_certificate_error':
-      'La connessione a WARP è riuscita, ma non è stato possibile verificare il certificato del nodo proxy. Controlla le impostazioni del nodo.',
+      'La connessione a WD è riuscita, ma non è stato possibile verificare il certificato del nodo proxy. Controlla le impostazioni del nodo.',
   'node_protocol_error':
-      'La connessione a WARP è riuscita, ma la negoziazione con il nodo proxy è fallita. Controlla il protocollo e le impostazioni del nodo.',
+      'La connessione a WD è riuscita, ma la negoziazione con il nodo proxy è fallita. Controlla il protocollo e le impostazioni del nodo.',
   'unknown_chain_error':
       'Impossibile determinare in quale fase si è verificato l’errore. Avvia la diagnostica.',
   'error': 'Connessione non riuscita',

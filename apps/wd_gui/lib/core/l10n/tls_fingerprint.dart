@@ -6,7 +6,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Update WD to configure multiple MASQUE connections.",
     'device_p384': 'P-384 device key (experimental)',
     'device_p384_help':
-        'Uses P-384 instead of P-256 for this registration. Official WARP clients may reject it.',
+        'Uses P-384 instead of P-256 for this registration. Official WD clients may reject it.',
     'device_p384_unsupported': 'Update WD to register a P-384 key.',
     'tls_require_pq': 'Require post-quantum key exchange',
     'tls_require_pq_help':
@@ -23,7 +23,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_help": "1–{max}，默认 1；修改后重新连接。",
     "masque_connections_unsupported": "请更新 WD 后配置多条 MASQUE 连接。",
     'device_p384': 'P-384 设备密钥（实验性）',
-    'device_p384_help': '本次注册使用 P-384，默认使用 P-256。官方 WARP 客户端可能不兼容。',
+    'device_p384_help': '本次注册使用 P-384，默认使用 P-256。官方 WD 客户端可能不兼容。',
     'device_p384_unsupported': '请更新 WD 后再注册 P-384 密钥。',
     'tls_require_pq': '强制后量子密钥交换',
     'tls_require_pq_help': '只允许 X25519MLKEM768，部分服务器可能无法连接。',
@@ -37,7 +37,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_help": "1–{max}，預設 1；變更後重新連線。",
     "masque_connections_unsupported": "請更新 WD 後設定多條 MASQUE 連線。",
     'device_p384': 'P-384 裝置金鑰（實驗性）',
-    'device_p384_help': '本次註冊使用 P-384，預設為 P-256。官方 WARP 用戶端可能不相容。',
+    'device_p384_help': '本次註冊使用 P-384，預設為 P-256。官方 WD 用戶端可能不相容。',
     'device_p384_unsupported': '請更新 WD 後再註冊 P-384 金鑰。',
     'tls_require_pq': '強制使用後量子金鑰交換',
     'tls_require_pq_help': '只允許 X25519MLKEM768，部分伺服器可能無法連線。',
@@ -51,7 +51,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_help": "1–{max}，預設 1；變更後重新連線。",
     "masque_connections_unsupported": "請更新 WD 後設定多條 MASQUE 連線。",
     'device_p384': 'P-384 裝置密鑰（實驗性）',
-    'device_p384_help': '今次註冊使用 P-384，預設為 P-256。官方 WARP 客戶端可能不相容。',
+    'device_p384_help': '今次註冊使用 P-384，預設為 P-256。官方 WD 客戶端可能不相容。',
     'device_p384_unsupported': '請更新 WD 後再註冊 P-384 密鑰。',
     'tls_require_pq': '強制使用後量子密鑰交換',
     'tls_require_pq_help': '只允許 X25519MLKEM768，部分伺服器可能無法連接。',
@@ -66,7 +66,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_unsupported": "複数の MASQUE 接続を設定するには WD を更新してください。",
     'device_p384': 'P-384 デバイス鍵（試験的）',
     'device_p384_help':
-        '今回の登録には既定の P-256 に代えて P-384 を使用します。公式 WARP アプリでは利用できない場合があります。',
+        '今回の登録には既定の P-256 に代えて P-384 を使用します。公式 WD アプリでは利用できない場合があります。',
     'device_p384_unsupported': 'P-384 鍵を登録するには WD を更新してください。',
     'tls_require_pq': '耐量子鍵交換を必須にする',
     'tls_require_pq_help': 'X25519MLKEM768 のみを許可します。一部のサーバーに接続できなくなる場合があります。',
@@ -82,7 +82,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_unsupported": "여러 MASQUE 연결을 설정하려면 WD를 업데이트하세요.",
     'device_p384': 'P-384 기기 키(실험적)',
     'device_p384_help':
-        '이번 등록에는 기본 P-256 대신 P-384를 사용합니다. 공식 WARP 앱과 호환되지 않을 수 있습니다.',
+        '이번 등록에는 기본 P-256 대신 P-384를 사용합니다. 공식 WD 앱과 호환되지 않을 수 있습니다.',
     'device_p384_unsupported': 'P-384 키를 등록하려면 WD를 업데이트하세요.',
     'tls_require_pq': '양자 내성 키 교환 필수',
     'tls_require_pq_help': 'X25519MLKEM768만 허용합니다. 일부 서버에 연결할 수 없을 수 있습니다.',
@@ -100,7 +100,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Actualiza WD para configurar varias conexiones MASQUE.",
     'device_p384': 'Clave de dispositivo P-384 (experimental)',
     'device_p384_help':
-        'Usa P-384 en lugar de P-256 para este registro. El cliente oficial de WARP podría rechazarla.',
+        'Usa P-384 en lugar de P-256 para este registro. El cliente oficial de WD podría rechazarla.',
     'device_p384_unsupported':
         'Actualiza WD para registrar una clave P-384.',
     'tls_require_pq': 'Exigir intercambio de claves poscuántico',
@@ -120,7 +120,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Atualize o WD para configurar várias conexões MASQUE.",
     'device_p384': 'Chave de dispositivo P-384 (experimental)',
     'device_p384_help':
-        'Usa P-384 em vez de P-256 neste registro. O aplicativo oficial do WARP pode recusá-la.',
+        'Usa P-384 em vez de P-256 neste registro. O aplicativo oficial do WD pode recusá-la.',
     'device_p384_unsupported':
         'Atualize o WD para registrar uma chave P-384.',
     'tls_require_pq': 'Exigir troca de chaves pós-quântica',
@@ -139,7 +139,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Mettez WD à jour pour configurer plusieurs connexions MASQUE.",
     'device_p384': 'Clé d’appareil P-384 (expérimental)',
     'device_p384_help':
-        'Utilise P-384 au lieu de P-256 pour cet enregistrement. Le client WARP officiel peut refuser cette clé.',
+        'Utilise P-384 au lieu de P-256 pour cet enregistrement. Le client WD officiel peut refuser cette clé.',
     'device_p384_unsupported':
         'Mettez à jour WD pour enregistrer une clé P-384.',
     'tls_require_pq': 'Exiger un échange de clés post-quantique',
@@ -160,7 +160,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Werk WD bij om meerdere MASQUE-verbindingen in te stellen.",
     'device_p384': 'P-384-apparaatsleutel (experimenteel)',
     'device_p384_help':
-        'Gebruik P-384 in plaats van P-256 voor deze registratie. De officiële WARP-app kan deze sleutel weigeren.',
+        'Gebruik P-384 in plaats van P-256 voor deze registratie. De officiële WD-app kan deze sleutel weigeren.',
     'device_p384_unsupported':
         'Werk WD bij om een P-384-sleutel te registreren.',
     'tls_require_pq': 'Postkwantumsleuteluitwisseling vereisen',
@@ -181,7 +181,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Birden fazla MASQUE bağlantısı ayarlamak için WD’yi güncelleyin.",
     'device_p384': 'P-384 cihaz anahtarı (deneysel)',
     'device_p384_help':
-        'Bu kayıtta P-256 yerine P-384 kullanılır. Resmî WARP istemcisi bu anahtarı reddedebilir.',
+        'Bu kayıtta P-256 yerine P-384 kullanılır. Resmî WD istemcisi bu anahtarı reddedebilir.',
     'device_p384_unsupported':
         'P-384 anahtarı kaydetmek için WD’yi güncelleyin.',
     'tls_require_pq': 'Kuantum sonrası anahtar değişimini zorunlu tut',
@@ -202,7 +202,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Обновите WD, чтобы настроить несколько соединений MASQUE.",
     'device_p384': 'Ключ устройства P-384 (экспериментально)',
     'device_p384_help':
-        'Для этой регистрации используется P-384 вместо P-256. Официальный клиент WARP может отклонить ключ.',
+        'Для этой регистрации используется P-384 вместо P-256. Официальный клиент WD может отклонить ключ.',
     'device_p384_unsupported': 'Обновите WD для регистрации ключа P-384.',
     'tls_require_pq': 'Требовать постквантовый обмен ключами',
     'tls_require_pq_help':
@@ -222,7 +222,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "برای تنظیم چند اتصال MASQUE، WD را به‌روز کنید.",
     'device_p384': 'کلید دستگاه P-384 (آزمایشی)',
     'device_p384_help':
-        'برای این ثبت‌نام از P-384 به‌جای P-256 استفاده می‌شود. ممکن است برنامه رسمی WARP این کلید را نپذیرد.',
+        'برای این ثبت‌نام از P-384 به‌جای P-256 استفاده می‌شود. ممکن است برنامه رسمی WD این کلید را نپذیرد.',
     'device_p384_unsupported':
         'برای ثبت کلید P-384، برنامه WD را به‌روز کنید.',
     'tls_require_pq': 'الزام تبادل کلید پساکوانتومی',
@@ -241,7 +241,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
     "masque_connections_unsupported": "حدّث WD لضبط عدة اتصالات MASQUE.",
     'device_p384': 'مفتاح جهاز P-384 (تجريبي)',
     'device_p384_help':
-        'يستخدم P-384 بدلاً من P-256 لهذا التسجيل. قد لا يقبل تطبيق WARP الرسمي هذا المفتاح.',
+        'يستخدم P-384 بدلاً من P-256 لهذا التسجيل. قد لا يقبل تطبيق WD الرسمي هذا المفتاح.',
     'device_p384_unsupported': 'حدّث WD لتسجيل مفتاح P-384.',
     'tls_require_pq': 'اشتراط تبادل مفاتيح ما بعد الكم',
     'tls_require_pq_help':
@@ -260,7 +260,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "WD aktualisieren, um mehrere MASQUE-Verbindungen einzustellen.",
     'device_p384': 'P-384-Geräteschlüssel (experimentell)',
     'device_p384_help':
-        'Verwendet für diese Registrierung P-384 statt P-256. Die offizielle WARP-App lehnt den Schlüssel möglicherweise ab.',
+        'Verwendet für diese Registrierung P-384 statt P-256. Die offizielle WD-App lehnt den Schlüssel möglicherweise ab.',
     'device_p384_unsupported':
         'Aktualisiere WD, um einen P-384-Schlüssel zu registrieren.',
     'tls_require_pq': 'Post-Quanten-Schlüsselaustausch erzwingen',
@@ -280,7 +280,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Perbarui WD untuk mengatur beberapa koneksi MASQUE.",
     'device_p384': 'Kunci perangkat P-384 (eksperimental)',
     'device_p384_help':
-        'Gunakan P-384 sebagai pengganti P-256 untuk pendaftaran ini. Aplikasi WARP resmi mungkin menolaknya.',
+        'Gunakan P-384 sebagai pengganti P-256 untuk pendaftaran ini. Aplikasi WD resmi mungkin menolaknya.',
     'device_p384_unsupported': 'Perbarui WD untuk mendaftarkan kunci P-384.',
     'tls_require_pq': 'Wajibkan pertukaran kunci pascakuantum',
     'tls_require_pq_help':
@@ -300,7 +300,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Aggiorna WD per configurare più connessioni MASQUE.",
     'device_p384': 'Chiave dispositivo P-384 (sperimentale)',
     'device_p384_help':
-        'Usa P-384 al posto di P-256 per questa registrazione. Il client WARP ufficiale potrebbe rifiutarla.',
+        'Usa P-384 al posto di P-256 per questa registrazione. Il client WD ufficiale potrebbe rifiutarla.',
     'device_p384_unsupported':
         'Aggiorna WD per registrare una chiave P-384.',
     'tls_require_pq': 'Richiedi scambio di chiavi post-quantistico',
@@ -320,7 +320,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Zaktualizuj WD, aby skonfigurować wiele połączeń MASQUE.",
     'device_p384': 'Klucz urządzenia P-384 (eksperymentalny)',
     'device_p384_help':
-        'Użyj P-384 zamiast P-256 podczas tej rejestracji. Oficjalny klient WARP może odrzucić ten klucz.',
+        'Użyj P-384 zamiast P-256 podczas tej rejestracji. Oficjalny klient WD może odrzucić ten klucz.',
     'device_p384_unsupported':
         'Zaktualizuj WD, aby zarejestrować klucz P-384.',
     'tls_require_pq': 'Wymagaj postkwantowej wymiany kluczy',
@@ -340,7 +340,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "อัปเดต WD เพื่อตั้งค่าการเชื่อมต่อ MASQUE หลายรายการ",
     'device_p384': 'กุญแจอุปกรณ์ P-384 (ทดลอง)',
     'device_p384_help':
-        'ใช้ P-384 แทน P-256 ในการลงทะเบียนครั้งนี้ แอป WARP อย่างเป็นทางการอาจไม่รองรับ',
+        'ใช้ P-384 แทน P-256 ในการลงทะเบียนครั้งนี้ แอป WD อย่างเป็นทางการอาจไม่รองรับ',
     'device_p384_unsupported': 'อัปเดต WD เพื่อลงทะเบียนกุญแจ P-384',
     'tls_require_pq': 'บังคับใช้การแลกเปลี่ยนกุญแจหลังยุคควอนตัม',
     'tls_require_pq_help':
@@ -359,7 +359,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Оновіть WD, щоб налаштувати кілька з’єднань MASQUE.",
     'device_p384': 'Ключ пристрою P-384 (експериментально)',
     'device_p384_help':
-        'Для цієї реєстрації використовується P-384 замість P-256. Офіційний клієнт WARP може відхилити ключ.',
+        'Для цієї реєстрації використовується P-384 замість P-256. Офіційний клієнт WD може відхилити ключ.',
     'device_p384_unsupported': 'Оновіть WD, щоб зареєструвати ключ P-384.',
     'tls_require_pq': 'Вимагати постквантового обміну ключами',
     'tls_require_pq_help':
@@ -378,7 +378,7 @@ const kTlsFingerprintCatalogs = <String, Map<String, String>>{
         "Cập nhật WD để thiết lập nhiều kết nối MASQUE.",
     'device_p384': 'Khóa thiết bị P-384 (thử nghiệm)',
     'device_p384_help':
-        'Dùng P-384 thay cho P-256 khi đăng ký lần này. Ứng dụng WARP chính thức có thể từ chối khóa này.',
+        'Dùng P-384 thay cho P-256 khi đăng ký lần này. Ứng dụng WD chính thức có thể từ chối khóa này.',
     'device_p384_unsupported': 'Cập nhật WD để đăng ký khóa P-384.',
     'tls_require_pq': 'Yêu cầu trao đổi khóa hậu lượng tử',
     'tls_require_pq_help':

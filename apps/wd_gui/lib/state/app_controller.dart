@@ -1121,6 +1121,7 @@ class AppController extends ChangeNotifier {
   List<AppSection> get availableSections => const <AppSection>[
     AppSection.home,
     AppSection.profiles,
+    AppSection.settings,
   ];
   String? _lastError;
   bool _lastErrorFromConnection = false;
@@ -1266,23 +1267,6 @@ class AppController extends ChangeNotifier {
     return scenarios.runtimeConfirmed
         ? scenarios.catalog?.appliedAccountId
         : null;
-  }
-
-  String get homeAccountName {
-    if (!snapshot.isConnected) return strings.accountName(activeProfile);
-    final running = runningAccountId;
-    if (running != null) {
-      for (final account in profiles) {
-        if (account.id == running) return strings.accountName(account);
-      }
-      return strings.get('scenario_unknown');
-    }
-    final settings = networkSettings.state;
-    if (settings != null &&
-        (!settings.runtimeObserved || settings.sessionId != null)) {
-      return strings.get('scenario_unknown');
-    }
-    return strings.accountName(activeProfile);
   }
 
   EndpointSubscriptionTier? get activeAccountSubscriptionTier =>
