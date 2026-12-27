@@ -100,6 +100,14 @@ class ExitLocationView {
     final target = mode == ExitMode.smart ? profile.exitRegion!.country : null;
 
     if (snapshot.isConnected) {
+      // Automatic names no country: only the mode is shown.
+      if (mode == ExitMode.automatic) {
+        return ExitLocationView(
+          interactive: interactive,
+          connected: true,
+          label: s.get('region_home_default'),
+        );
+      }
       final measured = measuredCountry(s, snapshot.exit);
       final regional = mode == ExitMode.smart || mode == ExitMode.manual;
       // The session starts before Cloudflare has named its country. Until then
