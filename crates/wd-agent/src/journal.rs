@@ -778,9 +778,9 @@ fn host_network(address: IpAddr) -> IpNet {
 }
 
 fn valid_adapter_name(value: &str) -> bool {
-    value.len() == 18
+    value.len() == 15
         && value.starts_with("WD-")
-        && value[6..].bytes().all(|byte| byte.is_ascii_hexdigit())
+        && value[3..].bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 /// What a true uninstall does with the Agent's machine state directory.

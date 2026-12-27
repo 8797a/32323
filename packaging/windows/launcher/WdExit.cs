@@ -1,4 +1,4 @@
-﻿// The single-file WdExit.exe. It carries the whole program as a zip, unpacks
+﻿// The single-file WD.exe. It carries the whole program as a zip, unpacks
 // it and starts it. TUN mode needs a Windows service, which has to live under
 // Program Files, so the first run asks for administrator rights once. Without
 // them the program still runs from LocalAppData, with the system proxy only.

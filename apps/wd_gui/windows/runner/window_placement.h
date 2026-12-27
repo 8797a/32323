@@ -8,7 +8,7 @@
 namespace wd {
 
 inline constexpr wchar_t kWDSettingsKey[] =
-    L"Software\\io.github.georgexie2333\\WdExit";
+    L"Software\\WD\\WdExit";
 
 // Last restored (not maximized) window rectangle, in physical pixels at |dpi|.
 struct WindowPlacement {

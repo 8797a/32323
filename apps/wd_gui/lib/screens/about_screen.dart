@@ -8,7 +8,7 @@ import '../widgets/common.dart';
 import '../widgets/external_link.dart';
 
 /// Version, the non-affiliation notice and the documents that stay relevant
-/// after first launch: Cloudflare's terms and privacy policies, the source
+/// after first launch: Cloudflare's terms and privacy policies
 /// and the bundled open-source licenses. Rows use the Settings list metrics.
 class AboutScreen extends StatelessWidget {
   const AboutScreen({required this.controller, super.key});
@@ -54,13 +54,6 @@ class AboutScreen extends StatelessWidget {
                   external: true,
                   onTap: () => open(url),
                 ),
-              LinkRow(
-                key: const ValueKey('about-source-code'),
-                icon: LucideIcons.code2,
-                title: strings.get('source_code'),
-                external: true,
-                onTap: () => open(kSourceCodeUrl),
-              ),
               LinkRow(
                 key: const ValueKey('about-licenses'),
                 icon: LucideIcons.scrollText,

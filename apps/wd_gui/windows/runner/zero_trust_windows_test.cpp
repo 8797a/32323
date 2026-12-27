@@ -146,7 +146,7 @@ void defaultWindowOnMixedDpiMonitors() {
 
 void windowPlacementRoundTripsAndRejectsForeignValues() {
   const std::wstring key =
-      L"Software\\io.github.georgexie2333\\WD\\placement-test-" +
+      L"Software\\WD\\WD\\placement-test-" +
       std::to_wstring(::GetCurrentProcessId());
   Expect(!wd::ReadWindowPlacement(HKEY_CURRENT_USER, key.c_str()),
          "windowPlacement.missing");
@@ -289,7 +289,7 @@ void malformedCallbacksAndTeamsAreRejected() {
 
 void unregisterDeletesOnlyAssociationPointingAtThisExe() {
   wchar_t key[160]{};
-  swprintf_s(key, L"Software\\io.github.georgexie2333\\WD\\zt-test-%lu",
+  swprintf_s(key, L"Software\\WD\\WD\\zt-test-%lu",
              ::GetCurrentProcessId());
   const wchar_t* ours = L"C:\\WD\\wd.exe";
   const wchar_t* other = L"C:\\Program Files\\Cloudflare\\Cloudflare WARP\\"
@@ -321,7 +321,7 @@ void unregisterDeletesOnlyAssociationPointingAtThisExe() {
 
 void temporaryAssociationRestoresPreviousHandler() {
   const std::wstring fixture =
-      L"Software\\io.github.georgexie2333\\WD\\zt-temporary-test-" +
+      L"Software\\WD\\WD\\zt-temporary-test-" +
       std::to_wstring(::GetCurrentProcessId());
   const std::wstring key = fixture + L"\\protocol";
   const std::wstring backup = key + L".WDBackup";
@@ -394,7 +394,7 @@ void temporaryAssociationRestoresPreviousHandler() {
 }
 
 std::string TestPipeName(const char* suffix) {
-  return R"(\\.\pipe\io.github.georgexie2333.wd.engine.v1-ui-test-)" +
+  return R"(\\.\pipe\wd.wd.engine.v1-ui-test-)" +
          std::to_string(::GetCurrentProcessId()) + "-" + suffix;
 }
 

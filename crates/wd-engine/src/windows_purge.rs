@@ -10,7 +10,7 @@ use thiserror::Error;
 use wd_platform::{VaultError, WindowsCredentialVault};
 
 const ENGINE_DATA_DIRECTORY: &str = "WD";
-const PREFERENCES_COMPANY_DIRECTORY: &str = "io.github.georgexie2333";
+const PREFERENCES_COMPANY_DIRECTORY: &str = "WD";
 const PREFERENCES_PRODUCT_DIRECTORY: &str = "WD";
 
 /// Deletes all current-user WD state after validating that the MSI supplied
@@ -180,7 +180,7 @@ mod tests {
     fn accepts_only_the_two_exact_current_user_locations() {
         let paths = validate_user_data_paths(
             Path::new(r"C:\Users\Alice\AppData\Local\WD\config.json"),
-            Path::new(r"C:\Users\Alice\AppData\Roaming\io.github.georgexie2333\WD"),
+            Path::new(r"C:\Users\Alice\AppData\Roaming\WD\WD"),
             Path::new(r"C:\Users\Alice\AppData\Local"),
             Path::new(r"C:\Users\Alice\AppData\Roaming"),
         )
@@ -191,7 +191,7 @@ mod tests {
         );
         assert_eq!(
             paths.preferences_company_directory,
-            Path::new(r"C:\Users\Alice\AppData\Roaming\io.github.georgexie2333")
+            Path::new(r"C:\Users\Alice\AppData\Roaming\WD")
         );
     }
 
@@ -209,7 +209,7 @@ mod tests {
     fn rejects_parent_traversal_and_unrelated_directories() {
         let error = validate_user_data_paths(
             Path::new(r"C:\Users\Alice\AppData\Local\WD\..\Other\config.json"),
-            Path::new(r"C:\Users\Alice\AppData\Roaming\io.github.georgexie2333\WD"),
+            Path::new(r"C:\Users\Alice\AppData\Roaming\WD\WD"),
             Path::new(r"C:\Users\Alice\AppData\Local"),
             Path::new(r"C:\Users\Alice\AppData\Roaming"),
         )

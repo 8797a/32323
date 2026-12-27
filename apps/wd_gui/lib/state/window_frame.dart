@@ -21,7 +21,7 @@ class WindowFrame extends ChangeNotifier {
   static final WindowFrame instance = WindowFrame._();
 
   static const MethodChannel _channel = MethodChannel(
-    'io.github.georgexie2333.wd/window_frame',
+    'wd.wd/window_frame',
   );
 
   bool _enabled = false;

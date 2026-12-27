@@ -51,9 +51,8 @@ jobs:
         run: |
           New-Item -ItemType Directory dist | Out-Null
           Copy-Item apps/wd_gui/build/windows/x64/runner/Release/* dist -Recurse
-          Copy-Item target/release/wd-engine.exe, target/release/wd-agent.exe, LICENSE.md dist
+          Copy-Item target/release/wd-engine.exe, target/release/wd-agent.exe dist
           Copy-Item third_party/wintun-0.14.1/wintun/bin/amd64/wintun.dll dist
-          Copy-Item third_party/wintun-0.14.1/wintun/LICENSE.txt dist/wintun-LICENSE.txt
           Copy-Item packaging/windows/uninstall.*, packaging/windows/repair-network.* dist
 
       - name: Single exe
@@ -64,7 +63,7 @@ jobs:
           New-Item -ItemType Directory release | Out-Null
           $framework = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
           & "$framework\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 `
-            /out:release\WdExit.exe /win32icon:apps\wd_gui\windows\runner\resources\app_icon.ico `
+            /out:release\WD.exe /win32icon:apps\wd_gui\windows\runner\resources\app_icon.ico `
             /resource:payload.zip,payload.zip /r:System.IO.Compression.dll `
             /r:System.ServiceProcess.dll /r:System.Windows.Forms.dll packaging\windows\launcher\WdExit.cs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -72,5 +71,5 @@ jobs:
       - uses: actions/upload-artifact@v4
         with:
           name: wd-exit-windows-x64
-          path: release/WdExit.exe
+          path: release/WD.exe
           if-no-files-found: error

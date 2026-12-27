@@ -30,7 +30,7 @@ class PlatformShellBridge {
   }
 
   static const MethodChannel _channel = MethodChannel(
-    'io.github.georgexie2333.wd/engine',
+    'wd.wd/engine',
   );
 
   final AppController _controller;

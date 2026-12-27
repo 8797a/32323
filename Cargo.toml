@@ -41,7 +41,6 @@ version = "0.4.1"
 edition = "2024"
 rust-version = "1.97.1"
 license = "MIT"
-repository = "https://github.com/GeorgeXie2333/wd-app"
 authors = ["WD contributors"]
 
 [workspace.lints.rust]

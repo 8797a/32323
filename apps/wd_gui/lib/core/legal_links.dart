@@ -14,5 +14,3 @@ const List<(String labelKey, String url)> kCloudflareLegalLinks = [
     'https://www.cloudflare.com/privacypolicy/',
   ),
 ];
-
-const String kSourceCodeUrl = 'https://github.com/GeorgeXie2333/wd-app';

@@ -1149,9 +1149,9 @@ fn adapter_name(plan: &ValidatedTunnelPlan) -> String {
 }
 
 fn valid_recovery_adapter_name(value: &str) -> bool {
-    value.len() == 18
+    value.len() == 15
         && value.starts_with("WD-")
-        && value[6..].bytes().all(|byte| byte.is_ascii_hexdigit())
+        && value[3..].bytes().all(|byte| byte.is_ascii_hexdigit())
 }
 
 fn lock_resources(

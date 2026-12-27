@@ -101,7 +101,7 @@ abstract interface class IdentityConfigurationClient {
 /// Reads one `config.json` through the platform picker, shared by every
 /// platform's native bridge.
 Future<IdentityConfigurationFile?> pickIdentityConfigurationFile() async {
-  const channel = MethodChannel('io.github.georgexie2333.wd/engine');
+  const channel = MethodChannel('wd.wd/engine');
   Map<Object?, Object?>? picked;
   try {
     picked = await channel.invokeMapMethod<Object?, Object?>(
@@ -461,7 +461,7 @@ abstract interface class EngineClient {
 /// The Windows dialog returns a candidate path only. The Agent opens and
 /// verifies the selected executable independently on every activation.
 Future<String?> chooseWindowsApplicationPath() async {
-  const channel = MethodChannel('io.github.georgexie2333.wd/engine');
+  const channel = MethodChannel('wd.wd/engine');
   return channel.invokeMethod<String>('chooseApplicationPath');
 }
 
@@ -554,7 +554,7 @@ abstract interface class ChainProfileClient {
 }
 
 Future<List<ChainConfigurationFile>> pickChainConfigurationFiles() async {
-  const channel = MethodChannel('io.github.georgexie2333.wd/engine');
+  const channel = MethodChannel('wd.wd/engine');
   List<Object?>? files;
   try {
     files = await channel.invokeListMethod<Object?>('readChainConfigurations');
@@ -938,10 +938,10 @@ class MethodChannelEngineClient
             const {},
       );
   static const MethodChannel _channel = MethodChannel(
-    'io.github.georgexie2333.wd/engine',
+    'wd.wd/engine',
   );
   static const EventChannel _events = EventChannel(
-    'io.github.georgexie2333.wd/engine_events',
+    'wd.wd/engine_events',
   );
 
   static EngineSnapshot _snapshotFromMap(Map<Object?, Object?>? value) {

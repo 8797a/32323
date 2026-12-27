@@ -18,7 +18,7 @@ constexpr uint32_t kControlConnectTimeoutMs = 750;
 constexpr auto kMissingPipeRetryDelay = std::chrono::milliseconds(50);
 constexpr auto kPipeWaitSlice = std::chrono::milliseconds(250);
 constexpr std::string_view kPipePrefix =
-    R"(\\.\pipe\io.github.georgexie2333.wd.engine.v1-ui-)";
+    R"(\\.\pipe\wd.wd.engine.v1-ui-)";
 
 class OwnedHandle {
  public:

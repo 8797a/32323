@@ -15,7 +15,7 @@ namespace wd::shell {
 namespace {
 
 using Microsoft::WRL::ComPtr;
-constexpr wchar_t kAppId[] = L"io.github.georgexie2333.wd";
+constexpr wchar_t kAppId[] = L"wd.wd";
 constexpr wchar_t kRunKey[] =
     L"Software\\Microsoft\\Windows\\CurrentVersion\\Run";
 constexpr wchar_t kRunValue[] = L"WdExit";
