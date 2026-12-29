@@ -23,6 +23,8 @@ android {
 kotlin {
     compilerOptions {
         jvmTarget = JvmTarget.JVM_17
+        // The sources use `val _ =`.
+        freeCompilerArgs.add("-XXLanguage:+UnnamedLocalVariables")
     }
 }
 
