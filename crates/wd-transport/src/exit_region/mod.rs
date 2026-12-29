@@ -57,8 +57,6 @@ pub(crate) struct RegionSelection {
     settings: ExitRegionSettings,
     store: CatalogueStore,
     manual: Option<Box<PreparedProfile>>,
-    #[cfg(feature = "wireguard")]
-    accounts: Option<crate::proton_vpn::regions::Accounts>,
     check: check::ExitCheck,
 }
 
@@ -132,30 +130,10 @@ impl MasqueTlsIdentity {
                 settings: settings.clone(),
                 store: CatalogueStore::new(cache_dir),
                 manual,
-                #[cfg(feature = "wireguard")]
-                accounts: None,
                 check: Default::default(),
             },
         ))));
         Ok(())
-    }
-
-    /// Only the outer Smart intent carries the local account store. Neither
-    /// the temporary underlay nor the migrated carrier inherits this grant.
-    #[cfg(feature = "wireguard")]
-    pub fn bind_smart_proton(
-        &mut self,
-        root: &Path,
-        cipher: Arc<dyn wd_core::chain_exit::store::ProfileCipher>,
-    ) {
-        if let Some(RegionRoute::Selection(selection)) = self.region.as_mut().and_then(Arc::get_mut)
-            && selection.settings.automatic()
-        {
-            selection.accounts = Some(crate::proton_vpn::regions::Accounts {
-                root: root.into(),
-                cipher,
-            });
-        }
     }
 
     fn on_route(&self, route: Option<RegionRoute>) -> Self {

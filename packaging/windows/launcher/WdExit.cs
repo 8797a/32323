@@ -13,6 +13,7 @@ using System.Security.Cryptography;
 using System.Security.Principal;
 using System.ServiceProcess;
 using System.Windows.Forms;
+using Microsoft.Win32;
 
 static class Launcher
 {
@@ -49,6 +50,13 @@ static class Launcher
         string hash = PayloadHash();
         bool running = Process.GetProcessesByName("wd-exit").Length > 0;
         string declined = Path.Combine(Local, "service-declined");
+        // Another version is still running: its files cannot be replaced, and
+        // this one has nothing unpacked to start.
+        if (running && !IsInstalled(hash) && Read(Path.Combine(Local, "app", ".payload")) != hash)
+        {
+            MessageBox.Show("旧版本的 WD 正在运行。请先在托盘图标里退出它，再打开新版本。", Title);
+            return;
+        }
         if (!running && !IsInstalled(hash) && Read(declined) != hash)
         {
             try
@@ -70,11 +78,51 @@ static class Launcher
             if (!running && Read(Path.Combine(dir, ".payload")) != hash) Extract(dir, hash);
         }
 
+        InstallWebView2(dir);
+
         var start = new ProcessStartInfo(Path.Combine(dir, "wd-exit.exe"));
         start.WorkingDirectory = dir;
         start.UseShellExecute = false;
         start.Arguments = args.Length == 0 ? "" : "\"" + string.Join("\" \"", args) + "\"";
         Process.Start(start);
+    }
+
+    // The interface is a web page shown by the WebView2 runtime. Windows 11 and
+    // most Windows 10 machines have it. On the others, Microsoft's bootstrapper,
+    // shipped with the program, downloads it and installs it for this user.
+    static void InstallWebView2(string dir)
+    {
+        if (HasWebView2()) return;
+        string setup = Path.Combine(dir, "MicrosoftEdgeWebview2Setup.exe");
+        if (!File.Exists(setup)) return;
+        var start = new ProcessStartInfo(setup, "/install");
+        start.UseShellExecute = true;
+        try
+        {
+            using (var process = Process.Start(start)) process.WaitForExit();
+        }
+        catch (Win32Exception)
+        {
+            // Refused or blocked: the program still starts and says what is missing.
+        }
+    }
+
+    static bool HasWebView2()
+    {
+        const string client = @"Microsoft\EdgeUpdate\Clients\{F3017226-FE2A-4295-8BDF-00C3A9A7E4C5}";
+        return HasVersion(RegistryHive.LocalMachine, @"SOFTWARE\" + client)
+            || HasVersion(RegistryHive.CurrentUser, @"Software\" + client);
+    }
+
+    // The machine-wide entry is in the 32-bit view; the per-user one is shared.
+    static bool HasVersion(RegistryHive hive, string path)
+    {
+        using (var root = RegistryKey.OpenBaseKey(hive, RegistryView.Registry32))
+        using (var key = root.OpenSubKey(path))
+        {
+            var version = key == null ? null : key.GetValue("pv") as string;
+            return !string.IsNullOrEmpty(version) && version != "0.0.0.0";
+        }
     }
 
     static bool IsInstalled(string hash)
@@ -121,7 +169,12 @@ static class Launcher
     static int Uninstall()
     {
         if (!new WindowsPrincipal(WindowsIdentity.GetCurrent()).IsInRole(WindowsBuiltInRole.Administrator))
-            return Elevate("--uninstall");
+        {
+            int code = Elevate("--uninstall");
+            // The administrator may be another account: clean this one here.
+            if (code == 0) RemoveUserData();
+            return code;
+        }
         if (Process.GetProcessesByName("wd-exit").Length > 0)
             throw new Exception("请先退出 WD 再卸载。");
         string agent = Path.Combine(Installed, "wd-agent.exe");
@@ -138,11 +191,28 @@ static class Launcher
             Check("sc.exe", "delete " + Service);
         }
         if (Directory.Exists(Installed)) Directory.Delete(Installed, true);
-        string app = Path.Combine(Local, "app");
-        if (Directory.Exists(app)) Directory.Delete(app, true);
-        File.Delete(Path.Combine(Local, "service-declined"));
+        RemoveUserData();
         MessageBox.Show("已卸载。", Title);
         return 0;
+    }
+
+    // What this user's copy left behind: the unpacked program, the web view
+    // profile (earlier builds kept it under wd\web) and the sign-in entry.
+    static void RemoveUserData()
+    {
+        string local = Environment.GetFolderPath(Environment.SpecialFolder.LocalApplicationData);
+        foreach (string dir in new[] {
+            Path.Combine(Local, "app"), Path.Combine(Local, "web"), Path.Combine(local, "wd", "web") })
+        {
+            // A file still held by the closing web view must not stop the rest.
+            try { if (Directory.Exists(dir)) Directory.Delete(dir, true); }
+            catch (IOException) { }
+            catch (UnauthorizedAccessException) { }
+        }
+        string declined = Path.Combine(Local, "service-declined");
+        if (File.Exists(declined)) File.Delete(declined);
+        using (var run = Registry.CurrentUser.OpenSubKey(@"Software\Microsoft\Windows\CurrentVersion\Run", true))
+            if (run != null) run.DeleteValue("WdExit", false);
     }
 
     static int Elevate(string argument)

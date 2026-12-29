@@ -1,10 +1,20 @@
 //! Read-only Linux recovery observations, separate from Windows receipts.
-use crate::{ControlService, diagnostics::LinuxPlatformObservation, linux_agent::LinuxAgentClient};
+use crate::{ControlService, linux_agent::LinuxAgentClient};
 use std::{sync::Arc, time::Duration};
 use wd_core::{
     ConnectionError, ConnectionPhase, ConnectionSnapshot, ErrorCode, KillSwitchState,
 };
 use wd_ipc::agent_v1::AgentPhase;
+
+/// Linux observations are separate from Windows WFP/HANDLE receipts.
+#[derive(Clone)]
+pub(crate) struct LinuxPlatformObservation {
+    pub state: wd_ipc::agent_v1::AgentState,
+    pub physical: Option<wd_ipc::agent_v1::PhysicalNetworkInfo>,
+    pub captured_at: tokio::time::Instant,
+    #[cfg(target_os = "linux")]
+    pub session_generation: u64,
+}
 
 const MAX_AGE: Duration = Duration::from_secs(10);
 

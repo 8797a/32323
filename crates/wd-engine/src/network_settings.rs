@@ -92,9 +92,6 @@ impl ControlService {
     ) -> Result<v1::NetworkSettingsState, ControlServiceError> {
         let _submission = self.settings_submission.lock().await;
         let intent = self.settings_intent.load(Ordering::SeqCst);
-        if self.scenario_applying.load(Ordering::SeqCst) {
-            return Err(ControlServiceError::ScenarioUnavailable("SCENARIO_BUSY"));
-        }
         // Saving never joins the long lifecycle queue. Only a confirmed,
         // session-scoped system-proxy switch can reserve a bounded follow-up.
         let lifecycle = Arc::clone(&self.mutation_lock).try_lock_owned().ok();

@@ -74,8 +74,6 @@ mod transport_performance;
 pub mod tun_pump;
 mod tunnel;
 #[cfg(feature = "wireguard")]
-pub mod warp_wireguard;
-#[cfg(feature = "wireguard")]
 mod wireguard;
 pub use system_proxy::{
     SystemFlowAuthorizer, SystemFlowIntent, SystemFlowProtocol, SystemProxyRuntime,
@@ -131,8 +129,6 @@ pub use h3::{
 };
 pub use http_proxy::HttpProxyRuntime;
 pub use internal_network::{InternalNetwork, SubscriptionFetchError, TunnelEdgeUdp};
-#[cfg(feature = "wireguard")]
-pub mod proton_vpn;
 pub use l4::performance::{TunWriteObserver, TunWriteSample};
 pub use masque_runtime::{MasqueRuntime, MasqueTunIo};
 pub use netstack::{

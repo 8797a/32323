@@ -1,0 +1,21 @@
+#!/bin/sh
+set -e
+helper=/Library/PrivilegedHelperTools/com.wd.agent
+state="/Library/Application Support/WD/Agent"
+daemon=/Library/LaunchDaemons/com.wd.agent.plist
+
+chown -R root:wheel "$helper"
+chmod 0755 "$helper" "$helper/wd-agent" "$helper/wd-engine"
+chmod 0644 "$helper/install.json"
+chown root:wheel "$daemon"
+chmod 0644 "$daemon"
+
+install -d -o root -g wheel -m 0755 "/Library/Application Support/WD"
+install -d -o root -g wheel -m 0700 "$state"
+if [ ! -e "$state/network.json" ]; then
+    "$helper/wd-agent" --initialize-state
+fi
+
+launchctl bootout system/com.wd.agent 2>/dev/null || true
+launchctl enable system/com.wd.agent
+launchctl bootstrap system "$daemon"

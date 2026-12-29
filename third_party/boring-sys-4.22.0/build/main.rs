@@ -708,7 +708,7 @@ fn get_cpp_runtime_lib(config: &Config) -> Option<String> {
 fn main() {
     // Local native patches must invalidate both the compiled library and its
     // generated bindings, not leave a previously cached C API in use.
-    for source in ["build", "patches", "deps/boringssl", "deps/boringssl-fips"] {
+    for source in ["build", "patches", "deps/boringssl"] {
         println!("cargo:rerun-if-changed={source}");
     }
     let config = Config::from_env();

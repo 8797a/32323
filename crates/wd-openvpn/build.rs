@@ -21,7 +21,7 @@ fn main() {
     if target.contains("android") {
         let ndk = std::env::var("ANDROID_NDK_HOME")
             .or_else(|_| std::env::var("ANDROID_NDK_ROOT"))
-            .expect("use tool/build_android_rust.ps1 with the pinned NDK");
+            .expect("use packaging/android/build-rust.ps1 with the pinned NDK");
         build.define(
             "CMAKE_TOOLCHAIN_FILE",
             format!("{ndk}/build/cmake/android.toolchain.cmake"),

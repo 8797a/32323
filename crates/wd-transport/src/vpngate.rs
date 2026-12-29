@@ -7,10 +7,6 @@ use crate::h2::TransportError;
 use crate::internal_network::InternalNetwork;
 use crate::netstack::{ExternalPacketChannels, ManagedTunnelRuntime, RuntimeHealth, RuntimePath};
 use crate::packet_batch::PacketBatch;
-#[cfg(feature = "wireguard")]
-use crate::proton_vpn::local_agent::{
-    AgentControl, AgentGate, AgentIngress, AgentState, ControlTuple,
-};
 use std::collections::VecDeque;
 use std::net::{IpAddr, SocketAddr};
 use std::sync::Arc;
@@ -259,11 +255,6 @@ pub(crate) struct GateDriver {
     native_input: Input,
     diagnostic_id: u64,
     task: Option<JoinHandle<bool>>,
-    #[cfg(feature = "wireguard")]
-    proton_credentials:
-        Option<watch::Sender<std::sync::Arc<wd_core::proton_vpn::TunnelCredentials>>>,
-    #[cfg(feature = "wireguard")]
-    proton_renewal: Option<JoinHandle<()>>,
 }
 
 /// Temporary helpers never publish a long-lived chain status. An empty
@@ -278,22 +269,15 @@ impl GateDriver {
         let proton_source = prepared.summary.as_ref().is_some_and(|summary| {
             summary.source == wd_core::chain_exit::ChainSource::ProtonVpn
         });
-        if proton_source
-            && (!cfg!(feature = "wireguard")
-                || !matches!(
-                    prepared.custom.as_deref(),
-                    Some(wd_core::chain_exit::ValidatedProfile::WireGuard(_))
-                ))
-            || proton_source != prepared.proton.is_some()
-            || proton_source != prepared.proton_persistence.is_some()
-        {
+        // Stored Proton profiles can no longer be authorized, so they must
+        // never be dialled as plain WireGuard.
+        if proton_source || prepared.proton.is_some() || prepared.proton_persistence.is_some() {
             return Err(TransportError::VpnGate(GateFailure::Configuration));
         }
         Ok(())
     }
 
-    /// A managed Proton tunnel always needs the account lease and local
-    /// agent. Never send a managed profile through the plain WireGuard path.
+    /// Starts a chain or region tunnel within the given deadline.
     pub(crate) async fn start(
         profile: &mut PreparedProfile,
         warp: InternalNetwork,
@@ -302,9 +286,9 @@ impl GateDriver {
         cancel: &CancellationToken,
         deadline: Instant,
     ) -> Result<(Self, ManagedTunnelRuntime, FinalNetworkParameters), TransportError> {
-        let (status, helper_country) = match purpose {
-            GatePurpose::Chain(status) => (status, None),
-            GatePurpose::Region(country) => (None, Some(country)),
+        let status = match purpose {
+            GatePurpose::Chain(status) => status,
+            GatePurpose::Region(_) => None,
         };
         if let Err(error) = Self::validate_provider(profile) {
             if let Some(status) = status {
@@ -317,124 +301,7 @@ impl GateDriver {
             }
             return Err(error);
         }
-        #[cfg(not(feature = "wireguard"))]
-        let _ = helper_country;
-        #[cfg(feature = "wireguard")]
-        if profile.proton.is_some() {
-            use wd_core::proton_vpn::{ConnectionFailure, FailureKind};
-
-            let saved = profile.clone();
-            let mut retried = false;
-            loop {
-                if let Some(status) = &status {
-                    let health = warp.health_snapshot();
-                    status.send_modify(|s| node_progress(s, &health, GateStage::Negotiating));
-                }
-                let refresh_cancel = cancel.child_token();
-                let lease = {
-                    let refresh = crate::proton_vpn::renew::prepare(
-                        profile,
-                        warp.clone(),
-                        &refresh_cancel,
-                        helper_country,
-                    );
-                    tokio::pin!(refresh);
-                    let (_, lease) = tokio::select! {
-                        biased;
-                        _ = cancel.cancelled() => {
-                            refresh_cancel.cancel();
-                            let _ = refresh.await;
-                            return Err(TransportError::TunnelClosed);
-                        }
-                        _ = tokio::time::sleep_until(deadline) => {
-                            refresh_cancel.cancel();
-                            let _ = refresh.await;
-                            return Err(TransportError::VpnGate(GateFailure::Proton(
-                                ConnectionFailure::new(FailureKind::Transport)
-                            )));
-                        }
-                        result = &mut refresh => result.map_err(TransportError::VpnGate)?,
-                    };
-                    lease
-                };
-                let result = Self::start_proton(
-                    profile,
-                    warp.clone(),
-                    telemetry.clone(),
-                    status.clone(),
-                    cancel,
-                    deadline,
-                    lease,
-                )
-                .await;
-                // The region round owns its two full attempts. A long-lived
-                // chain may retry once after a managed tunnel key rotation.
-                if helper_country.is_some()
-                    || retried
-                    || !matches!(
-                        result,
-                        Err(TransportError::VpnGate(GateFailure::Proton(
-                            ConnectionFailure {
-                                kind: FailureKind::Reconnect,
-                                ..
-                            }
-                        )))
-                    )
-                {
-                    return result;
-                }
-                retried = true;
-                *profile = saved.clone();
-            }
-        }
         Self::start_unmanaged(profile, warp, telemetry, status, cancel, deadline).await
-    }
-    #[cfg(feature = "wireguard")]
-    #[expect(
-        clippy::too_many_arguments,
-        reason = "managed startup owns the same absolute deadline and its account lease"
-    )]
-    async fn start_proton(
-        profile: &PreparedProfile,
-        warp: InternalNetwork,
-        telemetry: crate::NetworkQualityTelemetry,
-        status: Option<watch::Sender<GateStatus>>,
-        cancel: &CancellationToken,
-        deadline: Instant,
-        lease: crate::proton_vpn::renew::Lease,
-    ) -> Result<(Self, ManagedTunnelRuntime, FinalNetworkParameters), TransportError> {
-        let selection_network = warp.clone();
-        let mut result = Self::start_attempt(
-            profile,
-            warp,
-            telemetry,
-            status.unwrap_or_else(|| watch::channel(GateStatus::default()).0),
-            cancel,
-            StartupAttempt::Once,
-            None,
-            deadline,
-            None,
-            Some(lease),
-        )
-        .await;
-        if result.is_err() {
-            selection_network.invalidate_proton_selection().await;
-        }
-        if result.is_err()
-            && !cancel.is_cancelled()
-            && let Some(persistence) = &profile.proton_persistence
-            && crate::proton_vpn::renew::invalidate_peer(persistence.clone())
-                .await
-                .is_err()
-        {
-            result = Err(TransportError::VpnGate(GateFailure::Cleanup));
-        }
-        result.map_err(|error| match error {
-            TransportError::VpnGate(reason) => {
-                TransportError::VpnGate(crate::proton_vpn::renew::scoped(reason))
-            }
-            error => error,
-        })
     }
     async fn start_unmanaged(
         profile: &PreparedProfile,
@@ -480,8 +347,6 @@ impl GateDriver {
                             Some((candidate, attempt_deadline)),
                             connection_deadline,
                             None,
-                            #[cfg(feature = "wireguard")]
-                            None,
                         )
                         .await;
                         if let Err(TransportError::VpnGate(reason)) = &result
@@ -519,8 +384,6 @@ impl GateDriver {
                     None,
                     connection_deadline,
                     None,
-                    #[cfg(feature = "wireguard")]
-                    None,
                 )
             },
         )
@@ -556,8 +419,6 @@ impl GateDriver {
             None,
             round_deadline,
             Some(node),
-            #[cfg(feature = "wireguard")]
-            None,
         )
         .await
     }
@@ -576,17 +437,10 @@ impl GateDriver {
         candidate: Option<(wd_core::chain_exit::OpenVpnEndpoint, Instant)>,
         connection_deadline: Instant,
         node: Option<CountryNode>,
-        #[cfg(feature = "wireguard")] proton_lease: Option<crate::proton_vpn::renew::Lease>,
     ) -> Result<(Self, ManagedTunnelRuntime, FinalNetworkParameters), TransportError> {
         if startup_cancel.is_cancelled() {
             return Err(TransportError::TunnelClosed);
         }
-        #[cfg(feature = "wireguard")]
-        let current_node = proton_lease
-            .as_ref()
-            .map(|lease| Box::new(lease.location()));
-        #[cfg(not(feature = "wireguard"))]
-        let current_node = None;
         status_tx.send_modify(|s| {
             node_progress(
                 s,
@@ -599,21 +453,9 @@ impl GateDriver {
             );
             s.network = None;
             s.current_profile = profile.summary.clone();
-            s.current_node = current_node;
+            s.current_node = None;
         });
-        let proton_source = profile.summary.as_ref().is_some_and(|summary| {
-            summary.source == wd_core::chain_exit::ChainSource::ProtonVpn
-        });
-        if proton_source && !cfg!(feature = "wireguard")
-            || proton_source != profile.proton.is_some()
-            || profile.proton.is_some()
-                && !matches!(
-                    profile.custom.as_deref(),
-                    Some(wd_core::chain_exit::ValidatedProfile::WireGuard(_))
-                )
-        {
-            return Err(TransportError::VpnGate(GateFailure::Configuration));
-        }
+        Self::validate_provider(profile)?;
         if startup_attempt.is_retry()
             && !matches!(warp.health_snapshot(), RuntimeHealth::Connected { .. })
         {
@@ -657,18 +499,8 @@ impl GateDriver {
         let status = status_tx.subscribe();
         let (ready_tx, ready_rx) = oneshot::channel();
         let (admission, admitted) = watch::channel(false);
-        #[cfg(feature = "wireguard")]
-        let (proton_credentials, proton_updates) = match &profile.proton {
-            Some(credentials) => {
-                let (sender, receiver) = watch::channel(credentials.clone());
-                (Some(sender), Some(receiver))
-            }
-            None => (None, None),
-        };
         let native_input = native.input();
         let (replied, reply) = watch::channel(false);
-        #[cfg(feature = "wireguard")]
-        let (proton_recovery, proton_requests) = tokio::sync::mpsc::channel(1);
         let diagnostic_id = NEXT_GENERATION.fetch_add(1, std::sync::atomic::Ordering::Relaxed);
         let actor = Actor {
             diagnostic_id,
@@ -698,16 +530,6 @@ impl GateDriver {
             cancellation: cancellation.clone(),
             reconnect_count: 0,
             admitted,
-            #[cfg(feature = "wireguard")]
-            proton_updates,
-            #[cfg(feature = "wireguard")]
-            proton_recovery: proton_lease.as_ref().map(|_| proton_recovery),
-            #[cfg(feature = "wireguard")]
-            agent: None,
-            #[cfg(feature = "wireguard")]
-            agent_route: Arc::default(),
-            #[cfg(feature = "wireguard")]
-            pending_runtime: None,
         };
         let task = tokio::spawn(actor.run());
         let mut driver = Self {
@@ -718,22 +540,7 @@ impl GateDriver {
             native_input,
             diagnostic_id,
             task: Some(task),
-            #[cfg(feature = "wireguard")]
-            proton_credentials,
-            #[cfg(feature = "wireguard")]
-            proton_renewal: None,
         };
-        #[cfg(feature = "wireguard")]
-        if let Some(lease) = proton_lease
-            && let Err(reason) = driver.start_proton_renewal(lease, proton_requests)
-        {
-            let stopped = driver.shutdown().await;
-            return Err(TransportError::VpnGate(if stopped {
-                reason
-            } else {
-                GateFailure::Cleanup
-            }));
-        }
         let result = tokio::select! {
             biased;
             _ = startup_cancel.cancelled() => {
@@ -788,48 +595,8 @@ impl GateDriver {
     pub(crate) fn admit(&self) {
         self.admission.send_replace(true);
     }
-    #[cfg(feature = "wireguard")]
-    pub(crate) fn start_proton_renewal(
-        &mut self,
-        lease: crate::proton_vpn::renew::Lease,
-        requests: tokio::sync::mpsc::Receiver<crate::proton_vpn::renew::RecoveryRequest>,
-    ) -> Result<(), GateFailure> {
-        if self.proton_renewal.is_some() || self.cancellation.is_cancelled() {
-            return Err(GateFailure::Configuration);
-        }
-        let sender = self
-            .proton_credentials
-            .as_ref()
-            .ok_or(GateFailure::Configuration)?
-            .clone();
-        let guard = RenewalGuard {
-            admission: self.admission.clone(),
-            status: self.status_tx.clone(),
-            cancellation: self.cancellation.clone(),
-            input: self.native_input.clone(),
-        };
-        self.proton_renewal = Some(tokio::spawn(async move {
-            let admitted = guard.admission.subscribe();
-            if let Err(reason) = lease
-                .run_with_recovery(sender, requests, admitted, &guard.cancellation)
-                .await
-            {
-                guard.fail(reason);
-            }
-            // Drop also closes admission if a panic or unexpected early exit
-            // interrupts renewal before a normal cancellation can be observed.
-        }));
-        Ok(())
-    }
     pub(crate) async fn shutdown(&mut self) -> bool {
         self.cancel();
-        #[cfg(feature = "wireguard")]
-        let renewal_stopped = match self.proton_renewal.take() {
-            Some(task) => task.await.is_ok(),
-            None => true,
-        };
-        #[cfg(not(feature = "wireguard"))]
-        let renewal_stopped = true;
         if let Some(task) = self.task.take() {
             let started = Instant::now();
             tracing::info!(
@@ -844,45 +611,12 @@ impl GateDriver {
                 elapsed_ms = started.elapsed().as_millis() as u64,
                 "chain node task shutdown finished"
             );
-            return stopped && renewal_stopped;
+            return stopped;
         }
-        renewal_stopped
+        true
     }
 }
 
-#[cfg(feature = "wireguard")]
-struct RenewalGuard {
-    admission: watch::Sender<bool>,
-    status: watch::Sender<GateStatus>,
-    cancellation: CancellationToken,
-    input: Input,
-}
-#[cfg(feature = "wireguard")]
-impl RenewalGuard {
-    fn fail(&self, reason: GateFailure) {
-        if self.cancellation.is_cancelled() {
-            return;
-        }
-        self.admission.send_replace(false);
-        self.status.send_modify(|status| {
-            let source = if status.warp_stage.as_deref() == Some("connected") {
-                Some(GateFailureSource::ProxyNode)
-            } else {
-                status.failure_source_for_attempt()
-            };
-            status.mark_error(reason, source);
-            status.network = None;
-        });
-        self.cancellation.cancel();
-        self.input.stop();
-    }
-}
-#[cfg(feature = "wireguard")]
-impl Drop for RenewalGuard {
-    fn drop(&mut self) {
-        self.fail(GateFailure::Transport);
-    }
-}
 impl Drop for GateDriver {
     fn drop(&mut self) {
         self.cancel();
@@ -933,17 +667,6 @@ struct Actor {
     connection: Option<Connection>,
     cancellation: CancellationToken,
     admitted: watch::Receiver<bool>,
-    #[cfg(feature = "wireguard")]
-    proton_updates:
-        Option<watch::Receiver<std::sync::Arc<wd_core::proton_vpn::TunnelCredentials>>>,
-    #[cfg(feature = "wireguard")]
-    proton_recovery: Option<tokio::sync::mpsc::Sender<crate::proton_vpn::renew::RecoveryRequest>>,
-    #[cfg(feature = "wireguard")]
-    agent: Option<AgentControl>,
-    #[cfg(feature = "wireguard")]
-    agent_route: Arc<std::sync::RwLock<Option<(AgentGate, AgentIngress)>>>,
-    #[cfg(feature = "wireguard")]
-    pending_runtime: Option<ManagedTunnelRuntime>,
 }
 impl Actor {
     async fn run(mut self) -> bool {
@@ -951,18 +674,6 @@ impl Actor {
         let result = until_cancelled(&cancel, self.drive())
             .await
             .unwrap_or(Ok(()));
-        #[cfg(feature = "wireguard")]
-        let result = if self
-            .status
-            .borrow()
-            .current_profile
-            .as_ref()
-            .is_some_and(|profile| profile.source == wd_core::chain_exit::ChainSource::ProtonVpn)
-        {
-            result.map_err(crate::proton_vpn::renew::scoped)
-        } else {
-            result
-        };
         self.connected = false;
         // However an established node of a country ends, another one can take
         // over, so the chain reports a retryable loss.
@@ -1057,36 +768,6 @@ impl Actor {
             tokio::select! {
                 biased;
                 _ = self.cancellation.cancelled() => return Ok(()),
-                changed = async {
-                    #[cfg(feature = "wireguard")]
-                    { if let Some(agent) = &mut self.agent { agent.status.changed().await }
-                    else { std::future::pending().await } }
-                    #[cfg(not(feature = "wireguard"))]
-                    { std::future::pending::<Result<(),watch::error::RecvError>>().await }
-                } => {
-                    if changed.is_err() { return Err(GateFailure::Transport); }
-                    #[cfg(feature = "wireguard")]
-                    {
-                    let state = *self.agent.as_ref().ok_or(GateFailure::Protocol)?.status.borrow();
-                    match state {
-                        AgentState::Failed(reason) if reason.retryable() => {
-                            self.reconnecting();
-                            if let Some(connection) = self.connection.take() { connection.shutdown().await; }
-                            let _ = self.native.input().transport_failed(self.generation).await;
-                        },
-                        AgentState::Failed(reason) => return Err(reason),
-                        AgentState::Connected => {
-                            if let Some(runtime) = self.pending_runtime.take() {
-                                let network = self.network.clone().ok_or(GateFailure::Configuration)?;
-                                self.ready.take().ok_or(GateFailure::Protocol)?
-                                    .send(Ok((runtime, network))).map_err(|_| GateFailure::Transport)?;
-                            }
-                            self.publish_connected();
-                        }
-                        AgentState::Connecting => self.publish_connected(),
-                    }
-                    }
-                }
                 _ = tokio::time::sleep_until(self.connection_deadline), if !*self.admitted.borrow() => return Err(GateFailure::Transport),
                 _ = async {
                     if let Some(cancel) = &channel_cancel { cancel.cancelled().await }
@@ -1208,35 +889,6 @@ impl Actor {
                     }
                     self.connected = true;
                     let path = self.path();
-                    #[cfg(feature = "wireguard")]
-                    if self.agent.is_none()
-                        && let Some(updates) = self.proton_updates.clone()
-                    {
-                        self.agent = Some(
-                            AgentControl::start(
-                                updates,
-                                crate::proton_vpn::local_agent::Parameters {
-                                    local: network.ipv4.ok_or(GateFailure::Configuration)?,
-                                    mtu: self
-                                        .tcp_packet_budget
-                                        .map_or(network.mtu, |budget| network.mtu.min(budget)),
-                                    generation: self.generation,
-                                    startup_deadline: if self.channels.is_some() {
-                                        Instant::now() + Duration::from_secs(35)
-                                    } else {
-                                        self.connection_deadline
-                                    },
-                                },
-                                self.native.input(),
-                                &self.cancellation,
-                                self.proton_recovery.clone(),
-                            )
-                            .await?,
-                        );
-                        let agent = self.agent.as_ref().expect("started local agent");
-                        *self.agent_route.write().unwrap_or_else(|e| e.into_inner()) =
-                            Some((agent.gate(), agent.ingress.clone()));
-                    }
                     if self.channels.is_none() {
                         let (runtime, mut channels) = ManagedTunnelRuntime::for_external_packets(
                             path,
@@ -1245,22 +897,11 @@ impl Actor {
                         self.start_packet_tasks(&mut channels, &network)?;
                         self.channels = Some(channels);
                         self.publish_connected();
-                        #[cfg(feature = "wireguard")]
-                        let agent_pending = self.agent.is_some();
-                        #[cfg(not(feature = "wireguard"))]
-                        let agent_pending = false;
-                        if !agent_pending {
-                            self.ready
-                                .take()
-                                .ok_or(GateFailure::Protocol)?
-                                .send(Ok((runtime, network)))
-                                .map_err(|_| GateFailure::Transport)?;
-                        } else {
-                            #[cfg(feature = "wireguard")]
-                            {
-                                self.pending_runtime = Some(runtime);
-                            }
-                        }
+                        self.ready
+                            .take()
+                            .ok_or(GateFailure::Protocol)?
+                            .send(Ok((runtime, network)))
+                            .map_err(|_| GateFailure::Transport)?;
                     } else {
                         self.publish_connected();
                     }
@@ -1299,29 +940,14 @@ impl Actor {
         let tcp_packet_budget = self.tcp_packet_budget;
         let health = self.underlay_health.clone();
         let packet_ready = self.packet_ready.clone();
-        #[cfg(feature = "wireguard")]
-        let agent_route = self.agent_route.clone();
-        #[cfg(feature = "wireguard")]
-        let agent_required = self.proton_updates.is_some();
         self.packet_tasks
             .push(AbortOnDropHandle::new(tokio::spawn(async move {
                 let result = until_cancelled(&cancel, async {
                     while let Some(packet) = outgoing.recv().await {
                         let packet = packet.freeze();
-                        #[cfg(feature = "wireguard")]
-                        let authorized = !agent_required
-                            || (agent_route
-                                .read()
-                                .unwrap_or_else(|e| e.into_inner())
-                                .as_ref()
-                                .is_some_and(|(gate, _)| gate.authorized())
-                                && !ControlTuple::reserved_outgoing(&packet));
-                        #[cfg(not(feature = "wireguard"))]
-                        let authorized = true;
                         if !packet_ready.load(std::sync::atomic::Ordering::Acquire)
                             || !matches!(*health.borrow(), RuntimeHealth::Connected { .. })
                             || !*admitted.borrow()
-                            || !authorized
                             || !packet_family_supported(&network, &packet)
                         {
                             continue;
@@ -1359,10 +985,6 @@ impl Actor {
         let cancel = self.cancellation.clone();
         let admitted = self.admitted.clone();
         let packet_ready = self.packet_ready.clone();
-        #[cfg(feature = "wireguard")]
-        let agent_route = self.agent_route.clone();
-        #[cfg(feature = "wireguard")]
-        let agent_required = self.proton_updates.is_some();
 
         self.packet_tasks
             .push(AbortOnDropHandle::new(tokio::spawn(async move {
@@ -1386,33 +1008,8 @@ impl Actor {
                                 } if current
                                     == generation.load(std::sync::atomic::Ordering::Acquire) =>
                                 {
-                                    #[cfg(feature = "wireguard")]
-                                    let route = agent_route
-                                        .read()
-                                        .unwrap_or_else(|e| e.into_inner())
-                                        .clone();
-                                    #[cfg(feature = "wireguard")]
-                                    if agent_required {
-                                        if let Some((_, ingress)) = &route {
-                                            match ingress.route(&packet).await {
-                                                Ok(true) | Err(_) => continue,
-                                                Ok(false) => {}
-                                            }
-                                        }
-                                        if ControlTuple::reserved_incoming(&packet) {
-                                            continue;
-                                        }
-                                    }
-                                    #[cfg(feature = "wireguard")]
-                                    let authorized = !agent_required
-                                        || route
-                                            .as_ref()
-                                            .is_some_and(|(gate, _)| gate.authorized());
-                                    #[cfg(not(feature = "wireguard"))]
-                                    let authorized = true;
                                     if !packet_ready.load(std::sync::atomic::Ordering::Acquire)
                                         || !*admitted.borrow()
-                                        || !authorized
                                     {
                                         continue;
                                     }
@@ -1464,15 +1061,7 @@ impl Actor {
     }
     fn publish_connected(&self) {
         let platform_admitted = *self.admitted.borrow();
-        #[cfg(feature = "wireguard")]
-        let agent_authorized = self
-            .agent
-            .as_ref()
-            .is_none_or(|agent| agent.gate().authorized());
-        #[cfg(not(feature = "wireguard"))]
-        let agent_authorized = true;
         let admitted = platform_admitted
-            && agent_authorized
             && self.connected
             && matches!(
                 *self.underlay_health.borrow(),
@@ -1524,11 +1113,6 @@ impl Actor {
     fn reconnecting(&mut self) {
         self.packet_ready
             .store(false, std::sync::atomic::Ordering::Release);
-        #[cfg(feature = "wireguard")]
-        {
-            self.agent.take();
-            *self.agent_route.write().unwrap_or_else(|e| e.into_inner()) = None;
-        }
         if self.connected {
             self.reconnect_count = self.reconnect_count.saturating_add(1);
         }
@@ -2265,8 +1849,6 @@ mod tests {
                             attempt,
                             None,
                             Instant::now() + Duration::from_secs(180),
-                            None,
-                            #[cfg(feature = "wireguard")]
                             None,
                         )
                         .await

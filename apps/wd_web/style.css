@@ -1,0 +1,320 @@
+@font-face{font-family:Manrope;src:url(fonts/Manrope-Regular.ttf);font-weight:400}
+@font-face{font-family:Manrope;src:url(fonts/Manrope-Medium.ttf);font-weight:500}
+@font-face{font-family:Manrope;src:url(fonts/Manrope-SemiBold.ttf);font-weight:600}
+@font-face{font-family:Manrope;src:url(fonts/Manrope-Bold.ttf);font-weight:700 800}
+@font-face{font-family:SpaceGrotesk;src:url(fonts/SpaceGrotesk-Medium.ttf);font-weight:500}
+@font-face{font-family:SpaceGrotesk;src:url(fonts/SpaceGrotesk-SemiBold.ttf);font-weight:600}
+@font-face{font-family:SpaceGrotesk;src:url(fonts/SpaceGrotesk-Bold.ttf);font-weight:700}
+:root{--canvas:#f5f4f1;--card:#fff;--soft:#efece6;--ink:#1c1b18;--muted:#5d5a52;--line:#e4e1da;--line2:#cfcabf;--brand:#c2500c;--brand-soft:#ffeddd;--ok:#128257;--warn:#a15c00;--gold:#c9970f;--flash:#d99a00;--bad:#b3261e;--down:#17708c;--up:#7a4cc9;--track:#d8d4cb;--shadow:0 1px 2px #2b21100a,0 8px 28px #2b21100d;color-scheme:light}
+[data-theme=dark]{--canvas:#0e0e10;--card:#18181a;--soft:#26262a;--ink:#eceae6;--muted:#a5a29b;--line:#2a2a2f;--line2:#3c3c43;--brand:#ffa45c;--brand-soft:#2a1a0e;--ok:#4ade9c;--warn:#f2b24c;--gold:#f5c84c;--flash:#ffc53d;--bad:#ffb4ab;--down:#7fcee8;--up:#c4a5ff;--track:#35353b;--shadow:0 8px 28px #0006;color-scheme:dark}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font:14px/1.5 Manrope,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;background:var(--canvas);color:var(--ink);height:100vh;overflow:hidden;user-select:none}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer;border:0;background:none}
+button:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+h1,h2,h3,.num{font-family:SpaceGrotesk,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+h1{font-size:24px}h2{font-size:16px}
+svg.i{width:20px;height:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round;flex:none}
+#app{height:100vh}
+.frame{display:flex;flex-direction:column;height:100%}
+.titlebar{height:40px;flex:none;display:flex;align-items:center;padding:0 0 0 12px;border-bottom:1px solid color-mix(in srgb,var(--line) 70%,transparent);font-size:12px;font-weight:600;letter-spacing:.4px;color:var(--muted)}
+.brand{display:flex;margin-right:9px}.brand img{width:17px;height:17px}.brand .dark,[data-theme=dark] .brand .light{display:none}[data-theme=dark] .brand .dark{display:block}
+.lamp{width:6px;height:6px;border-radius:50%;margin-left:10px;background:var(--tone)}
+.tone-off{--tone:var(--line2)}.tone-brand{--tone:var(--brand)}.tone-ok{--tone:var(--ok)}.tone-warn{--tone:var(--warn)}.tone-muted{--tone:var(--muted)}.tone-bad{--tone:var(--bad)}
+.wins{display:flex;margin-left:auto;align-self:stretch}
+.win{width:46px;display:grid;place-items:center}.win svg{width:10px;height:10px;fill:none;stroke:currentColor;stroke-width:1}
+.win:hover{background:color-mix(in srgb,var(--ink) 8%,transparent)}.win.close:hover{background:#c42b1c;color:#fff}
+.shell{display:flex;flex:1;min-height:0}
+.rail{width:78px;flex:none;border-right:1px solid var(--line);display:flex;flex-direction:column;align-items:center;gap:12px;padding:28px 0 24px}
+.logo,.avatar{border-radius:50%;display:grid;place-items:center;color:#fff;background:linear-gradient(135deg,#ffb877,#c2500c 75%);font-weight:700}
+.nav{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:13.5px;font-weight:600;color:var(--muted);width:72px}
+.nav span{width:56px;height:32px;border-radius:12px;display:grid;place-items:center;transition:background .2s}
+.nav svg.i{width:21px;height:21px}
+.nav:hover span{background:var(--soft)}
+.nav.on{color:var(--ink);font-weight:700}.nav.on span{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.rail .avatar{width:40px;height:40px;margin-top:auto;transition:transform .14s,box-shadow .14s}
+.rail .avatar:hover{transform:scale(1.12)}.rail .avatar:active{transform:scale(.92)}
+.rail .avatar.on,.rail .avatar:hover{box-shadow:0 0 0 2px var(--canvas),0 0 0 4px var(--brand)}
+main{flex:1;overflow:auto;padding:22px 28px 28px;container:main/inline-size}
+.page{max-width:1040px;margin:0 auto;display:flex;flex-direction:column;gap:16px;animation:in .25s ease}
+@keyframes in{from{opacity:0;transform:translateY(6px)}}
+.narrow{max-width:720px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;box-shadow:var(--shadow)}
+.home{min-height:100%;font-size:13px}
+.grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px}
+.muted{color:var(--muted)!important;font-weight:400}
+.hero{display:flex;flex-direction:column;padding:24px 24px 8px;position:relative;container:hero/inline-size}
+.herobody{flex:1;display:flex;align-items:center;gap:32px;padding-bottom:16px}
+.ring{width:clamp(200px,calc(100cqw - 252px),264px);aspect-ratio:1;position:relative;flex:none;container-type:size}
+@keyframes spin{to{transform:rotate(360deg)}}
+/* 连接 / 断开按钮：玻璃牛奶瓶。循环动画的周期都能整除 12s，配合 --t，重绘后不跳帧 */
+.ring{--cap:#3f86d6;--glow:#8ec5ff}
+.halo{position:absolute;inset:6% 4% 14%;border-radius:50%;pointer-events:none;background:radial-gradient(closest-side,color-mix(in srgb,var(--glow) 40%,transparent),transparent);transition:background .3s}
+.power{position:absolute;inset:0;display:block;border-radius:28px;-webkit-tap-highlight-color:transparent}
+.power:disabled{cursor:default}
+.bottle{width:100%;height:100%;overflow:visible;transition:transform .3s cubic-bezier(.34,1.56,.64,1)}
+.power:hover:not(:disabled) .bottle,.power:focus-visible .bottle{transform:translateY(-2%) scale(1.04)}
+.power:active:not(:disabled) .bottle{transform:scale(.95)}
+.bottle .body{transform-origin:100px 240px;animation:breathe 4s ease-in-out var(--t,0ms) infinite}
+@keyframes breathe{50%{transform:scale(1.012,.988)}}
+/* 奶面高度：--y0 到 --y1，时间由脚本给 */
+.level{transform:translateY(var(--y1));animation:level var(--dur) cubic-bezier(.5,1,.89,1) var(--dl) both}
+@keyframes level{from{transform:translateY(var(--y0))}}
+.pour,.bubbles{display:none}
+.is-scan .pour,.is-scan .bubbles,.is-leave .bubbles{display:inline}
+.flow{fill:none;stroke:#fff;stroke-width:2.4;stroke-linecap:round;stroke-dasharray:7 9;animation:flow .5s linear var(--t,0ms) infinite}
+@keyframes flow{to{stroke-dashoffset:-16}}
+.splash circle{transform-box:fill-box;transform-origin:center;animation:splash .5s ease-out var(--t,0ms) infinite}
+.splash circle:nth-child(2){animation-delay:calc(var(--t,0ms) + .17s)}
+.splash circle:nth-child(3){animation-delay:calc(var(--t,0ms) + .34s)}
+@keyframes splash{to{transform:translateY(-9px) scale(.4);opacity:0}}
+.bubbles circle{opacity:0;animation:bubble 1s ease-in var(--t,0ms) infinite}
+.bubbles circle:nth-child(2n){animation-delay:calc(var(--t,0ms) + .33s)}
+.bubbles circle:nth-child(3n){animation-delay:calc(var(--t,0ms) + .66s)}
+@keyframes bubble{20%{opacity:.9}100%{opacity:0;transform:translateY(-70px)}}
+/* 倒奶时瓶盖掀到一边 */
+.cap{transition:transform .3s}
+.is-scan .cap{transform:translate(52px,6px) rotate(32deg);transform-box:fill-box;transform-origin:center}
+.wave{animation:slosh 6s linear var(--t,0ms) infinite}
+.wave.back{animation-duration:4s;animation-direction:reverse}
+@keyframes slosh{to{transform:translateX(80px)}}
+/* 表情：默认全藏，按状态显示一个 */
+.bottle .f,.zzz,.sparks,.blush{display:none}
+.is-idle .f-sleep,.is-scan .f-busy,.is-steady .f-happy,.is-fault .f-cry,.is-leave .f-bawl{display:inline}
+.blush{opacity:.42}.is-idle .blush,.is-scan .blush,.is-steady .blush{display:inline}
+.is-idle .power:is(:hover,:focus-visible) .f-sleep,.is-idle .power:is(:hover,:focus-visible) .zzz{display:none}
+.is-idle .power:is(:hover,:focus-visible) .f-wake{display:inline}
+.blink{transform-box:fill-box;transform-origin:center;animation:blink 3s var(--t,0ms) infinite}
+@keyframes blink{0%,92%,100%{transform:none}95%{transform:scaleY(.1)}}
+.is-idle .zzz{display:inline;fill:#6f8fb8}
+.zzz text{animation:zzz 3s ease-in-out var(--t,0ms) infinite;opacity:0}
+.zzz text:nth-child(2){animation-delay:calc(var(--t,0ms) + .6s)}
+.zzz text:nth-child(3){animation-delay:calc(var(--t,0ms) + 1.2s)}
+@keyframes zzz{0%{opacity:0;transform:translate(-4px,8px)}40%,60%{opacity:1}100%{opacity:0;transform:translate(3px,-7px)}}
+/* 连接中：打开瓶盖灌奶，眼睛张望 */
+.is-scan{--cap:#e8791c;--glow:#ffb35c}
+.is-scan .bottle .body{animation:shake 1s ease-in-out var(--t,0ms) infinite}
+@keyframes shake{25%{transform:rotate(-1.5deg)}75%{transform:rotate(1.5deg)}}
+.is-scan .wave{animation-duration:1s}.is-scan .wave.back{animation-duration:.75s}
+.look{animation:look 2s ease-in-out var(--t,0ms) infinite}
+@keyframes look{0%,100%{transform:translateX(-4px)}50%{transform:translateX(4px)}}
+/* 已连接：开心蹦跳，星星爱心；悬停时舍不得 */
+.is-steady{--cap:#199a66;--glow:#6fe0a8}
+.is-steady .bottle .body{animation:hop 2s ease-in-out var(--t,0ms) infinite}
+@keyframes hop{0%,55%,100%{transform:none}65%{transform:scale(1.05,.94)}78%{transform:translateY(-9px) scale(.97,1.03)}90%{transform:scale(1.03,.97)}}
+.is-steady .blush{opacity:.6}
+.is-steady .sparks{display:inline}
+.sparks path{fill:#ffc83d;transform-box:fill-box;transform-origin:center;animation:twinkle 2s ease-in-out var(--t,0ms) infinite}
+.sparks path:nth-child(n+3){fill:#ff7b93}
+.sparks path:nth-child(even){animation-delay:calc(var(--t,0ms) + 1s)}
+@keyframes twinkle{50%{transform:scale(.45);opacity:.35}}
+.tone-warn .is-steady{--cap:#c98200;--glow:#ffd36b}
+.tone-warn .is-steady .f-happy,.tone-warn .is-steady .sparks{display:none}
+.tone-warn .is-steady .f-unsure{display:inline}
+.tone-warn .is-steady .bottle .body{animation:breathe 2s ease-in-out var(--t,0ms) infinite}
+.sweat{animation:drip 2s ease-in var(--t,0ms) infinite}
+.is-steady:has(.power:hover){--cap:#d9534f;--glow:#ff9a95}
+.is-steady .power:hover .bottle :is(.f-happy,.f-unsure){display:none}
+.is-steady .power:hover .f-pout{display:inline}
+.is-steady .power:hover .sparks{display:none}
+.is-steady .power:hover .body{animation:none}
+/* 连上的瞬间 */
+.burst .bottle{animation:pop .7s cubic-bezier(.34,1.8,.64,1)}
+.release .bottle{animation:pop .5s cubic-bezier(.34,1.56,.64,1)}
+@keyframes pop{from{transform:scale(.8)}}
+/* 断开中：哭着睡下 */
+.is-leave{--cap:#8d8a99;--glow:#b9b6c4}
+.is-leave .bottle .body{animation:doze .6s ease-in-out forwards}
+@keyframes doze{to{transform:rotate(-3deg) scale(1,.97)}}
+/* 出错：掉眼泪，进入时抖一下 */
+.is-fault{--cap:#cc3b33;--glow:#ff8f87}
+.tear{animation:drip 1.5s ease-in var(--t,0ms) infinite}
+.tear.t2{animation-delay:calc(var(--t,0ms) + .75s)}
+@keyframes drip{0%{opacity:0;transform:translateY(-4px)}25%{opacity:1}100%{opacity:0;transform:translateY(22px)}}
+/* 大哭：泪珠从眼角向两边喷出，嘴一张一合 */
+.gush{animation:gush .6s ease-out calc(var(--t,0ms) + var(--d)) infinite}
+@keyframes gush{0%{opacity:0;transform:none}15%,70%{opacity:1}100%{opacity:0;transform:translate(var(--dx),var(--dy))}}
+.wail{transform-box:fill-box;transform-origin:50% 0;animation:wail .3s ease-in-out var(--t,0ms) infinite}
+@keyframes wail{50%{transform:scale(1.06,1.1)}}
+.jolt .power{animation:jolt .5s ease-in-out}
+@keyframes jolt{20%,60%{translate:-4cqw 0}40%,80%{translate:4cqw 0}}
+.spin{width:9cqw;height:9cqw;border-radius:50%;border:2.4px solid currentColor;border-right-color:transparent;animation:spin .8s linear infinite}
+.session{flex:1;min-width:0}
+.status{display:flex;align-items:center;gap:10px;font:600 23px/1.18 SpaceGrotesk,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif;letter-spacing:-.5px;margin-bottom:12px}
+.dot{width:10px;height:10px;border-radius:50%;background:var(--tone);box-shadow:0 0 8px color-mix(in srgb,var(--tone) 35%,transparent);transition:.2s;flex:none}
+.exitrow{display:flex;align-items:center;gap:8px;min-height:32px;width:100%;text-align:left;border-radius:8px;font-weight:600}
+.exitrow:hover{background:color-mix(in srgb,var(--ink) 5%,transparent)}
+.exitrow svg.i{width:16px;height:16px;color:var(--muted)}
+.exitrow svg.i:last-child{margin-left:-4px}
+.exitrow img{width:24px;height:16px;object-fit:cover;vertical-align:-3px;margin-right:8px;box-shadow:0 0 0 1px var(--line)}
+.exitsub{margin:2px 0 0 24px;font-size:12px;color:var(--muted)}
+.facts{display:flex;gap:12px 24px;margin:20px 0;flex-wrap:wrap}
+.facts small,.stat small{display:block;color:var(--muted);font-size:12px}
+.facts b{display:block;margin-top:4px;font-size:15px;font-weight:600;font-variant-numeric:tabular-nums}
+.protect,.secure{display:flex;align-items:center;gap:6px;font-size:12px}
+.protect svg.i,.secure svg.i{width:16px;height:16px}
+.protect span{color:var(--muted)}
+.protect.ok svg.i,.protect.ok b{color:var(--ok)}.protect.brand svg.i,.protect.brand b{color:var(--brand)}.protect.bad svg.i,.protect.bad b{color:var(--bad)}
+.tag{display:inline-block;margin-left:8px;padding:1px 6px;border-radius:8px;background:var(--soft);color:var(--muted);font:600 11px/1.6 Manrope,sans-serif;font-style:normal}
+.btn.small{margin-top:16px;padding:7px 14px;font-size:13px}.btn.small svg.i{width:18px;height:18px}
+.banner{display:flex;gap:12px;align-items:flex-start;padding:12px 14px;border-radius:14px;border:1px solid color-mix(in srgb,var(--bad) 35%,transparent);background:color-mix(in srgb,var(--bad) 8%,var(--card))}
+.banner>svg.i{color:var(--bad)}.banner .grow{flex:1;min-width:0}
+.banner .actions{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
+.banner .actions button{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:700}.banner .actions svg.i{width:17px;height:17px}
+.banner .close{color:var(--muted);display:grid}
+.secure{margin-top:8px;font-weight:600;color:color-mix(in srgb,var(--ink) 38%,transparent)}
+.connected .secure{color:var(--ok)}
+/* 未生效时两行同样的灰色和字重 */
+.protect{font-weight:600}
+.protect:not(.ok,.brand,.bad),.protect:not(.ok,.brand,.bad) span{color:color-mix(in srgb,var(--ink) 38%,transparent)}
+/* 断网保护、传输加密：连接中黄灰交替闪烁，生效后绿字金图标 */
+.protect.ok span{color:var(--ok)}
+.protect.ok svg.i,.connected .secure svg.i{color:var(--gold)}
+.pending .protect.brand,.pending .secure{color:var(--flash);animation:flash 1s step-end var(--beat,0ms) infinite}
+.pending .protect.brand :is(span,b,svg.i){color:inherit}
+@keyframes flash{50%{color:color-mix(in srgb,var(--ink) 38%,transparent)}}
+.details{border-top:1px solid var(--line)}
+.details summary{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
+.details summary::-webkit-details-marker{display:none}
+.details summary svg.i{width:18px;height:18px;color:var(--muted)}
+.details summary span{flex:1}
+.details[open] summary svg.i:last-child{rotate:180deg}
+.details>div{padding:0 0 12px 32px;color:var(--muted)}
+.details p+p{margin-top:8px}
+.details code{font-variant-numeric:tabular-nums;font-family:Manrope,sans-serif;color:var(--ink);user-select:text;margin-right:8px}
+.side{padding:6px 20px 16px;display:flex;flex-direction:column}
+.outputs{flex:1;display:flex;flex-direction:column}
+.outputs .row{flex:1;padding:10px 0}
+.outputs .tile{width:36px;height:36px;border-radius:10px;align-self:center}
+.outputs .tile svg.i{width:18px;height:18px}
+.row{display:flex;align-items:center;gap:14px;padding:16px 0;width:100%;text-align:left}
+.row+.row{border-top:1px solid var(--line)}
+.row>.grow{flex:1;min-width:0}
+.pick{display:flex;align-items:center;gap:14px;flex:1;min-width:0;text-align:left}.pick .grow{flex:1;min-width:0;overflow-wrap:anywhere}.mark{color:var(--brand);display:grid}.del{display:grid;padding:6px;color:var(--muted)}
+.row small{display:block;color:var(--muted);font-size:12px}
+.tile{width:38px;height:38px;border-radius:12px;background:var(--soft);display:grid;place-items:center;flex:none}
+.tile.hot{background:color-mix(in srgb,var(--brand) 12%,transparent);color:var(--brand)}
+.switch{width:52px;height:32px;border-radius:99px;background:var(--soft);border:2px solid var(--line2);position:relative;flex:none;transition:.2s}
+.switch:after{content:"";position:absolute;top:6px;left:6px;width:16px;height:16px;border-radius:50%;background:#8e8a80;transition:.2s}
+.switch[aria-checked=true]{background:var(--brand);border-color:transparent}
+.switch[aria-checked=true]:after{top:2px;left:22px;width:24px;height:24px;background:#fff}
+[data-theme=dark] .switch[aria-checked=true]:after{background:#441800}
+.proxy{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
+.proxy div{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;align-items:center}
+.proxy span{min-width:56px;color:var(--muted);font-size:12px;font-weight:600}
+.proxy code{font-family:Manrope,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;user-select:text}
+.proxy em{font-style:normal;color:var(--muted)}
+.traffic{padding:20px;flex:1;display:flex;flex-direction:column;max-height:420px;min-height:210px}
+.thead{display:flex;gap:32px;align-items:flex-start;margin-bottom:12px}
+.thead>div:first-child{margin-right:auto}
+.thead h2{font:700 14.5px/1.3 Manrope,"Microsoft YaHei UI","Noto Sans CJK SC",sans-serif}
+.thead small{color:var(--muted);font-size:12px}
+.stat b{font-size:22px;font-weight:600;font-variant-numeric:tabular-nums}
+.stat small svg.i{width:14px;height:14px}
+.down{color:var(--down)}.up{color:var(--up)}
+.plot{position:relative;flex:1;min-height:96px}
+canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.empty{position:absolute;inset:0;display:flex;align-items:center;justify-content:center;gap:8px;color:var(--muted);font-size:12px}
+.empty[hidden]{display:none}.empty svg.i{width:16px;height:16px}
+/* 内容区窄于 860：三张卡片竖排，和原版一致 */
+@container main (max-width:859px){
+ .grid{grid-template-columns:1fr}
+}
+@container hero (max-width:519px){
+ .herobody{flex-direction:column;align-items:stretch;gap:24px}
+ .ring{align-self:center;width:clamp(180px,100cqw,260px)}
+}
+.seg{display:grid;grid-template-columns:1fr 1fr;gap:4px;background:var(--soft);padding:4px;border-radius:14px}
+.seg button{display:flex;gap:8px;justify-content:center;align-items:center;padding:9px;border-radius:11px;font-weight:700;color:var(--muted)}
+.seg button.on{background:var(--card);color:var(--brand);box-shadow:var(--shadow)}
+.auto{display:flex;align-items:center;gap:14px;padding:16px;text-align:left;width:100%}
+.picked{border-color:var(--brand)!important;background:var(--brand-soft)!important}
+.field{width:100%;padding:12px 14px;border:1px solid var(--line2);border-radius:12px;background:var(--card);user-select:text}
+.field:focus{border-color:var(--brand)}
+.exit{max-width:680px}.exit h1{padding-bottom:12px;border-bottom:1px solid var(--line)}
+.note,.hint{color:var(--muted);font-size:12.5px;padding:0 8px}.opts .hint{padding:14px 8px}
+.exit h3{font-size:13px;color:var(--muted);padding:0 8px}
+.stack{display:flex;flex-direction:column;gap:12px}
+.opts{padding:4px 8px;flex:none}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:48px;padding:8px;border-radius:10px;text-align:left}
+.opt:hover:not(:disabled){background:var(--soft)}.opt:disabled{opacity:.45;cursor:default}
+.opt .grow{flex:1;min-width:0;overflow-wrap:anywhere}.opt b{font-weight:600}.opt small{display:block;color:var(--muted);font-size:12px}
+.opt[aria-checked=true] b{color:var(--brand)}
+.lead{width:30px;display:grid;place-items:center;flex:none}.lead svg.i{width:18px;height:18px}
+.flag{width:30px;height:21px;object-fit:cover;border-radius:4px;box-shadow:0 0 0 1px #0002}
+.radio{width:18px;height:18px;flex:none;border-radius:50%;border:1.8px solid var(--muted)}
+[aria-checked=true]>.radio,.radio.on{border-color:var(--brand);background:radial-gradient(circle,var(--brand) 4px,transparent 5px)}
+.nodes{padding-left:32px}
+/* 出口页：选中项是渐变圆底白勾 */
+.exit .radio{width:22px;height:22px;border:0;background:none}
+.exit [aria-checked=true]>.radio,.exit .radio.on{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.4l3.4 3.4L16 8'/%3E%3C/svg%3E") center/100% no-repeat,linear-gradient(135deg,#f58a3c,#c2500c);box-shadow:0 2px 6px rgb(194 80 12/.35)}
+.optrow{display:flex;align-items:center;gap:4px}.optrow .opt{flex:1;min-width:0}
+.iconbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--muted);flex:none}.iconbtn:hover{background:var(--soft)}.iconbtn svg.i{width:18px;height:18px}.iconbtn:disabled{opacity:.4;cursor:default}
+.spin.small{display:block;width:16px;height:16px;border-width:2px}.head>.spin.small{margin:9px}
+.search{position:relative;display:block}.search svg.i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}.search .field{padding-left:40px}
+#ipform{display:flex;gap:10px;flex-wrap:wrap}#ipform .field{flex:1;min-width:220px}
+.loading{height:4px;border-radius:2px;background:var(--soft);overflow:hidden}.loading i{display:block;width:40%;height:100%;background:var(--brand);animation:load 1.2s ease-in-out infinite}
+@keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
+.auto .grow{flex:1}.auto small{display:block;color:var(--muted)}.auto:disabled{opacity:.45;cursor:default}
+.head{display:flex;align-items:center;justify-content:space-between;gap:12px}
+.list{padding:2px 18px}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;padding:10px 18px;border-radius:12px;border:1px solid var(--line2);font-weight:700}
+.btn.primary{background:var(--brand);border-color:var(--brand);color:#fff}
+[data-theme=dark] .btn.primary{color:#1c1b18}
+.btn:disabled{opacity:.6;cursor:default}
+.wait{flex:1;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:16px;padding:24px;text-align:center}
+.wait .spin{width:34px;height:34px;border-width:3px;color:var(--brand)}
+.cover{height:150px;border-radius:18px;background:radial-gradient(circle at 80% 10%,#ffc08a,transparent 55%),radial-gradient(circle at 15% 130%,#7a4cc9,transparent 60%),linear-gradient(100deg,#5c2200,#c2500c 60%,#ff8a3d)}
+.who{display:flex;align-items:flex-end;gap:16px;margin:-66px 20px 0;flex-wrap:wrap}
+.who .avatar{width:104px;height:104px;font-size:38px;border:5px solid var(--canvas)}
+.who>div:nth-child(2){flex:1;padding-bottom:6px;min-width:200px}
+.badge{display:inline-flex;align-items:center;gap:4px;vertical-align:3px;font:700 11px/1.6 Manrope,"Microsoft YaHei UI",sans-serif;background:var(--brand-soft);color:var(--brand);padding:2px 10px;border-radius:99px;margin-left:10px}
+.badge svg.i{width:12px;height:12px}
+.account{max-width:800px}.account .cover{height:170px;flex:none}
+.who small{color:var(--muted);overflow-wrap:anywhere}.who .btn svg.i{width:15px;height:15px}
+.stats b{display:block;margin-top:4px;font-size:24px}.stats b span{font:400 12px Manrope,"Microsoft YaHei UI",sans-serif;color:var(--muted);white-space:pre-wrap}
+.refusal{color:var(--bad);padding:0 8px}
+.dialog{margin:auto;width:min(430px,100% - 32px);padding:22px;color:var(--ink)}.dialog::backdrop{background:#0007}
+.dialog p{margin:10px 0 20px;color:var(--muted)}.dialog form{display:flex;justify-content:flex-end;gap:10px}
+.stats{display:grid;grid-template-columns:repeat(4,1fr);padding:18px 20px;gap:14px}
+.stat small{display:flex;gap:6px;align-items:center}.stat small svg.i{width:15px;height:15px}
+.bar{height:5px;border-radius:9px;background:var(--soft);margin-top:8px;overflow:hidden}.bar i{display:block;height:100%;background:var(--brand)}
+.account .who{margin-top:-56px}
+@container main (max-width:659px){
+ .who{flex-direction:column;align-items:center;text-align:center}
+ .who>div:nth-child(2){flex:none;min-width:0}
+ .stats{grid-template-columns:1fr 1fr}
+}
+.danger{color:var(--bad);font-weight:700}
+/* 设置页：展开式单选行 */
+.wide{max-width:880px}
+.row+.fold,.fold+.fold{border-top:1px solid var(--line)}
+.fold summary{cursor:pointer;list-style:none;border-radius:10px}
+.fold summary::-webkit-details-marker{display:none}
+.fold summary:focus-visible{outline:2px solid var(--brand);outline-offset:2px}
+.fold summary>svg.i{width:18px;height:18px;color:var(--muted)}
+.fold[open] summary>svg.i{rotate:180deg}
+.fold>div{padding:0 0 12px 52px}
+.fold .opt{gap:14px}
+/* 登录页：横幅随窗口高度收缩，600 高的最小窗口也放得下 */
+.login{flex:1;min-height:0;overflow:auto;display:flex;flex-direction:column;align-items:center}
+.login .cover{width:100%;border-radius:0;height:clamp(80px,22vh,200px);flex:none}
+.login .face{width:clamp(72px,14vh,104px);aspect-ratio:1;border-radius:50%;background:var(--soft);border:5px solid var(--canvas);margin-top:calc(clamp(72px,14vh,104px)/-2);display:grid;place-items:center;color:var(--muted);flex:none}
+.login .face svg.i{width:40%;height:40%}
+.login form{width:min(340px,100% - 48px);display:flex;flex-direction:column;gap:clamp(8px,1.6vh,14px);padding:8px 0 16px;text-align:center}
+.login p{color:var(--muted);font-size:12px}
+.pw{position:relative}.pw button{position:absolute;right:8px;top:50%;translate:0 -50%;padding:6px;color:var(--muted);display:grid}
+.agree{display:flex;gap:9px;align-items:center;justify-content:center;font-size:12px}
+.agree input{width:17px;height:17px;accent-color:var(--brand)}
+.links{display:flex;justify-content:center;gap:24px}.links button{color:var(--brand);font-weight:700;font-size:13px}
+#toast{position:fixed;left:50%;bottom:24px;translate:-50% 0;background:var(--ink);color:var(--canvas);padding:10px 18px;border-radius:12px;font-weight:600;opacity:0;pointer-events:none;transition:.25s;width:max-content;max-width:min(560px,calc(100% - 32px));text-align:center}
+#toast.show{opacity:1}
+@media(max-width:620px){
+ .shell{flex-direction:column-reverse}.rail{width:100%;flex-direction:row;justify-content:space-around;border:0;border-top:1px solid var(--line);padding:6px}
+ .titlebar{display:none}.rail .avatar{margin:0}
+ .hosted .titlebar{display:flex}
+ .hosted.mobile .titlebar{display:none}
+ main{padding:16px}
+}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after,.ring *{animation:none!important;transition:none!important}}
+.dialog.legal{width:min(560px,100% - 32px);max-height:85vh;text-align:left}.legal .doc{max-height:58vh;overflow:auto;margin:12px 0 16px}.legal .doc h3{font-size:14px;margin:14px 0 4px}.dialog.legal .doc p{margin:6px 0}.legal .doc ul{margin:6px 0;padding-left:20px;color:var(--muted)}

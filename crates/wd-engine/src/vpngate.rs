@@ -875,13 +875,6 @@ impl ControlService {
         identity
             .bind_exit_region(profile, &self.cache_dir, manual)
             .map_err(|e| ControlServiceError::Transport(e.into()))?;
-        #[cfg(all(
-            feature = "wireguard",
-            any(windows, target_os = "macos", target_os = "linux")
-        ))]
-        if let Some(cipher) = self.chain_cipher.clone() {
-            identity.bind_smart_proton(&self.profile_dir, cipher);
-        }
         Ok(identity)
     }
 
@@ -935,16 +928,6 @@ impl ControlService {
                     .lock()
                     .unwrap_or_else(|error| error.into_inner())
                     .clone();
-                wd_transport::proton_vpn::attach(
-                    &self.profile_dir,
-                    self.chain_cipher
-                        .clone()
-                        .ok_or(ControlServiceError::FeatureUnavailable(
-                            "chain credential storage is unavailable",
-                        ))?,
-                    prepared,
-                )
-                .map_err(ControlServiceError::configuration)?;
             }
             return Ok(selected);
         }

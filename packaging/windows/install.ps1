@@ -23,7 +23,7 @@ function Stop-Agent {
 }
 
 try {
-    foreach ($name in 'wd-exit.exe', 'wd-engine.exe', 'wd-agent.exe', 'wintun.dll', 'flutter_windows.dll') {
+    foreach ($name in 'wd-exit.exe', 'wd-engine.exe', 'wd-agent.exe', 'wintun.dll') {
         if (-not (Test-Path (Join-Path $PSScriptRoot $name))) { throw "缺少文件 $name，请先完整解压再安装" }
     }
     if (Get-Process wd-exit -ErrorAction SilentlyContinue) { throw '请先关闭 WD 再安装' }
@@ -35,7 +35,7 @@ try {
     }
 
     New-Item -ItemType Directory -Force $dir | Out-Null
-    # 界面除了 exe 还有 DLL 和 data 目录，整个目录一起复制。
+    # 整个目录一起复制。
     if ($PSScriptRoot -ne $dir) { Copy-Item (Join-Path $PSScriptRoot '*') $dir -Recurse -Force }
 
     $command = "`"$agent`" --service"

@@ -1,0 +1,12 @@
+#!/bin/sh
+# Before an upgrade: stop the old Agent and let it restore the network itself.
+set -e
+helper=/Library/PrivilegedHelperTools/com.wd.agent
+if [ -x "$helper/wd-agent" ]; then
+    launchctl bootout system/com.wd.agent 2>/dev/null || true
+    if ! "$helper/wd-agent" --recover-state; then
+        echo "wd-exit: network state was not restored; keeping the installed version" >&2
+        launchctl bootstrap system /Library/LaunchDaemons/com.wd.agent.plist || true
+        exit 1
+    fi
+fi

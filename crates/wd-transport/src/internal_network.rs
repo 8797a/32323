@@ -21,7 +21,6 @@ use wd_core::vpngate::{
 };
 
 #[cfg(feature = "wireguard")]
-pub(crate) mod proton_https;
 mod tunnel;
 pub use tunnel::TunnelEdgeUdp;
 
@@ -33,14 +32,10 @@ enum HttpsPurpose {
     VpnGate,
     Subscription,
     TunnelComponent,
-    #[cfg(feature = "wireguard")]
-    WarpRegistration,
 }
 
 #[derive(Clone)]
 pub struct InternalNetwork {
-    #[cfg(feature = "wireguard")]
-    pub(crate) proton_selector: Arc<crate::proton_vpn::selection::Selector>,
     #[cfg(feature = "wireguard")]
     probe_protector: Option<Arc<dyn crate::socket::SocketProtector>>,
     #[cfg(feature = "wireguard")]
@@ -260,8 +255,6 @@ impl InternalNetwork {
         let ipv6 = profile.exit_ipv6(ipv6);
         Self {
             #[cfg(feature = "wireguard")]
-            proton_selector: Arc::default(),
-            #[cfg(feature = "wireguard")]
             probe_protector: Some(stack.protector.clone()),
             #[cfg(feature = "wireguard")]
             probe_path: Some(stack.network_path.clone()),
@@ -296,8 +289,6 @@ impl InternalNetwork {
     ) -> Self {
         // CONNECT names are resolved within the WARP L4 session.
         Self {
-            #[cfg(feature = "wireguard")]
-            proton_selector: Arc::default(),
             #[cfg(feature = "wireguard")]
             probe_protector: None,
             #[cfg(feature = "wireguard")]
@@ -590,58 +581,6 @@ impl InternalNetwork {
             result = self.dialer.connect(target, deadline, cancel, class) => result,
         }
     }
-    #[cfg(feature = "wireguard")]
-    pub(crate) async fn connect_proton_verification(
-        &self,
-        host: &str,
-        cancel: &CancellationToken,
-        deadline: Instant,
-    ) -> Result<TcpStream, InternalHttpError> {
-        if !crate::proton_vpn::verification_proxy::HOSTS.contains(&host) {
-            return Err(InternalHttpError::Protocol);
-        }
-        if let Some(resolver) = &self.resolver {
-            let addresses = timeout_at(deadline, resolver.resolve_remote(host))
-                .await
-                .map_err(|_| InternalHttpError::Timeout)?
-                .map_err(|_| InternalHttpError::Dns)?;
-            for ip in addresses {
-                let allowed = match ip {
-                    std::net::IpAddr::V4(ip) => {
-                        !ip.is_private()
-                            && !ip.is_loopback()
-                            && !ip.is_link_local()
-                            && !ip.is_unspecified()
-                            && !ip.is_multicast()
-                            && !ip.is_broadcast()
-                            && ip.octets()[0] != 0
-                    }
-                    std::net::IpAddr::V6(ip) => {
-                        !ip.is_loopback()
-                            && !ip.is_unspecified()
-                            && !ip.is_multicast()
-                            && !ip.is_unique_local()
-                            && !ip.is_unicast_link_local()
-                            && ip.to_ipv4_mapped().is_none()
-                    }
-                };
-                if !allowed {
-                    continue;
-                }
-                if let Ok(stream) = self
-                    .connect_address(SocketAddr::new(ip, 443), cancel, deadline)
-                    .await
-                {
-                    return Ok(stream);
-                }
-            }
-            Err(InternalHttpError::Connect)
-        } else {
-            self.connect_host((host, 443), cancel, deadline, None, false)
-                .await
-        }
-    }
-
     async fn connect_host(
         &self,
         target: (&str, u16),
@@ -725,56 +664,6 @@ impl InternalNetwork {
         }
     }
 
-    /// Start dialing as soon as a DNS family responds, with at most two
-    /// staggered attempts. All sockets still use this exact WARP dialer.
-    #[cfg(feature = "wireguard")]
-    async fn connect_proton_api(
-        &self,
-        cancel: &CancellationToken,
-        deadline: Instant,
-        ipv6: Option<bool>,
-    ) -> Result<TcpStream, InternalHttpError> {
-        if self.resolver.is_none() || ipv6.is_some() {
-            return self
-                .connect_host(("vpn-api.proton.me", 443), cancel, deadline, ipv6, false)
-                .await;
-        }
-        if !matches!(*self.health.borrow(), RuntimeHealth::Connected { .. }) {
-            return Err(InternalHttpError::Connect);
-        }
-        let resolution = self
-            .resolver
-            .as_ref()
-            .expect("checked resolver")
-            .resolve_candidates("vpn-api.proton.me", deadline)
-            .map_err(|_| InternalHttpError::Dns)?;
-        self.connect_proton_candidates(resolution, cancel, deadline)
-            .await
-    }
-
-    #[cfg(feature = "wireguard")]
-    async fn connect_proton_candidates(
-        &self,
-        resolution: CandidateResolution,
-        cancel: &CancellationToken,
-        deadline: Instant,
-    ) -> Result<TcpStream, InternalHttpError> {
-        use crate::tcp_candidates::{CandidateDialError, connect_candidates};
-        tokio::select! {
-            biased;
-            _ = self.cancellation.cancelled() => Err(InternalHttpError::Cancelled),
-            _ = cancel.cancelled() => Err(InternalHttpError::Cancelled),
-            result = connect_candidates(Arc::new(InternalEndpointDialer(self.clone())), resolution, 443, deadline, cancel) => {
-                result.map_err(|error| match error {
-                    CandidateDialError::Resolve(_) => InternalHttpError::Dns,
-                    CandidateDialError::Dial(DialError::Cancelled) => InternalHttpError::Cancelled,
-                    CandidateDialError::Dial(DialError::Timeout) => InternalHttpError::Timeout,
-                    CandidateDialError::Dial(_) => InternalHttpError::Connect,
-                })
-            }
-        }
-    }
-
     /// Bounded HTTPS over this exact network. No redirect, system proxy,
     /// physical DNS, or physical TCP connection is available on this path.
     pub async fn get_https(
@@ -814,15 +703,6 @@ impl InternalNetwork {
         cancel: &CancellationToken,
     ) -> Result<Vec<u8>, InternalHttpError> {
         self.request_https_for(options, cancel, HttpsPurpose::General)
-            .await
-    }
-    #[cfg(feature = "wireguard")]
-    pub(crate) async fn request_warp_registration(
-        &self,
-        options: InternalRequest<'_>,
-        cancel: &CancellationToken,
-    ) -> Result<Vec<u8>, InternalHttpError> {
-        self.request_https_for(options, cancel, HttpsPurpose::WarpRegistration)
             .await
     }
     async fn request_https_for(
@@ -871,19 +751,11 @@ impl InternalNetwork {
         }
         let host = uri.host().ok_or(InternalHttpError::Protocol)?.to_owned();
         let port = uri.port_u16().unwrap_or(443);
-        #[cfg(feature = "wireguard")]
-        if purpose == HttpsPurpose::WarpRegistration
-            && (host != crate::warp_wireguard::registration_tls::HOST || port != 443)
-        {
-            return Err(InternalHttpError::Protocol);
-        }
         let connect_budget = match purpose {
             HttpsPurpose::General | HttpsPurpose::VpnGate | HttpsPurpose::TunnelComponent => {
                 CONNECT_TIMEOUT
             }
             HttpsPurpose::Subscription => std::time::Duration::from_secs(5),
-            #[cfg(feature = "wireguard")]
-            HttpsPurpose::WarpRegistration => std::time::Duration::from_secs(10),
         };
         let connect_deadline = Instant::now() + connect_budget;
         let request = async {
@@ -906,11 +778,6 @@ impl InternalNetwork {
                     elapsed_us = stage_started.elapsed().as_micros(),
                     "Internal HTTPS timing"
                 );
-                #[cfg(feature = "wireguard")]
-                if purpose == HttpsPurpose::WarpRegistration {
-                    let stream = crate::warp_wireguard::registration_tls::connect(stream).await?;
-                    return Ok::<Box<dyn HttpsIo>, InternalHttpError>(Box::new(stream));
-                }
                 let config = crate::webpki_client_config().map_err(|_| InternalHttpError::Tls)?;
                 // A loopback test may trust its own short-lived CA within
                 // just this task. Production always uses the WebPKI root set.

@@ -9,9 +9,9 @@ exclude = [
 ]
 members = [
     "crates/wd-agent",
+    "crates/wd-android",
     "crates/wd-core",
     "crates/wd-engine",
-    "crates/wd-exit",
     "crates/wd-geo",
     "crates/wd-http-body",
     "crates/wd-ipc",
@@ -25,7 +25,6 @@ default-members = [
     "crates/wd-agent",
     "crates/wd-core",
     "crates/wd-engine",
-    "crates/wd-exit",
     "crates/wd-geo",
     "crates/wd-http-body",
     "crates/wd-ipc",

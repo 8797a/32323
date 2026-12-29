@@ -35,25 +35,31 @@ jobs:
           CMAKE_GENERATOR: Ninja
         run: cargo +1.97.1 build --release -p wd-engine -p wd-agent
 
-      - uses: subosito/flutter-action@v2
-        with:
-          channel: stable
-          flutter-version: 3.44.7
-
       - name: Build interface
-        working-directory: apps/wd_gui
+        working-directory: apps/wd_app
+        env:
+          WD_RELAY_URL: ${{ vars.WD_RELAY_URL }}
+          # No Visual C++ runtime DLLs to ship.
+          RUSTFLAGS: -C target-feature=+crt-static
         run: |
-          flutter pub get --enforce-lockfile
-          flutter build windows --release "--dart-define=WD_RELAY_URL=${{ vars.WD_RELAY_URL }}"
+          cargo +1.97.1 test --release -p wd-app-core
+          cargo +1.97.1 build --release -p wd-exit-app
 
       - name: Package
         shell: pwsh
         run: |
           New-Item -ItemType Directory dist | Out-Null
-          Copy-Item apps/wd_gui/build/windows/x64/runner/Release/* dist -Recurse
+          Copy-Item apps/wd_app/target/release/wd-exit.exe dist
           Copy-Item target/release/wd-engine.exe, target/release/wd-agent.exe dist
           Copy-Item third_party/wintun-0.14.1/wintun/bin/amd64/wintun.dll dist
           Copy-Item packaging/windows/uninstall.*, packaging/windows/repair-network.* dist
+          # WD.exe runs this when the machine has no WebView2 runtime.
+          $setup = "dist/MicrosoftEdgeWebview2Setup.exe"
+          Invoke-WebRequest "https://go.microsoft.com/fwlink/p/?LinkId=2124703" -OutFile $setup
+          $signature = Get-AuthenticodeSignature $setup
+          if ($signature.Status -ne 'Valid' -or $signature.SignerCertificate.Subject -notmatch 'O=Microsoft Corporation') {
+            throw "WebView2 bootstrapper signature: $($signature.Status)"
+          }
 
       - name: Single exe
         shell: pwsh
@@ -63,7 +69,7 @@ jobs:
           New-Item -ItemType Directory release | Out-Null
           $framework = "$env:WINDIR\Microsoft.NET\Framework64\v4.0.30319"
           & "$framework\csc.exe" /nologo /codepage:65001 /target:winexe /platform:x64 `
-            /out:release\WD.exe /win32icon:apps\wd_gui\windows\runner\resources\app_icon.ico `
+            /out:release\WD.exe /win32icon:apps\wd_app\src-tauri\icons\icon.ico `
             /resource:payload.zip,payload.zip /r:System.IO.Compression.dll `
             /r:System.ServiceProcess.dll /r:System.Windows.Forms.dll packaging\windows\launcher\WdExit.cs
           if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
@@ -72,4 +78,134 @@ jobs:
         with:
           name: wd-exit-windows-x64
           path: release/WD.exe
+          if-no-files-found: error
+
+
+  linux:
+    name: linux-x64
+    runs-on: ubuntu-22.04
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang libclang-dev libssl-dev \
+            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
+
+      - name: Rust
+        run: rustup toolchain install 1.97.1 --profile minimal
+
+      - name: Build engine and agent
+        run: cargo +1.97.1 build --release -p wd-engine -p wd-agent
+
+      - name: Build interface
+        working-directory: apps/wd_app
+        env:
+          WD_RELAY_URL: ${{ vars.WD_RELAY_URL }}
+        run: |
+          cargo +1.97.1 test --release -p wd-app-core
+          cargo +1.97.1 build --release -p wd-exit-app
+
+      - name: Package
+        run: sh packaging/linux/build-deb.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wd-exit-linux-x64
+          path: dist/*.deb
+          if-no-files-found: error
+
+  macos:
+    # Off: nobody can test macOS yet. Remove this line to build it again.
+    if: false
+    name: macos-${{ matrix.arch }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - arch: arm64
+            runner: macos-14
+          - arch: x64
+            runner: macos-15-intel
+    runs-on: ${{ matrix.runner }}
+    timeout-minutes: 90
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Rust
+        run: rustup toolchain install 1.97.1 --profile minimal
+
+      - name: Build engine and agent
+        run: cargo +1.97.1 build --release -p wd-engine -p wd-agent
+
+      - name: Build interface
+        working-directory: apps/wd_app
+        env:
+          WD_RELAY_URL: ${{ vars.WD_RELAY_URL }}
+        run: |
+          cargo +1.97.1 test --release -p wd-app-core
+          cargo +1.97.1 build --release -p wd-exit-app
+
+      - name: Package
+        run: sh packaging/macos/build-pkg.sh
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wd-exit-macos-${{ matrix.arch }}
+          path: dist/*.pkg
+          if-no-files-found: error
+
+  android:
+    name: android
+    runs-on: ubuntu-22.04
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: "17"
+
+      - name: System packages
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y cmake ninja-build clang libclang-dev
+
+      - name: Android NDK and CMake
+        run: |
+          "$ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager" "ndk;29.0.14206865" "cmake;3.22.1"
+          echo "ANDROID_NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+          echo "NDK_HOME=$ANDROID_HOME/ndk/29.0.14206865" >> "$GITHUB_ENV"
+
+      - name: Rust
+        run: |
+          rustup toolchain install 1.97.1 --profile minimal
+          rustup target add --toolchain 1.97.1 aarch64-linux-android armv7-linux-androideabi x86_64-linux-android
+
+      - name: Build VPN engine library
+        shell: pwsh
+        run: ./packaging/android/build-rust.ps1 -BuildProfile release
+
+      - name: Tauri CLI
+        run: cargo +1.97.1 install tauri-cli --version "^2" --locked
+
+      # A debug APK is signed with the runner's debug key, so it installs
+      # directly. A release build needs a signing key.
+      - name: Build APK
+        working-directory: apps/wd_app/src-tauri
+        env:
+          WD_RELAY_URL: ${{ vars.WD_RELAY_URL }}
+          RUSTUP_TOOLCHAIN: "1.97.1"
+        run: |
+          cargo tauri android init --ci
+          cargo tauri icon icons/icon.png
+          cargo tauri android build --debug --apk --target aarch64 armv7 x86_64
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: wd-exit-android
+          path: apps/wd_app/src-tauri/gen/android/app/build/outputs/apk/**/*.apk
           if-no-files-found: error

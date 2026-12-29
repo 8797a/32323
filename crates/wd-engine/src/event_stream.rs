@@ -9,7 +9,6 @@ use wd_ipc::{
     v1::{self, EventEnvelope, event_envelope},
 };
 
-use crate::diagnostics::{self, DiagnosticEvent};
 use crate::{ControlService, runtime_capabilities};
 
 const SNAPSHOT_INTERVAL: Duration = Duration::from_secs(1);
@@ -40,8 +39,6 @@ where
     let mut ticker = interval(SNAPSHOT_INTERVAL);
     ticker.set_missed_tick_behavior(MissedTickBehavior::Skip);
     let mut geo_progress = service.subscribe_geo_progress();
-    let mut subscription_probe_progress = service.subscribe_endpoint_subscription_probe_progress();
-    let mut diagnostics = service.subscribe_diagnostics();
     let mut quality_updates = service.subscribe_network_quality();
     let mut settings_updates = service.settings_tx.subscribe();
     let mut tunnel_updates = service.tunnels.active.subscribe();
@@ -49,8 +46,6 @@ where
     tunnel_updates.mark_changed();
     let initial_quality = service.network_quality_payload();
     let mut quality_gate = NetworkQualityEventGate::new(initial_quality);
-    let mut diagnostic_revision = None;
-    write_diagnostic_snapshot(&mut stream, &service, &mut diagnostic_revision).await?;
 
     loop {
         tokio::select! {
@@ -91,7 +86,6 @@ where
                 if let Some(snapshot) = quality_gate.take_periodic(Instant::now()) {
                     write_network_quality_event(&mut stream, &service, snapshot).await?;
                 }
-                write_diagnostic_snapshot(&mut stream, &service, &mut diagnostic_revision).await?;
             }
             changed = quality_updates.changed(), if quality_gate.is_enabled() => {
                 if changed.is_err() {
@@ -120,71 +114,8 @@ where
                     Err(tokio::sync::broadcast::error::RecvError::Closed) => return Ok(()),
                 }
             }
-            progress = subscription_probe_progress.recv() => {
-                match progress {
-                    Ok(progress) => {
-                        write_event(
-                            &mut stream,
-                            EventEnvelope {
-                                sequence: service.next_event_sequence(),
-                                payload: Some(event_envelope::Payload::EndpointSubscriptionProbeProgress(progress)),
-                            },
-                        )
-                        .await?;
-                    }
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {}
-                    Err(tokio::sync::broadcast::error::RecvError::Closed) => return Ok(()),
-                }
-            }
-            event = diagnostics.recv() => {
-                match event {
-                    Ok(event) => {
-                        write_event(
-                            &mut stream,
-                            EventEnvelope {
-                                sequence: service.next_event_sequence(),
-                                payload: Some(diagnostic_event_payload(event)),
-                            },
-                        )
-                        .await?;
-                    }
-                    Err(tokio::sync::broadcast::error::RecvError::Lagged(_)) => {
-                        diagnostic_revision = None;
-                        write_diagnostic_snapshot(&mut stream, &service, &mut diagnostic_revision).await?;
-                    }
-                    Err(tokio::sync::broadcast::error::RecvError::Closed) => return Ok(()),
-                }
-            }
         }
     }
-}
-
-async fn write_diagnostic_snapshot(
-    writer: &mut (impl AsyncWrite + Unpin),
-    service: &ControlService,
-    last_sent: &mut Option<(uuid::Uuid, u64)>,
-) -> io::Result<()> {
-    let Some(session) = service.diagnostics.get().await else {
-        return Ok(());
-    };
-    let revision = (session.session_id, session.revision);
-    if *last_sent == Some(revision) {
-        return Ok(());
-    }
-    write_event(
-        writer,
-        EventEnvelope {
-            sequence: service.next_event_sequence(),
-            payload: Some(event_envelope::Payload::DiagnosticsSnapshot(
-                v1::DiagnosticSessionSnapshot {
-                    session: Some(diagnostics::session_to_proto(&session)),
-                },
-            )),
-        },
-    )
-    .await?;
-    *last_sent = Some(revision);
-    Ok(())
 }
 
 struct NetworkQualityEventGate {
@@ -269,40 +200,6 @@ async fn write_network_quality_event(
     .await
 }
 
-fn diagnostic_event_payload(event: DiagnosticEvent) -> event_envelope::Payload {
-    match event {
-        DiagnosticEvent::SessionStarted(session) => {
-            event_envelope::Payload::DiagnosticSessionStarted(v1::DiagnosticSessionStarted {
-                session: Some(diagnostics::session_to_proto(&session)),
-            })
-        }
-        DiagnosticEvent::CheckStarted {
-            session_id,
-            finding,
-        } => event_envelope::Payload::DiagnosticCheckStarted(v1::DiagnosticCheckStarted {
-            session_id: session_id.to_string(),
-            finding: Some(diagnostics::finding_to_proto(&finding)),
-        }),
-        DiagnosticEvent::CheckCompleted {
-            session_id,
-            finding,
-        } => event_envelope::Payload::DiagnosticCheckCompleted(v1::DiagnosticCheckCompleted {
-            session_id: session_id.to_string(),
-            finding: Some(diagnostics::finding_to_proto(&finding)),
-        }),
-        DiagnosticEvent::SessionCompleted(session) => {
-            event_envelope::Payload::DiagnosticSessionCompleted(v1::DiagnosticSessionCompleted {
-                session: Some(diagnostics::session_to_proto(&session)),
-            })
-        }
-        DiagnosticEvent::SessionCancelled(session) => {
-            event_envelope::Payload::DiagnosticSessionCancelled(v1::DiagnosticSessionCancelled {
-                session: Some(diagnostics::session_to_proto(&session)),
-            })
-        }
-    }
-}
-
 async fn write_event(
     writer: &mut (impl AsyncWrite + Unpin),
     event: EventEnvelope,
@@ -354,43 +251,6 @@ mod tests {
         let directory = tempfile::tempdir().expect("tempdir");
         let path = directory.keep().join("config.json");
         Arc::new(ControlService::open(ConfigStore::new(path)).expect("service"))
-    }
-
-    #[tokio::test]
-    async fn new_event_subscriber_receives_a_full_session_snapshot_without_delta_history() {
-        let service = service();
-        let context = service
-            .diagnostic_context(wd_core::DiagnosticMode::Standard)
-            .await;
-        service
-            .diagnostics
-            .start(wd_core::DiagnosticMode::Standard, context)
-            .await
-            .unwrap();
-        let expected = tokio::time::timeout(Duration::from_secs(3), async {
-            loop {
-                let session = service.diagnostics.get().await.unwrap();
-                if !session.state.is_active() {
-                    break session;
-                }
-                tokio::task::yield_now().await;
-            }
-        })
-        .await
-        .unwrap();
-        let (mut client, server) = duplex(128 * 1024);
-        let task = tokio::spawn(handle_event_stream(server, service));
-        let _capabilities = read_event(&mut client).await.unwrap();
-        let snapshot = read_event(&mut client).await.unwrap();
-        let Some(event_envelope::Payload::DiagnosticsSnapshot(snapshot)) = snapshot.payload else {
-            panic!("full snapshot required");
-        };
-        let snapshot = snapshot.session.unwrap();
-        assert_eq!(snapshot.session_id, expected.session_id.to_string());
-        assert_eq!(snapshot.revision, expected.revision);
-        assert_eq!(snapshot.findings.len(), expected.findings.len());
-        drop(client);
-        let _ = timeout(Duration::from_secs(2), task).await.unwrap();
     }
 
     #[tokio::test]

@@ -1,0 +1,6 @@
+# The Tauri desktop client. Its own workspace, so the engine's build and lock
+# file are not affected by the interface's dependencies.
+[workspace]
+resolver = "2"
+members = ["core", "src-tauri"]
+default-members = ["core"]

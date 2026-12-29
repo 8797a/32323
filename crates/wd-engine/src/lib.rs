@@ -61,7 +61,6 @@ use data_plane_slot::DataPlaneSlot;
 type DataPlaneSlot = Mutex<Option<ActiveDataPlane>>;
 #[cfg(any(target_os = "macos", target_os = "linux"))]
 mod desktop_chain;
-pub mod diagnostics;
 mod endpoint_subscriptions;
 #[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
 mod event_stream;
@@ -80,16 +79,13 @@ mod per_app;
 mod protected_chain;
 #[cfg(test)]
 mod protected_chain_tests;
-mod proton_vpn;
 mod proxy_network;
 mod routing;
-mod scenarios;
 mod sensitive_output;
 mod service_network;
 mod vpngate;
 #[cfg(test)]
 mod vpngate_connection_tests;
-mod warp_wireguard;
 
 mod active_runtime;
 mod config_import;
@@ -206,9 +202,7 @@ pub struct ControlServiceState {
     continuous_retirement: Mutex<Option<tokio::task::JoinHandle<()>>>,
     exit_probe_task: Mutex<Option<tokio::task::JoinHandle<()>>>,
     maintenance: maintenance::Maintenance,
-    diagnostics: diagnostics::DiagnosticsManager,
     retained_connection_evidence: Arc<Mutex<Option<connection_evidence::ConnectionEvidence>>>,
-    diagnostics_lifecycle: Mutex<()>,
     // Held through provider cancellation and local cleanup. Queries can wait
     // for a matching receipt without re-entering any destructive path.
     clear_receipt: Mutex<ResetReceipts>,
@@ -223,16 +217,6 @@ pub struct ControlServiceState {
     geo_progress_tx: tokio::sync::broadcast::Sender<v1::GeoRulesProgress>,
     gate_directory: wd_core::vpngate::DirectoryDownloader,
     gate_fetch_task: Mutex<Option<vpngate::FetchTask>>,
-    #[cfg(all(
-        any(windows, target_os = "macos", target_os = "linux"),
-        feature = "wireguard"
-    ))]
-    warp_generator: Arc<wd_transport::warp_wireguard::Manager>,
-    #[cfg(all(
-        any(windows, target_os = "macos", target_os = "linux"),
-        feature = "wireguard"
-    ))]
-    proton_manager: Arc<wd_transport::proton_vpn::Manager>,
     gate_status: watch::Sender<wd_core::vpngate::GateStatus>,
     /// WARP exit region progress for the current connection. Local UI only.
     region_status: std::sync::Mutex<watch::Receiver<Option<wd_transport::RegionProgress>>>,
@@ -254,8 +238,6 @@ pub struct ControlServiceState {
     settings_intent: AtomicU64,
     settings_submission: Mutex<()>,
     settings_applying: std::sync::atomic::AtomicBool,
-    scenario_applying: std::sync::atomic::AtomicBool,
-    scenario_unconfirmed_operation: Mutex<Option<Uuid>>,
     system_proxy_applications: Mutex<network_settings::SystemProxyApplications>,
     #[cfg(target_os = "linux")]
     linux_platform: Mutex<linux_observation::LinuxObservationCache>,
@@ -707,7 +689,6 @@ impl ControlService {
         let retained = wd_core::scenarios::retained_vpn_gate_selections(&config);
         let _ = wd_core::vpngate::CatalogueStore::new(&cache_dir).recover_references(&retained);
         let (geo_progress_tx, _) = tokio::sync::broadcast::channel(16);
-        let (probe_progress_tx, _) = tokio::sync::broadcast::channel(32);
         let (network_quality_tx, _) = watch::channel(network_quality::disconnected_snapshot());
         let (settings_tx, _) = watch::channel(0);
         Ok(Self {
@@ -716,25 +697,7 @@ impl ControlService {
                 #[cfg(test)]
                 uncertain_after_writes: Default::default(),
                 maintenance: maintenance::Maintenance::new(store.auxiliary_config_path()),
-                diagnostics: diagnostics::DiagnosticsManager::new(),
                 retained_connection_evidence: Arc::new(Mutex::new(None)),
-                diagnostics_lifecycle: Mutex::new(()),
-                #[cfg(all(
-                    any(windows, target_os = "macos", target_os = "linux"),
-                    feature = "wireguard"
-                ))]
-                warp_generator: Arc::new(wd_transport::warp_wireguard::Manager::new(
-                    profile_dir.join("config.json"),
-                    Arc::clone(chain_cipher.as_ref().expect("desktop cipher")),
-                )),
-                #[cfg(all(
-                    any(windows, target_os = "macos", target_os = "linux"),
-                    feature = "wireguard"
-                ))]
-                proton_manager: Arc::new(wd_transport::proton_vpn::Manager::new(
-                    profile_dir.join("config.json"),
-                    Arc::clone(chain_cipher.as_ref().expect("desktop cipher")),
-                )),
                 store,
                 config: RwLock::new(config),
                 state: Arc::new(Mutex::new(StateMachine::default())),
@@ -802,8 +765,6 @@ impl ControlService {
                 settings_intent: AtomicU64::new(0),
                 settings_submission: Mutex::new(()),
                 settings_applying: std::sync::atomic::AtomicBool::new(false),
-                scenario_applying: std::sync::atomic::AtomicBool::new(false),
-                scenario_unconfirmed_operation: Mutex::new(None),
                 system_proxy_applications: Mutex::new(Default::default()),
                 #[cfg(target_os = "linux")]
                 linux_platform: Mutex::default(),
@@ -819,10 +780,7 @@ impl ControlService {
                 test_windows_agent: Mutex::new(None),
                 #[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
                 event_sequence: AtomicU64::new(0),
-                endpoint_subscriptions: endpoint_subscriptions::EndpointSubscriptionRuntime::new(
-                    &profile_dir,
-                    probe_progress_tx,
-                ),
+                endpoint_subscriptions: endpoint_subscriptions::EndpointSubscriptionRuntime::new(&profile_dir),
                 #[cfg(test)]
                 remote_license_unbinds: Mutex::new(Vec::new()),
                 #[cfg(test)]
@@ -1195,7 +1153,6 @@ impl ControlService {
         #[cfg(target_os = "macos")]
         self.macos_detaching.store(false, Ordering::Release);
         self.retire_continuous_startup().await;
-        let jobs = self.cancel_warp_jobs().await;
         self.cancel_gate_refresh().await;
         let provider = wd_core::proton_vpn::lifecycle_lease(&self.profile_dir)
             .map_err(ControlServiceError::configuration);
@@ -1222,7 +1179,7 @@ impl ControlService {
         let result = result.and(reserved);
         #[cfg(windows)]
         let result = result.and(release);
-        result.and(jobs).and(provider.map(drop))
+        result.and(provider.map(drop))
     }
 
     /// Retries secure-record deletion left pending by a previous crash or
@@ -1345,7 +1302,6 @@ impl ControlService {
                 | control_request::Payload::UpdateLicenseKey(_)
                 | control_request::Payload::UnbindLicenseKey(_)
         ) {
-            self.cancel_warp_jobs().await?;
             self.cancel_gate_refresh().await;
             Some(
                 wd_core::proton_vpn::lifecycle_lease(&self.profile_dir)
@@ -1421,47 +1377,54 @@ impl ControlService {
             control_request::Payload::Connect(_)
             | control_request::Payload::Disconnect(_)
             | control_request::Payload::Retry(_) => unreachable!("handled in connection dispatch"),
-            control_request::Payload::Scenario(request) => Ok(control_response::Payload::Scenario(
-                Box::pin(self.scenario_command(request)).await?,
+            control_request::Payload::Scenario(_) => Err(ControlServiceError::InvalidRequest(
+                "connection scenarios are not supported".into(),
             )),
             control_request::Payload::TunnelHost(request) => Ok(
                 control_response::Payload::TunnelHost(Box::pin(self.tunnel_command(request)).await),
             ),
-            control_request::Payload::EndpointSubscription(request) => {
-                Ok(control_response::Payload::EndpointSubscription(
-                    Box::pin(self.endpoint_subscription_command(request)).await?,
+            control_request::Payload::EndpointSubscription(_) => {
+                Err(ControlServiceError::InvalidRequest(
+                    "endpoint subscriptions are not supported".into(),
                 ))
             }
             // Paths from the pre-release protocol cannot authorize any traffic.
+            control_request::Payload::CreateProfileWithIdentity(_)
+            | control_request::Payload::DeleteProfile(_)
+            | control_request::Payload::RenameProfile(_)
+            | control_request::Payload::UpsertProfile(_)
+            | control_request::Payload::ResetProfile(_)
+            | control_request::Payload::CopyLicenseKey(_)
+            | control_request::Payload::UpdateLicenseKey(_)
+            | control_request::Payload::UnbindLicenseKey(_)
+            | control_request::Payload::ListGeoRules(_)
+            | control_request::Payload::DownloadGeoRules(_)
+            | control_request::Payload::UpdateAllGeoRules(_)
+            | control_request::Payload::UpdateAdsRules(_)
+            | control_request::Payload::CheckUpdate(_) => {
+                Err(ControlServiceError::InvalidRequest(
+                    "this command is not supported".into(),
+                ))
+            }
             control_request::Payload::GetPerAppProxy(_)
-            | control_request::Payload::SetPerAppProxy(_) => {
-                Err(ControlServiceError::PerAppUpgradeRequired)
-            }
-            control_request::Payload::GetPerAppDraft(_) => Ok(
-                control_response::Payload::PerAppDraft(self.get_per_app_draft().await?),
-            ),
-            control_request::Payload::SavePerAppDraft(request) => Ok(
-                control_response::Payload::PerAppDraft(self.save_per_app_draft(request).await?),
-            ),
-            control_request::Payload::GetPerAppRuntime(_) => Ok(
-                control_response::Payload::PerAppRuntime(self.per_app_runtime().await),
-            ),
-            control_request::Payload::SetPerAppRuntime(request) => {
-                Ok(control_response::Payload::PerAppRuntime(
-                    Box::pin(self.set_per_app_runtime(request)).await?,
+            | control_request::Payload::SetPerAppProxy(_)
+            | control_request::Payload::GetPerAppDraft(_)
+            | control_request::Payload::SavePerAppDraft(_)
+            | control_request::Payload::GetPerAppRuntime(_)
+            | control_request::Payload::SetPerAppRuntime(_)
+            | control_request::Payload::ListInstalledApps(_) => {
+                Err(ControlServiceError::InvalidRequest(
+                    "per-app proxy is not supported".into(),
                 ))
             }
-            control_request::Payload::ListInstalledApps(request) => Ok(
-                control_response::Payload::InstalledApps(self.list_installed_apps(request).await?),
-            ),
-            control_request::Payload::ProtonVpn(request) => {
-                Ok(control_response::Payload::ProtonVpn(
-                    Box::pin(self.proton_vpn_command(request)).await?,
+            control_request::Payload::ProtonVpn(_) => {
+                Err(ControlServiceError::InvalidRequest(
+                    "Proton VPN is not supported".into(),
                 ))
             }
-            control_request::Payload::WarpWireguard(request) => {
-                Ok(control_response::Payload::WarpWireguard(
-                    Box::pin(self.warp_wireguard_command(request)).await?,
+            control_request::Payload::WarpWireguard(_) => {
+                Err(ControlServiceError::InvalidRequest(
+                    "WARP configuration generation is not supported".into(),
                 ))
             }
             control_request::Payload::VpnGateNode(request) => {
@@ -1519,48 +1482,10 @@ impl ControlService {
                     self.profile_catalog().await,
                 ))
             }
-            control_request::Payload::UpsertProfile(request) => {
-                let source = request.profile.ok_or_else(|| {
-                    ControlServiceError::InvalidRequest("upsert profile payload is missing".into())
-                })?;
-                let _mutation = self.mutation_lock.lock().await;
-                self.validate_client_routing(&source).await?;
-                let routing_present = source.routing.is_some();
-                let stored = self
-                    .upsert_client_profile_locked(profile_from_proto(source)?, routing_present)
-                    .await?;
-                Ok(control_response::Payload::Profile(Box::new(
-                    profile_to_proto(&stored),
-                )))
-            }
-            control_request::Payload::RenameProfile(request) => {
-                let id = parse_profile_id(&request.profile_id)?;
-                let _mutation = self.mutation_lock.lock().await;
-                self.update_config(move |latest| {
-                    latest
-                        .rename_account(id, request.name)
-                        .map_err(ControlServiceError::configuration)?;
-                    Ok(())
-                })
-                .await?;
-                Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
-            control_request::Payload::DeleteProfile(request) => {
-                let id = parse_profile_id(&request.profile_id)?;
-                self.delete_profile(id).await?;
-                Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
             control_request::Payload::SetActiveProfile(request) => {
                 let id = parse_profile_id(&request.profile_id)?;
                 self.set_active_profile(id).await?;
                 Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
-            control_request::Payload::ResetProfile(request) => {
-                let id = parse_profile_id(&request.profile_id)?;
-                let profile = self.reset_profile(id).await?;
-                Ok(control_response::Payload::Profile(Box::new(
-                    profile_to_proto(&profile),
-                )))
             }
             control_request::Payload::ProvisionIdentity(request) => {
                 self.provision_identity(request).await?;
@@ -1579,25 +1504,6 @@ impl ControlService {
                 let state = state.await?;
                 Ok(control_response::Payload::InitialIdentityState(state))
             }
-            control_request::Payload::CreateProfileWithIdentity(request) => {
-                let profile = request
-                    .profile
-                    .ok_or_else(|| {
-                        ControlServiceError::InvalidRequest(
-                            "create profile payload is missing".to_owned(),
-                        )
-                    })
-                    .and_then(profile_from_proto)?;
-                let identity = request.identity.ok_or_else(|| {
-                    ControlServiceError::InvalidRequest(
-                        "identity provisioning payload is missing".to_owned(),
-                    )
-                })?;
-                self.create_profile_with_identity(profile, identity).await?;
-                Ok(control_response::Payload::ProfileList(
-                    self.profile_catalog().await,
-                ))
-            }
             control_request::Payload::ReconfigureActiveProfile(request) => {
                 let source = request.profile.ok_or_else(|| {
                     ControlServiceError::InvalidRequest(
@@ -1615,23 +1521,6 @@ impl ControlService {
                     .await?;
                 Ok(control_response::Payload::Reconfigure(Box::new(result)))
             }
-            control_request::Payload::CopyLicenseKey(request) => {
-                self.copy_license_key(parse_profile_id(&request.profile_id)?)
-                    .await
-            }
-            control_request::Payload::UpdateLicenseKey(request) => {
-                self.update_license_key(
-                    parse_profile_id(&request.profile_id)?,
-                    Zeroizing::new(request.license_key),
-                )
-                .await?;
-                Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
-            control_request::Payload::UnbindLicenseKey(request) => {
-                self.unbind_license_key(parse_profile_id(&request.profile_id)?)
-                    .await?;
-                Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
             control_request::Payload::ExportWarpSecret(request) => {
                 self.export_warp_secret(request).await?;
                 Ok(control_response::Payload::Empty(v1::Empty {}))
@@ -1644,170 +1533,13 @@ impl ControlService {
                 self.clear_all_data(request.confirmed).await?;
                 Ok(control_response::Payload::Empty(v1::Empty {}))
             }
-            control_request::Payload::CheckUpdate(request) => {
-                let enabled = self.config.read().await.preferences.update_check_enabled;
-                let update = self
-                    .maintenance
-                    .check_update(request.manual, enabled)
-                    .await?;
-                Ok(control_response::Payload::Update(v1::UpdateInfo {
-                    available: update.available,
-                    version: update.version,
-                    release_url: update.release_url,
-                    package: update.package.map(|package| v1::UpdatePackage {
-                        name: package.name,
-                        download_url: package.download_url,
-                        size: package.size,
-                        sha256: package.sha256,
-                        platform: package.platform,
-                        variant: package.variant,
-                        install_format: package.install_format,
-                        signature_manifest: package.signature_manifest,
-                        signature: package.signature,
-                    }),
-                }))
-            }
-            control_request::Payload::ExportDiagnostics(request) => {
-                let destination = request.destination.trim();
-                if destination.is_empty() {
-                    return Err(ControlServiceError::InvalidRequest(
-                        "a diagnostic bundle destination is required".to_owned(),
-                    ));
-                }
-                let config = self.config.read().await.clone();
-                let evidence = self.capture_connection_evidence().await;
-                let diagnostic_session = self.diagnostics.get().await;
-                if !request.diagnostic_session_id.trim().is_empty()
-                    && diagnostic_session.as_ref().is_none_or(|session| {
-                        session.session_id.to_string() != request.diagnostic_session_id.trim()
-                    })
-                {
-                    return Err(ControlServiceError::InvalidRequest(
-                        "the requested diagnostic session is unavailable".to_owned(),
-                    ));
-                }
-                #[cfg(windows)]
-                let platform_state = Some(recovery_diagnostics::capture().await);
-                #[cfg(not(windows))]
-                let platform_state = None;
-                #[cfg(target_os = "linux")]
-                let linux_platform = self.linux_diagnostic_observation().await;
-                let stable = self.evidence_capture_is_current(&evidence).await;
-                let platform_state = platform_state.filter(|_| stable);
-                let current = self.state.lock().await.snapshot().clone();
-                let platform_included = platform_state.is_some();
-                #[cfg(target_os = "linux")]
-                let platform_included = platform_included || stable && linux_platform.is_some();
-                let capture = evidence.capture_metadata(&current, stable, platform_included);
-                let socket_receive = evidence
-                    .quality
-                    .as_ref()
-                    .and_then(|quality| quality.socket_receive.clone());
-                self.maintenance
-                    .export_diagnostics(
-                        destination.into(),
-                        config,
-                        evidence.connection,
-                        diagnostic_session,
-                        maintenance::DiagnosticTransportContext {
-                            gui_startup: request.gui_startup,
-                            startup_failure: evidence.startup_failure,
-                            #[cfg(target_os = "linux")]
-                            linux_platform: linux_platform.filter(|_| stable),
-                            #[cfg(target_os = "linux")]
-                            linux_session_generation: self
-                                .session_generation
-                                .load(Ordering::Acquire),
-                            timeline: evidence.timeline,
-                            network_quality: evidence.quality,
-                            socket_receive,
-                            platform_state,
-                            capture: Some(capture),
-                        },
-                    )
-                    .await?;
-                Ok(control_response::Payload::Empty(v1::Empty {}))
-            }
-            control_request::Payload::StartDiagnostics(request) => {
-                // Keep capture and publication on the same side of a data
-                // reset. This guard is separate from Deep's mutation lease.
-                let _diagnostics_lifecycle = self.diagnostics_lifecycle.lock().await;
-                let mode = match v1::DiagnosticMode::try_from(request.mode) {
-                    Ok(v1::DiagnosticMode::Standard) => wd_core::DiagnosticMode::Standard,
-                    Ok(v1::DiagnosticMode::Deep) => wd_core::DiagnosticMode::Deep,
-                    _ => {
-                        return Err(ControlServiceError::InvalidRequest(
-                            "a supported diagnostic mode is required".to_owned(),
-                        ));
-                    }
-                };
-                let context = self.diagnostic_context(mode).await;
-                let session = self.diagnostics.start(mode, context).await?;
-                Ok(control_response::Payload::Diagnostics(
-                    diagnostics::session_to_proto(&session),
-                ))
-            }
-            control_request::Payload::CancelDiagnostics(request) => {
-                let session_id = if request.session_id.trim().is_empty() {
-                    None
-                } else {
-                    Some(Uuid::parse_str(request.session_id.trim()).map_err(|_| {
-                        ControlServiceError::InvalidRequest(
-                            "the diagnostic session id is invalid".to_owned(),
-                        )
-                    })?)
-                };
-                let session = self.diagnostics.cancel(session_id).await?;
-                Ok(control_response::Payload::Diagnostics(
-                    diagnostics::session_to_proto(&session),
-                ))
-            }
-            control_request::Payload::GetDiagnostics(_) => {
-                let session = self
-                    .diagnostics
-                    .get()
-                    .await
-                    .map(|session| diagnostics::session_to_proto(&session))
-                    .unwrap_or_else(diagnostics::empty_session_to_proto);
-                Ok(control_response::Payload::Diagnostics(session))
-            }
-            control_request::Payload::GetConnectionTimeline(_) => {
-                let captured = self.capture_connection_evidence().await;
-                let mut timeline = diagnostics::timeline_to_proto(&captured.timeline);
-                timeline.retained = captured.retained;
-                timeline.session_generation = captured.session_generation;
-                if captured.session_generation != 0 {
-                    timeline.observation = Some(v1::DiagnosticObservation {
-                        source: "runtime".into(),
-                        availability: "observed".into(),
-                        age_milliseconds: captured
-                            .captured_at
-                            .elapsed()
-                            .unwrap_or_default()
-                            .as_millis()
-                            .min(u128::from(u64::MAX))
-                            as u64,
-                        connection_instance_id: captured
-                            .quality
-                            .as_ref()
-                            .and_then(|quality| quality.connection_id)
-                            .map(|id| id.0.to_string())
-                            .unwrap_or_default(),
-                        network_generation: 0,
-                    });
-                } else {
-                    timeline.metrics = None;
-                }
-                timeline.connection_instance_id = captured
-                    .quality
-                    .as_ref()
-                    .and_then(|quality| quality.connection_id)
-                    .map(|id| id.0.to_string())
-                    .unwrap_or_default();
-                Ok(control_response::Payload::ConnectionTimeline(Box::new(
-                    timeline,
-                )))
-            }
+            control_request::Payload::ExportDiagnostics(_)
+            | control_request::Payload::StartDiagnostics(_)
+            | control_request::Payload::CancelDiagnostics(_)
+            | control_request::Payload::GetDiagnostics(_)
+            | control_request::Payload::GetConnectionTimeline(_) => Err(
+                ControlServiceError::InvalidRequest("diagnostics are not supported".into()),
+            ),
             control_request::Payload::GetNetworkQuality(_) => {
                 let snapshot = self.network_quality_payload().ok_or_else(|| {
                     ControlServiceError::InvalidRequest(
@@ -1817,28 +1549,6 @@ impl ControlService {
                 Ok(control_response::Payload::NetworkQuality(Box::new(
                     snapshot,
                 )))
-            }
-            control_request::Payload::ListGeoRules(_) => Ok(
-                control_response::Payload::GeoRulesList(self.list_geo_rules_locked()?),
-            ),
-            control_request::Payload::DownloadGeoRules(request) => {
-                let _download = self.geo_downloads.read().await;
-                let results = self.download_geo_rules(&request.country_code).await?;
-                Ok(control_response::Payload::GeoRulesUpdate(results))
-            }
-            control_request::Payload::UpdateAdsRules(_) => {
-                let _download = self.geo_downloads.read().await;
-                let results = wd_core::geo_rules::update_ads_rules(&self.geo_downloader()?)
-                    .await
-                    .map_err(ControlServiceError::geo_rules)?;
-                Ok(control_response::Payload::GeoRulesUpdate(
-                    geo_results_to_proto(results),
-                ))
-            }
-            control_request::Payload::UpdateAllGeoRules(_) => {
-                let _download = self.geo_downloads.read().await;
-                let results = self.update_all_geo_rules().await?;
-                Ok(control_response::Payload::GeoRulesUpdate(results))
             }
         }
     }
@@ -2117,170 +1827,6 @@ impl ControlService {
         &self,
     ) -> tokio::sync::broadcast::Receiver<v1::GeoRulesProgress> {
         self.geo_progress_tx.subscribe()
-    }
-
-    #[cfg(any(windows, target_os = "macos", target_os = "linux", test))]
-    pub(crate) fn subscribe_diagnostics(
-        &self,
-    ) -> tokio::sync::broadcast::Receiver<diagnostics::DiagnosticEvent> {
-        self.diagnostics.subscribe()
-    }
-
-    async fn diagnostic_context(
-        &self,
-        mode: wd_core::DiagnosticMode,
-    ) -> diagnostics::DiagnosticContext {
-        let captured_at = tokio::time::Instant::now();
-        // Unlike status polling, diagnostics must not reconcile or mutate the
-        // runtime state machine as a side effect of a read-only Standard run.
-        let captured = self.capture_connection_evidence().await;
-        let connection = if captured.retained {
-            self.state.lock().await.snapshot().clone()
-        } else {
-            captured.connection.clone()
-        };
-        let config = self.config.read().await.clone();
-        let active_profile = config.active_profile();
-        #[cfg(windows)]
-        let platform_state = if mode == wd_core::DiagnosticMode::Deep {
-            Some(recovery_diagnostics::capture().await)
-        } else {
-            None
-        };
-        #[cfg(not(windows))]
-        let platform_state = None;
-        #[cfg(target_os = "linux")]
-        let linux_platform = self.linux_diagnostic_observation().await;
-        #[cfg(target_os = "linux")]
-        let linux_platform = linux_platform.filter(|value| {
-            value.session_generation == self.session_generation.load(Ordering::Acquire)
-        });
-        #[cfg(not(target_os = "linux"))]
-        let linux_platform = None;
-        let probes = if mode == wd_core::DiagnosticMode::Deep {
-            self.diagnostic_probe_context().await.map(Arc::new)
-        } else {
-            None
-        };
-        let stable = self.evidence_capture_is_current(&captured).await;
-        let platform_state = platform_state.filter(|_| stable);
-        diagnostics::DiagnosticContext {
-            connection: if stable {
-                connection
-            } else {
-                ConnectionSnapshot::default()
-            },
-            configuration_valid: config.validate().is_ok(),
-            secure_storage_available: current_capabilities().secure_storage,
-            kill_switch_expected: active_profile
-                .as_ref()
-                .is_some_and(diagnostics::kill_switch_expected),
-            // Windows reads the Agent only in Deep mode; Linux always tries.
-            platform_sampled: cfg!(target_os = "linux")
-                || cfg!(windows) && mode == wd_core::DiagnosticMode::Deep,
-            platform_agent_expected: active_profile.as_ref().is_some_and(|profile| {
-                diagnostics::platform_agent_expected(profile, std::env::consts::OS)
-            }),
-            tunnel_dns_expected: active_profile
-                .as_ref()
-                .is_some_and(diagnostics::tunnel_dns_expected),
-            platform_dns_expected: active_profile
-                .as_ref()
-                .is_some_and(diagnostics::platform_dns_expected),
-            system_proxy_expected: active_profile
-                .as_ref()
-                .is_some_and(|profile| profile.proxy.system_proxy),
-            operating_system: std::env::consts::OS.to_owned(),
-            timeline: if captured.retained || !stable {
-                Default::default()
-            } else {
-                captured.timeline
-            },
-            platform_state,
-            linux_platform: linux_platform.filter(|_| stable),
-            quality: if captured.retained || !stable {
-                network_quality::disconnected_snapshot()
-            } else {
-                captured
-                    .quality
-                    .unwrap_or_else(network_quality::disconnected_snapshot)
-            },
-            direct_dns: active_profile
-                .as_ref()
-                .map(|profile| profile.direct_dns.clone())
-                .unwrap_or_default(),
-            probes: probes.filter(|_| stable),
-            captured_at,
-        }
-    }
-
-    async fn diagnostic_probe_context(&self) -> Option<diagnostics::DiagnosticProbeContext> {
-        let config = self.config.try_read().ok()?;
-        let profile = config.active_profile()?;
-        drop(config);
-        {
-            let data_plane = self.data_plane.try_lock().ok()?;
-            if let Some(active) = data_plane.as_ref() {
-                let (protector, runtime_cancel) = active.runtime.diagnostic_dns_context()?;
-                return Some(diagnostics::DiagnosticProbeContext {
-                    settings: active.profile.direct_dns.clone(),
-                    protector,
-                    runtime_cancel,
-                    h3: None,
-                    _lifecycle: None,
-                });
-            }
-        }
-        // Never wait behind a connect/reconfigure. No active path may appear
-        // until the Deep session releases this guard (also on cancellation).
-        let lifecycle = Arc::clone(&self.mutation_lock).try_lock_owned().ok()?;
-        if self.data_plane.try_lock().ok()?.is_some()
-            || self.state.try_lock().ok()?.snapshot().phase != ConnectionPhase::Disconnected
-            || self.disconnect_cleanup.try_lock().ok()?.is_some()
-            || !self.disconnect_owners.try_lock().ok()?.is_empty()
-        {
-            return None;
-        }
-        #[cfg(all(target_os = "linux", not(test)))]
-        if !linux_observation::disconnected_probe_safe().await {
-            return None;
-        }
-        let protector: Arc<dyn wd_transport::SocketProtector> = Arc::new(NoopSocketProtector);
-        // H3 probes dial the subscription's selected endpoint. An unresolved
-        // binding leaves no probe target rather than a dormant manual address.
-        let mut profile = profile;
-        let _ = tokio::time::timeout(
-            std::time::Duration::from_millis(250),
-            self.hydrate_profile_subscription_endpoint(&mut profile),
-        )
-        .await;
-        let identity = tokio::time::timeout(
-            std::time::Duration::from_millis(250),
-            self.load_diagnostic_tls_identity(profile.id),
-        )
-        .await
-        .ok()
-        .and_then(Result::ok)
-        .map(|identity| identity.with_fingerprint(profile.tls_fingerprint));
-        Some(diagnostics::DiagnosticProbeContext {
-            settings: profile.direct_dns.clone(),
-            protector,
-            runtime_cancel: tokio_util::sync::CancellationToken::new(),
-            h3: identity
-                .filter(|_| {
-                    profile.data_plane == wd_core::DataPlaneMode::L4Proxy
-                        || profile.transport != TransportPolicy::Http2
-                })
-                .and_then(|identity| {
-                    let sni = if profile.data_plane == wd_core::DataPlaneMode::L4Proxy {
-                        identity.l4_server_name()?.to_owned()
-                    } else {
-                        profile.endpoint.sni.clone()
-                    };
-                    Some((profile.clone(), sni, identity))
-                }),
-            _lifecycle: Some(lifecycle),
-        })
     }
 
     async fn load_diagnostic_tls_identity(
@@ -3793,7 +3339,6 @@ impl ControlService {
         // A scene worker holds both lifecycle and provider ownership until its
         // cancelled runtime has finished; acquiring the provider lease in RPC
         // dispatch would reject this safety operation before cancellation.
-        let jobs = self.cancel_warp_jobs().await;
         self.cancel_gate_refresh().await;
         let _mutation = self.mutation_lock.lock().await;
         let provider = wd_core::proton_vpn::lifecycle_lease(&self.profile_dir)
@@ -3856,7 +3401,6 @@ impl ControlService {
         // Auxiliary failures must never prevent the actual stop.
         #[cfg(target_os = "macos")]
         reserved?;
-        jobs?;
         drop(provider?);
         Ok(self.state.lock().await.snapshot().clone())
     }
@@ -4206,10 +3750,6 @@ impl ControlService {
             }
         };
         self.tunnels.stop(None).await;
-        let _diagnostics_lifecycle = self.diagnostics_lifecycle.lock().await;
-        // Cancel a disconnected Deep probe before waiting for its mutation
-        // lease, and exclude new captures through the entire reset.
-        self.diagnostics.clear().await;
         self.settings_intent.fetch_add(1, Ordering::SeqCst);
         #[cfg(windows)]
         self.clear_windows_connection_intent().await;
@@ -6247,7 +5787,6 @@ pub enum ControlServiceError {
     #[error("maintenance operation failed: {0}")]
     Maintenance(#[from] maintenance::MaintenanceError),
     #[error("diagnostics operation failed: {0}")]
-    Diagnostics(#[from] diagnostics::DiagnosticsError),
     #[error("sensitive output operation failed: {0}")]
     SensitiveOutput(#[source] std::io::Error),
     #[error("sensitive output worker failed: {0}")]
@@ -6412,15 +5951,6 @@ impl ControlServiceError {
                 (error.code(), error.retryable())
             }
             Self::Maintenance(_) => ("DIAGNOSTICS_EXPORT_FAILED", false),
-            Self::Diagnostics(diagnostics::DiagnosticsError::AlreadyRunning) => {
-                ("DIAGNOSTIC_ALREADY_RUNNING", false)
-            }
-            Self::Diagnostics(diagnostics::DiagnosticsError::NotStarted) => {
-                ("DIAGNOSTICS_NOT_STARTED", false)
-            }
-            Self::Diagnostics(diagnostics::DiagnosticsError::SessionMismatch) => {
-                ("DIAGNOSTIC_SESSION_MISMATCH", false)
-            }
             Self::SensitiveOutput(_) | Self::SensitiveOutputWorker(_) => {
                 ("SENSITIVE_OUTPUT_FAILED", false)
             }
@@ -7438,20 +6968,16 @@ impl ControlService {
 
 fn current_capabilities() -> v1::Capabilities {
     v1::Capabilities {
-        connection_scenarios: cfg!(any(windows, target_os = "macos", target_os = "linux")),
+        connection_scenarios: false,
         continuous_connection: true,
         chain_profile_import: cfg!(any(windows, target_os = "macos", target_os = "linux")),
         chain_openvpn_udp: cfg!(any(windows, target_os = "macos", target_os = "linux")),
         chain_wireguard: cfg!(any(windows, target_os = "macos", target_os = "linux"))
             && cfg!(feature = "wireguard"),
-        chain_warp_wireguard: cfg!(any(windows, target_os = "macos", target_os = "linux"))
-            && cfg!(feature = "wireguard"),
-        proton_account_warp_fallback: cfg!(any(windows, target_os = "macos", target_os = "linux"))
-            && cfg!(feature = "wireguard"),
-        proton_server_switching: cfg!(any(windows, target_os = "macos", target_os = "linux"))
-            && cfg!(feature = "wireguard"),
-        chain_proton_vpn: cfg!(any(windows, target_os = "macos", target_os = "linux"))
-            && cfg!(feature = "wireguard"),
+        chain_warp_wireguard: false,
+        proton_account_warp_fallback: false,
+        proton_server_switching: false,
+        chain_proton_vpn: false,
         chain_http_proxy: cfg!(any(windows, target_os = "macos", target_os = "linux")),
         chain_socks5_proxy: cfg!(any(windows, target_os = "macos", target_os = "linux")),
         chain_proxy_encrypted_dns: cfg!(any(windows, target_os = "macos", target_os = "linux")),
@@ -7521,10 +7047,10 @@ fn current_capabilities() -> v1::Capabilities {
         warp_config_import: true,
         p384_device_keys: true,
         per_app_proxy: false,
-        desktop_per_app_drafts: cfg!(any(windows, target_os = "macos", target_os = "linux")),
+        desktop_per_app_drafts: false,
         // Runtime state is queried separately and never inferred from these bits.
-        desktop_per_app_enforcement: cfg!(windows),
-        desktop_per_app_sessions: cfg!(windows),
+        desktop_per_app_enforcement: false,
+        desktop_per_app_sessions: false,
         diagnostics_sessions: true,
         connection_timeline: true,
         deep_diagnostics: true,
@@ -8428,53 +7954,6 @@ mod tests {
         service.install_network_quality_source(source).await;
         service.clear_network_quality_source().await;
         assert!(service.network_quality_snapshot().connection_id.is_none());
-    }
-
-    #[tokio::test]
-    async fn standard_doctor_preserves_configuration_runtime_and_generations() {
-        let directory = tempfile::tempdir().unwrap();
-        let service = ControlService::open_with_vault(
-            ConfigStore::new(directory.path().join("config.json")),
-            Arc::new(MemoryVault::default()),
-        )
-        .unwrap();
-        let profile = service.config_snapshot().await.active_profile().unwrap();
-        service
-            .install_test_session(profile, false, 0)
-            .await
-            .unwrap();
-        let before_config = serde_json::to_value(service.config_snapshot().await).unwrap();
-        let before_state = service.state.lock().await.snapshot().clone();
-        let generation = service.session_generation.load(Ordering::Relaxed);
-        let start = tokio::time::Instant::now();
-        let context = service
-            .diagnostic_context(wd_core::DiagnosticMode::Standard)
-            .await;
-        assert!(context.probes.is_none());
-        assert!(context.platform_state.is_none());
-        service
-            .diagnostics
-            .start(wd_core::DiagnosticMode::Standard, context)
-            .await
-            .unwrap();
-        tokio::time::timeout(std::time::Duration::from_secs(2), async {
-            while service.diagnostics.get().await.unwrap().state.is_active() {
-                tokio::task::yield_now().await;
-            }
-        })
-        .await
-        .unwrap();
-        assert!(start.elapsed() < std::time::Duration::from_secs(2));
-        assert_eq!(
-            serde_json::to_value(service.config_snapshot().await).unwrap(),
-            before_config
-        );
-        assert_eq!(*service.state.lock().await.snapshot(), before_state);
-        assert_eq!(
-            service.session_generation.load(Ordering::Relaxed),
-            generation
-        );
-        assert!(service.data_plane.lock().await.is_some());
     }
 
     #[test]
@@ -9471,74 +8950,6 @@ mod tests {
             status.network_quality.as_ref().map(|quality| quality.level),
             Some(v1::NetworkQualityLevel::Disconnected as i32)
         );
-    }
-
-    #[tokio::test]
-    async fn diagnostics_start_cannot_publish_an_old_capture_during_data_reset() {
-        let directory = tempfile::tempdir().unwrap();
-        let service = Arc::new(
-            ControlService::open_with_vault(
-                ConfigStore::new(directory.path().join("config.json")),
-                Arc::new(MemoryVault::default()),
-            )
-            .unwrap(),
-        );
-        let started = service
-            .handle(request(
-                "before-reset",
-                control_request::Payload::StartDiagnostics(v1::StartDiagnosticsRequest {
-                    mode: v1::DiagnosticMode::Standard as i32,
-                }),
-            ))
-            .await;
-        assert!(started.error.is_none());
-        let submission = service.settings_submission.lock().await;
-        let clearing_service = Arc::clone(&service);
-        let clearing = tokio::spawn(async move { clearing_service.clear_all_data(true).await });
-        tokio::time::timeout(Duration::from_secs(5), async {
-            while service.diagnostics.get().await.is_some() {
-                tokio::task::yield_now().await;
-            }
-        })
-        .await
-        .unwrap();
-        // Clear has retired the old worker, but cannot reset configuration or
-        // logs until this inert test releases the submission gate.
-        let starting_service = Arc::clone(&service);
-        let mut starting = tokio::spawn(async move {
-            starting_service
-                .handle(request(
-                    "during-reset",
-                    control_request::Payload::StartDiagnostics(v1::StartDiagnosticsRequest {
-                        mode: v1::DiagnosticMode::Standard as i32,
-                    }),
-                ))
-                .await
-        });
-        assert!(
-            tokio::time::timeout(Duration::from_millis(50), &mut starting)
-                .await
-                .is_err()
-        );
-        assert!(service.diagnostics.get().await.is_none());
-        drop(submission);
-        clearing.await.unwrap().unwrap();
-        let response = starting.await.unwrap();
-        assert!(response.error.is_none());
-        let Some(control_response::Payload::Diagnostics(session)) = response.payload else {
-            panic!("diagnostics response");
-        };
-        assert_eq!(
-            service
-                .diagnostics
-                .get()
-                .await
-                .unwrap()
-                .session_id
-                .to_string(),
-            session.session_id
-        );
-        service.diagnostics.clear().await;
     }
 
     #[tokio::test]
@@ -12649,46 +12060,6 @@ mod tests {
         assert_eq!(reply.error.unwrap().code, "ALREADY_CONNECTED");
         assert!(disk.account(old.id).is_some());
         assert_eq!(live, Some(old.id));
-    }
-
-    #[tokio::test]
-    async fn state_audit_concurrent_scenario_survives_identity_commit() {
-        let (_dir, vault, svc) = state_audit_fixture();
-        let cfg = svc.config_snapshot().await;
-        let id = cfg.active_profile_id.unwrap();
-        let mut template = wd_core::scenarios::ScenarioSettings::from_network(&cfg.network);
-        template.transport = wd_core::TransportPolicy::Http2;
-        vault.pause.store(true, Ordering::SeqCst);
-        let copy = svc.clone();
-        let identity = tokio::spawn(async move {
-            let _mutation = copy.mutation_lock.lock().await;
-            copy.replace_identity_locked(id, test_identity(IdentityProvider::Consumer, None), None)
-                .await
-        });
-        tokio::time::timeout(std::time::Duration::from_secs(3), vault.entered.notified())
-            .await
-            .unwrap();
-        let scenario = tokio::time::timeout(
-            std::time::Duration::from_secs(5),
-            svc.scenario_command(v1::ScenarioRequest {
-                command_json: serde_json::json!({
-                    "action":"save","name":"Saved while waiting","settings":template
-                })
-                .to_string(),
-            }),
-        )
-        .await
-        .expect("scene save blocked")
-        .unwrap();
-        let metadata: serde_json::Value = serde_json::from_str(&scenario.metadata_json).unwrap();
-        assert_eq!(metadata["persisted"], true);
-        let before = svc.store.load().unwrap().scenarios.len();
-        vault.release.notify_one();
-        identity.await.unwrap().unwrap();
-        let after = svc.store.load().unwrap().scenarios.len();
-        eprintln!("confirmed scenario count before identity commit={before}, after={after}");
-        assert_eq!(before, 1);
-        assert_eq!(after, before);
     }
 
     #[tokio::test]

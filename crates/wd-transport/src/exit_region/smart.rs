@@ -9,11 +9,6 @@ const PRESET: &str = "ipv6";
 
 enum Source {
     Preset(EndpointPresetRegion),
-    #[cfg(feature = "wireguard")]
-    Proton(
-        crate::proton_vpn::regions::Accounts,
-        std::vec::IntoIter<crate::proton_vpn::regions::Candidate>,
-    ),
     Gate(Option<std::vec::IntoIter<ServerSummary>>),
 }
 
@@ -22,8 +17,6 @@ impl Source {
     fn kind(&self) -> &'static str {
         match self {
             Self::Preset(_) => "ipv6",
-            #[cfg(feature = "wireguard")]
-            Self::Proton(..) => "proton",
             Self::Gate(_) => "vpngate",
         }
     }
@@ -55,21 +48,9 @@ pub(super) async fn connect(
     let country = settings.country.clone();
     let pool = store.clone();
     let excluded = wrong.clone();
-    #[cfg(feature = "wireguard")]
-    let accounts = intent.accounts.clone();
     let load = tokio::task::spawn_blocking(move || {
         let mut sources = Vec::new();
         let mut unavailable = false;
-        #[cfg(feature = "wireguard")]
-        if let Some(accounts) = accounts {
-            match accounts.candidates(&country, &excluded) {
-                Ok(nodes) if !nodes.is_empty() => {
-                    sources.push(Source::Proton(accounts, nodes.into_iter()))
-                }
-                Err(_) => unavailable = true,
-                _ => {}
-            }
-        }
         match pool.cached_region_candidates(&country, &excluded) {
             Ok(Some(nodes)) => {
                 sources.push(Source::Gate((!nodes.is_empty()).then(|| nodes.into_iter())))
@@ -175,25 +156,6 @@ async fn dial(
             let node = nodes.next().map(|node| node.id);
             let next = (nodes.len() > 0).then_some(Source::Gate(Some(nodes)));
             (next, opened_by(result, node))
-        }
-        #[cfg(feature = "wireguard")]
-        Source::Proton(accounts, mut nodes) => {
-            let Some(candidate) = nodes.next() else {
-                return (None, Err(RegionError::NoNodes.into()));
-            };
-            let server = candidate.server().to_owned();
-            let reader = accounts.clone();
-            let prepared = tokio::task::spawn_blocking(move || reader.prepare(candidate)).await;
-            let next = (nodes.len() > 0).then_some(Source::Proton(accounts, nodes));
-            let Ok(Some(prepared)) = prepared else {
-                return (next, Err(RegionError::HelperUnavailable.into()));
-            };
-            if attempt.cancel.is_cancelled() {
-                return (None, Err(TransportError::TunnelClosed));
-            }
-            selection.manual = Some(&prepared);
-            let result = Box::pin(attempt.run(&mut selection)).await;
-            (next, opened_by(result, Some(server)))
         }
     }
 }

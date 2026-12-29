@@ -37,6 +37,9 @@ try {
     Remove-Item $shortcut, $oldShortcut -Force -ErrorAction SilentlyContinue
     Set-Location $env:TEMP
     Remove-Item $dir -Recurse -Force -ErrorAction SilentlyContinue
+    # 当前用户留下的程序、网页缓存和开机启动项。
+    Remove-Item (Join-Path $env:LOCALAPPDATA 'WdExit\app'), (Join-Path $env:LOCALAPPDATA 'WdExit\web'), (Join-Path $env:LOCALAPPDATA 'wd\web') -Recurse -Force -ErrorAction SilentlyContinue
+    Remove-ItemProperty 'HKCU:\Software\Microsoft\Windows\CurrentVersion\Run' -Name 'WdExit' -ErrorAction SilentlyContinue
     Write-Host '已卸载。' -ForegroundColor Green
 } catch {
     Write-Host "失败：$_" -ForegroundColor Red
