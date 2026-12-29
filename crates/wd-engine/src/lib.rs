@@ -5786,7 +5786,6 @@ pub enum ControlServiceError {
     PersistenceWorker(String),
     #[error("maintenance operation failed: {0}")]
     Maintenance(#[from] maintenance::MaintenanceError),
-    #[error("diagnostics operation failed: {0}")]
     #[error("sensitive output operation failed: {0}")]
     SensitiveOutput(#[source] std::io::Error),
     #[error("sensitive output worker failed: {0}")]

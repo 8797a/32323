@@ -213,7 +213,6 @@ try {
 
         $cargoArguments = @(
             "build",
-            "--locked",
             "--package", "wd-android",
             "--target", $target.RustTarget
         )

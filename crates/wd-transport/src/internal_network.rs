@@ -20,7 +20,6 @@ use wd_core::vpngate::{
     approved_url,
 };
 
-#[cfg(feature = "wireguard")]
 mod tunnel;
 pub use tunnel::TunnelEdgeUdp;
 

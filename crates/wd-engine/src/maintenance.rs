@@ -90,6 +90,16 @@ fn remove_file_if_present(path: &Path) -> io::Result<()> {
     }
 }
 
+#[derive(Debug, Error)]
+pub enum MaintenanceError {
+    #[error("update check failed: {0}")]
+    Update(#[from] UpdateError),
+    #[error("maintenance I/O failed: {0}")]
+    Io(#[from] io::Error),
+    #[error("maintenance worker failed: {0}")]
+    Worker(String),
+}
+
 #[cfg(test)]
 mod tests {
     use super::*;
