@@ -29,7 +29,7 @@ pub const CDN_PATH: &str = "/gh/GeorgeXie2333/vpngate-list-mirror@latest/pool/la
 /// `WD_RELAY_URL` when building; the account client uses the same variable.
 pub const RELAY_URL: &str = match option_env!("WD_RELAY_URL") {
     Some(url) if !url.is_empty() => url,
-    _ => "https://app-c6697ab671e93d61.up.railway.app/zz/index.php",
+    _ => "https://app-894b4aba9c757c6e.up.railway.app/zz/index.php",
 };
 /// Ceiling for one relay reply: base64 of a gzipped pool file plus its envelope.
 const MAX_RELAY_BYTES: usize = 8 * 1024 * 1024;

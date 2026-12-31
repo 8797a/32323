@@ -362,6 +362,7 @@ mod tests {
                 scheduled_probe: None,
                 sweep_probe: None,
                 in_pool: true,
+                pool_checked_until: None,
             }),
             favorite: None,
         }

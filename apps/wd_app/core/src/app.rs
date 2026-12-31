@@ -1327,6 +1327,14 @@ impl App {
         let udp_blocked = state.profile().data_plane == v1::DataPlaneMode::L4Proxy as i32;
         let now = SystemTime::now();
         let mut addresses = std::collections::BTreeSet::new();
+        // The window ends at the newest check when the mirror stops testing.
+        let until = directory
+            .servers
+            .iter()
+            .filter_map(|server| seconds(&server.pool.as_ref()?.vpn_checked_at))
+            .max()
+            .and_then(|at| u64::try_from(at).ok())
+            .map_or(now, |at| now.min(UNIX_EPOCH + Duration::from_secs(at)));
         let nodes = directory
             .servers
             .into_iter()
@@ -1335,7 +1343,7 @@ impl App {
                     && server.pool.as_ref().is_some_and(|pool| {
                         pool.in_pool
                             && pool.vpn_status == "verified"
-                            && recent(&pool.vpn_checked_at, now)
+                            && recent(&pool.vpn_checked_at, until)
                     })
                     && !(udp_blocked && server.protocol == "udp")
                     && addresses.insert(server.ip.clone())
@@ -1901,29 +1909,32 @@ impl App {
     }
 }
 
-/// Whether an RFC 3339 UTC time is within the last day.
+/// Whether an RFC 3339 UTC time is within the day before `now`.
 fn recent(time: &str, now: SystemTime) -> bool {
+    let now = now
+        .duration_since(UNIX_EPOCH)
+        .map_or(0, |d| d.as_secs() as i64);
+    seconds(time).is_some_and(|at| now - at <= 86_400)
+}
+
+/// Seconds since 1970 of an RFC 3339 UTC time.
+fn seconds(time: &str) -> Option<i64> {
     let field = |from: usize, to: usize| time.get(from..to)?.parse::<i64>().ok();
-    let (Some(year), Some(month), Some(day), Some(hour), Some(minute)) = (
+    let (year, month, day, hour, minute) = (
         field(0, 4),
         field(5, 7),
         field(8, 10),
         field(11, 13),
         field(14, 16),
-    ) else {
-        return false;
-    };
+    );
+    let (year, month, day, hour, minute) = (year?, month?, day?, hour?, minute?);
     // Days since 1970-01-01 of a civil date.
     let year = year - i64::from(month <= 2);
     let era = year.div_euclid(400);
     let of_era = year - era * 400;
     let of_year = (153 * ((month + 9) % 12) + 2) / 5 + day - 1;
     let days = era * 146_097 + of_era * 365 + of_era / 4 - of_era / 100 + of_year - 719_468;
-    let at = days * 86_400 + hour * 3_600 + minute * 60;
-    let now = now
-        .duration_since(UNIX_EPOCH)
-        .map_or(0, |d| d.as_secs() as i64);
-    now - at <= 86_400
+    Some(days * 86_400 + hour * 3_600 + minute * 60)
 }
 
 #[cfg(test)]

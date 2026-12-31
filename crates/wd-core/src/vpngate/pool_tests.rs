@@ -856,6 +856,9 @@ fn verified_japanese_server() -> (ServerSummary, i64) {
         .into_iter()
         .find(|s| s.country_code.as_deref() == Some("JP"))
         .unwrap();
+    let mut jp = jp;
+    // These cases judge the age against the clock alone.
+    jp.pool.as_mut().unwrap().pool_checked_until = None;
     (jp, pool::timestamp(checked).unwrap())
 }
 
@@ -866,6 +869,12 @@ fn regional_auto_requires_a_current_positive_public_result() {
     assert!(!jp.verified_for_region("US", now));
     assert!(!jp.verified_for_region("JP", now - 1));
     assert!(!jp.verified_for_region("JP", now + 86_400_001));
+    // A mirror that stopped testing keeps its last day of results.
+    jp.pool.as_mut().unwrap().pool_checked_until = Some(now);
+    assert!(jp.verified_for_region("JP", now + 3 * 86_400_000));
+    jp.pool.as_mut().unwrap().pool_checked_until = Some(now + 86_400_001);
+    assert!(!jp.verified_for_region("JP", now + 3 * 86_400_000));
+    jp.pool.as_mut().unwrap().pool_checked_until = None;
     jp.pool.as_mut().unwrap().present_in_latest_source = false;
     assert!(jp.verified_for_region("JP", now));
     jp.pool.as_mut().unwrap().in_pool = false;

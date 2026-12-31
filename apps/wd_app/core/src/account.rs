@@ -13,7 +13,7 @@ use serde_json::{Value, json};
 
 use crate::{store::Store, vault};
 
-pub const DEFAULT_RELAY: &str = "https://app-c6697ab671e93d61.up.railway.app/zz/index.php";
+pub const DEFAULT_RELAY: &str = "https://app-894b4aba9c757c6e.up.railway.app/zz/index.php";
 
 const TOKEN: &str = "account_token";
 const DEVICE: &str = "account_device_id";

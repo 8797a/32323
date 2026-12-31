@@ -31,6 +31,10 @@ pub struct PoolMetadata {
     #[serde(default)]
     pub sweep_probe: Option<Box<VpnProbeResult>>,
     pub in_pool: bool,
+    /// Newest check anywhere in the pool. The one-day window ends here when
+    /// the mirror stops testing, so the last results stay usable.
+    #[serde(default)]
+    pub pool_checked_until: Option<i64>,
 }
 
 #[derive(Debug, Clone, Serialize, Deserialize, PartialEq, Eq)]
@@ -144,6 +148,8 @@ pub(super) struct PoolServer {
     vpn_probe: Option<WireVpnProbe>,
     #[serde(default, deserialize_with = "probe::lenient_probe")]
     local_vpn_probe: Option<WireVpnProbe>,
+    #[serde(skip)]
+    checked_until: Option<i64>,
 }
 #[derive(Debug, Clone, Serialize, Deserialize)]
 struct Endpoint {
@@ -211,6 +217,7 @@ impl PoolServer {
             scheduled_probe: scheduled_probe.map(Box::new),
             sweep_probe: sweep_probe.map(Box::new),
             in_pool: true,
+            pool_checked_until: self.checked_until,
         });
         Ok(summary)
     }
@@ -291,7 +298,7 @@ impl PoolCatalogue {
         index.validate()?;
         index.files[SERVERS_PATH].verify(servers, MAX_DIRECTORY_BYTES)?;
         index.files[COUNTRIES_PATH].verify(countries, MAX_DIRECTORY_BYTES)?;
-        let nodes: ServersDocument =
+        let mut nodes: ServersDocument =
             serde_json::from_slice(servers).map_err(|_| DirectoryError::InvalidDirectory)?;
         let regions: CountriesDocument =
             serde_json::from_slice(countries).map_err(|_| DirectoryError::InvalidDirectory)?;
@@ -340,6 +347,14 @@ impl PoolCatalogue {
         if !counts.is_empty() {
             return Err(DirectoryError::InvalidDirectory);
         }
+        let mut checked_until = None;
+        for node in &nodes.servers {
+            let checked = node.summary()?.pool.and_then(|m| m.vpn_checked_at);
+            checked_until = checked_until.max(checked.and_then(|s| timestamp(&s).ok()));
+        }
+        for node in &mut nodes.servers {
+            node.checked_until = checked_until;
+        }
         Ok(Self {
             index,
             nodes: nodes.servers,
@@ -385,6 +400,7 @@ impl ServerSummary {
         self.country_code.as_deref() == Some(country)
             && self.unsupported_reason.is_none()
             && self.pool.as_ref().is_some_and(|m| {
+                let until = m.pool_checked_until.map_or(now_ms, |t| t.min(now_ms));
                 // The upstream CSV is a partial snapshot. Membership in the
                 // public pool and the verdict for this configuration are
                 // authoritative, even when a later CSV omits the server.
@@ -394,7 +410,7 @@ impl ServerSummary {
                         .as_deref()
                         .and_then(|s| timestamp(s).ok())
                         .is_some_and(|checked| {
-                            (0..=DAY_MS).contains(&now_ms.saturating_sub(checked))
+                            checked <= now_ms && until.saturating_sub(checked) <= DAY_MS
                         })
             })
     }

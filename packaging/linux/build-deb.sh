@@ -33,7 +33,6 @@ strip "$stage/usr/lib/wd/wd-exit" "$stage/usr/lib/wd/wd-engine" "$stage/usr/lib/
 install -D -m 0644 "$linux/wd-agent.service" "$stage/usr/lib/systemd/system/wd-agent.service"
 install -D -m 0644 "$linux/wd-exit.desktop" "$stage/usr/share/applications/wd-exit.desktop"
 install -D -m 0644 "$root/apps/wd_app/src-tauri/icons/icon.png" "$stage/usr/share/pixmaps/wd-exit.png"
-install -D -m 0644 "$root/LICENSE.md" "$stage/usr/share/doc/wd-exit/copyright"
 
 # The Agent only trusts the Engine whose digest is recorded here, so the hash
 # is taken after strip and nothing may modify the binary afterwards.
