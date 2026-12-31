@@ -102,6 +102,14 @@ impl Sidecar {
         };
         if let Some(parent) = launch.config.parent() {
             std::fs::create_dir_all(parent).map_err(failed)?;
+            // The engine refuses a data folder others can open, and the umask
+            // (or an earlier start) may have left it 0755 or 0775.
+            #[cfg(unix)]
+            std::fs::set_permissions(
+                parent,
+                std::os::unix::fs::PermissionsExt::from_mode(0o700),
+            )
+            .map_err(failed)?;
         }
         #[cfg(unix)]
         if let Some(parent) = std::path::Path::new(&launch.endpoint).parent() {

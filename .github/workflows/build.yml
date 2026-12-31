@@ -81,42 +81,6 @@ jobs:
           if-no-files-found: error
 
 
-  linux:
-    name: linux-x64
-    runs-on: ubuntu-22.04
-    timeout-minutes: 90
-    steps:
-      - uses: actions/checkout@v4
-
-      - name: System packages
-        run: |
-          sudo apt-get update
-          sudo apt-get install -y cmake ninja-build clang libclang-dev libssl-dev \
-            libwebkit2gtk-4.1-dev libgtk-3-dev libayatana-appindicator3-dev librsvg2-dev
-
-      - name: Rust
-        run: rustup toolchain install 1.97.1 --profile minimal
-
-      - name: Build engine and agent
-        run: cargo +1.97.1 build --release -p wd-engine -p wd-agent
-
-      - name: Build interface
-        working-directory: apps/wd_app
-        env:
-          WD_RELAY_URL: ${{ vars.WD_RELAY_URL }}
-        run: |
-          cargo +1.97.1 test --release -p wd-app-core
-          cargo +1.97.1 build --release -p wd-exit-app
-
-      - name: Package
-        run: sh packaging/linux/build-deb.sh
-
-      - uses: actions/upload-artifact@v4
-        with:
-          name: wd-exit-linux-x64
-          path: dist/*.deb
-          if-no-files-found: error
-
   macos:
     # Off: nobody can test macOS yet. Remove this line to build it again.
     if: false
