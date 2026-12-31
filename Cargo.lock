@@ -5497,7 +5497,7 @@ dependencies = [
 
 [[package]]
 name = "wd-android"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5520,7 +5520,7 @@ dependencies = [
 
 [[package]]
 name = "wd-core"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -5554,7 +5554,7 @@ dependencies = [
 
 [[package]]
 name = "wd-engine"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",
@@ -5589,7 +5589,7 @@ dependencies = [
 
 [[package]]
 name = "wd-exit"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "eframe",
  "egui_extras",
@@ -5608,7 +5608,7 @@ dependencies = [
 
 [[package]]
 name = "wd-geo"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "futures",
@@ -5628,7 +5628,7 @@ dependencies = [
 
 [[package]]
 name = "wd-http-body"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "brotli-decompressor",
  "flate2",
@@ -5641,7 +5641,7 @@ dependencies = [
 
 [[package]]
 name = "wd-ipc"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "libc",
@@ -5654,7 +5654,7 @@ dependencies = [
 
 [[package]]
 name = "wd-macos-runtime"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "bytes",
@@ -5674,7 +5674,7 @@ dependencies = [
 
 [[package]]
 name = "wd-openvpn"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "cmake",
@@ -5685,7 +5685,7 @@ dependencies = [
 
 [[package]]
 name = "wd-platform"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "core-foundation 0.10.1",
@@ -5705,7 +5705,7 @@ dependencies = [
 
 [[package]]
 name = "wd-protocol"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "proptest",
@@ -5716,7 +5716,7 @@ dependencies = [
 
 [[package]]
 name = "wd-transport"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "base64 0.23.1",

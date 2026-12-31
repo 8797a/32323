@@ -73,14 +73,20 @@ impl AndroidEngine {
             }
             Request::InitialIdentity(request) => {
                 let provisioning = request.provisioning.unwrap_or_default();
-                let args = json!({
+                // An account handed out by the server is imported; without one
+                // the request only resumes an earlier attempt.
+                let secret = provisioning.warp_secret;
+                let mut args = json!({
                     "operation_id": request.operation_id,
                     "profile_id": request.profile_id,
-                    "method": "register",
+                    "method": if secret.is_empty() { "register" } else { "importConfig" },
                     "resume_only": request.resume_only,
                     "terms_accepted": provisioning.terms_accepted,
                     "locale": provisioning.locale,
                 });
+                if !secret.is_empty() {
+                    args["configuration"] = String::from_utf8_lossy(&secret).into_owned().into();
+                }
                 let value = self.call("initializeIdentity", Some(args)).await?;
                 Some(Response::InitialIdentityState(identity(&value)))
             }

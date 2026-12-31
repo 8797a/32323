@@ -14,12 +14,6 @@ pub enum ExitChoice {
     Region(String),
     /// Any working node of a country, or one pinned node, reached through WARP.
     Gate(VpnGateSettings),
-    /// A saved address of the chain library.
-    Fixed {
-        id: String,
-        source: String,
-        revision: String,
-    },
 }
 
 pub fn region_enabled(profile: &Profile) -> bool {
@@ -31,6 +25,22 @@ pub fn chain_enabled(profile: &Profile) -> bool {
         Some(chain) => chain.enabled,
         None => profile.vpn_gate.as_ref().is_some_and(|g| g.enabled),
     }
+}
+
+/// Whether the exit is a fixed one, chosen from the node list.
+pub fn gate_enabled(profile: &Profile) -> bool {
+    !region_enabled(profile)
+        && chain_enabled(profile)
+        && profile.vpn_gate.as_ref().is_some_and(|g| g.enabled)
+}
+
+/// Whether the exit is a socks5 or http address the user typed in, which
+/// earlier versions allowed.
+pub fn uses_fixed_address(profile: &Profile) -> bool {
+    !region_enabled(profile)
+        && profile.chain_exit.as_ref().is_some_and(|c| {
+            c.enabled && matches!(c.source.as_str(), "http_proxy" | "socks5_proxy")
+        })
 }
 
 /// The enabled smart region's country, or empty.
@@ -106,25 +116,6 @@ pub fn exit_change(base: &Profile, next: ExitChoice) -> (Profile, Vec<String>) {
             }),
             Some(gate),
         ),
-        ExitChoice::Fixed {
-            id,
-            source,
-            revision,
-        } => {
-            // Choosing the retained one again keeps its endpoint override.
-            let mut chain = base
-                .chain_exit
-                .clone()
-                .filter(|c| c.source == source && c.profile_id == id)
-                .unwrap_or(ChainExitSettings {
-                    source,
-                    profile_id: id,
-                    ..Default::default()
-                });
-            chain.enabled = true;
-            chain.revision = revision;
-            (region_off, Some(chain), gate_off)
-        }
     };
     let mut target = base.clone();
     target.exit_region = region;
@@ -163,20 +154,19 @@ mod tests {
         assert_eq!(fields, ["exit_region"]);
         assert_eq!(smart_country(&region), "jp");
 
-        let (fixed, fields) = exit_change(
-            &region,
-            ExitChoice::Fixed {
-                id: "a".into(),
-                source: "socks5_proxy".into(),
-                revision: "1".into(),
-            },
-        );
-        assert!(!region_enabled(&fixed) && chain_enabled(&fixed));
-        assert_eq!(fields, ["exit_region", "vpn_gate", "chain_exit"]);
+        let mut fixed = region.clone();
+        fixed.exit_region = None;
+        fixed.chain_exit = Some(ChainExitSettings {
+            enabled: true,
+            source: "socks5_proxy".into(),
+            profile_id: "a".into(),
+            ..Default::default()
+        });
+        assert!(uses_fixed_address(&fixed) && !uses_fixed_address(&region));
 
-        let (default, _) = exit_change(&fixed, ExitChoice::Default);
-        assert!(!region_enabled(&default) && !chain_enabled(&default));
-        assert_eq!(default.chain_exit.map(|c| c.profile_id), Some("a".into()));
+        let (default, fields) = exit_change(&fixed, ExitChoice::Default);
+        assert_eq!(fields, ["vpn_gate", "chain_exit"]);
+        assert!(!chain_enabled(&default) && !uses_fixed_address(&default));
         assert!(exit_change(&base, ExitChoice::Default).1.is_empty());
     }
 }

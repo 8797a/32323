@@ -324,7 +324,7 @@ fn cache_is_revalidated_and_selection_cannot_escape_cache_directory() {
         .save(&Catalogue::parse(&fixture()).unwrap(), 123, RAW_URL)
         .unwrap();
     let path = directory.path().join("vpngate/directory.json");
-    std::fs::write(&path, b"{partial").unwrap();
+    crate::vpngate::memory::write(&path, b"{partial".to_vec());
     assert!(store.load().is_err());
     let invalid = Selection {
         server_id: "../outside".into(),

@@ -162,6 +162,9 @@ main{flex:1;overflow:auto;padding:22px 28px 28px;container:main/inline-size}
 .banner .actions{display:flex;flex-wrap:wrap;gap:4px 16px;margin-top:6px}
 .banner .actions button{display:flex;align-items:center;gap:6px;color:var(--brand);font-weight:700}.banner .actions svg.i{width:17px;height:17px}
 .banner .close{color:var(--muted);display:grid}
+.banner.update{border-color:color-mix(in srgb,var(--brand) 35%,transparent);background:color-mix(in srgb,var(--brand) 8%,var(--card))}
+.banner.update>svg.i{color:var(--brand)}
+.mustupdate{position:relative;display:flex;flex-direction:column;align-items:center;gap:12px;text-align:center;padding:0 24px}
 .secure{margin-top:8px;font-weight:600;color:color-mix(in srgb,var(--ink) 38%,transparent)}
 .connected .secure{color:var(--ok)}
 /* 未生效时两行同样的灰色和字重 */
@@ -173,16 +176,7 @@ main{flex:1;overflow:auto;padding:22px 28px 28px;container:main/inline-size}
 .pending .protect.brand,.pending .secure{color:var(--flash);animation:flash 1s step-end var(--beat,0ms) infinite}
 .pending .protect.brand :is(span,b,svg.i){color:inherit}
 @keyframes flash{50%{color:color-mix(in srgb,var(--ink) 38%,transparent)}}
-.details{border-top:1px solid var(--line)}
-.details summary{display:flex;align-items:center;gap:12px;min-height:48px;font-weight:600;cursor:pointer;list-style:none}
-.details summary::-webkit-details-marker{display:none}
-.details summary svg.i{width:18px;height:18px;color:var(--muted)}
-.details summary span{flex:1}
-.details[open] summary svg.i:last-child{rotate:180deg}
-.details>div{padding:0 0 12px 32px;color:var(--muted)}
-.details p+p{margin-top:8px}
-.details code{font-variant-numeric:tabular-nums;font-family:Manrope,sans-serif;color:var(--ink);user-select:text;margin-right:8px}
-.side{padding:6px 20px 16px;display:flex;flex-direction:column}
+.side{padding:6px 20px;display:flex;flex-direction:column}
 .outputs{flex:1;display:flex;flex-direction:column}
 .outputs .row{flex:1;padding:10px 0}
 .outputs .tile{width:36px;height:36px;border-radius:10px;align-self:center}
@@ -199,11 +193,6 @@ main{flex:1;overflow:auto;padding:22px 28px 28px;container:main/inline-size}
 .switch[aria-checked=true]{background:var(--brand);border-color:transparent}
 .switch[aria-checked=true]:after{top:2px;left:22px;width:24px;height:24px;background:#fff}
 [data-theme=dark] .switch[aria-checked=true]:after{background:#441800}
-.proxy{border-top:1px solid var(--line);padding-top:16px;margin-top:4px}
-.proxy div{display:flex;flex-wrap:wrap;gap:4px 8px;margin-top:6px;align-items:center}
-.proxy span{min-width:56px;color:var(--muted);font-size:12px;font-weight:600}
-.proxy code{font-family:Manrope,sans-serif;font-weight:500;font-variant-numeric:tabular-nums;user-select:text}
-.proxy em{font-style:normal;color:var(--muted)}
 .traffic{padding:20px;flex:1;display:flex;flex-direction:column;max-height:420px;min-height:210px}
 .thead{display:flex;gap:32px;align-items:flex-start;margin-bottom:12px}
 .thead>div:first-child{margin-right:auto}
@@ -248,11 +237,9 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
 /* 出口页：选中项是渐变圆底白勾 */
 .exit .radio{width:22px;height:22px;border:0;background:none}
 .exit [aria-checked=true]>.radio,.exit .radio.on{background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 22 22' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M6 11.4l3.4 3.4L16 8'/%3E%3C/svg%3E") center/100% no-repeat,linear-gradient(135deg,#f58a3c,#c2500c);box-shadow:0 2px 6px rgb(194 80 12/.35)}
-.optrow{display:flex;align-items:center;gap:4px}.optrow .opt{flex:1;min-width:0}
 .iconbtn{display:grid;place-items:center;width:34px;height:34px;border-radius:10px;color:var(--muted);flex:none}.iconbtn:hover{background:var(--soft)}.iconbtn svg.i{width:18px;height:18px}.iconbtn:disabled{opacity:.4;cursor:default}
 .spin.small{display:block;width:16px;height:16px;border-width:2px}.head>.spin.small{margin:9px}
 .search{position:relative;display:block}.search svg.i{position:absolute;left:12px;top:50%;transform:translateY(-50%);width:18px;height:18px;color:var(--muted)}.search .field{padding-left:40px}
-#ipform{display:flex;gap:10px;flex-wrap:wrap}#ipform .field{flex:1;min-width:220px}
 .loading{height:4px;border-radius:2px;background:var(--soft);overflow:hidden}.loading i{display:block;width:40%;height:100%;background:var(--brand);animation:load 1.2s ease-in-out infinite}
 @keyframes load{from{transform:translateX(-100%)}to{transform:translateX(250%)}}
 .auto .grow{flex:1}.auto small{display:block;color:var(--muted)}.auto:disabled{opacity:.45;cursor:default}

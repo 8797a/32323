@@ -42,6 +42,11 @@ impl Store {
         store
     }
 
+    /// The folder of the saved values; the vault keeps its key next to them.
+    pub fn dir(&self) -> &Path {
+        self.path.parent().unwrap_or(Path::new("."))
+    }
+
     fn lock(&self) -> std::sync::MutexGuard<'_, Map<String, Value>> {
         self.values
             .lock()

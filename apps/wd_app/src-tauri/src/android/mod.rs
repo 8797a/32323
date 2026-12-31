@@ -102,6 +102,7 @@ fn start(app: &AppHandle<Wry>) -> Result<(), Box<dyn std::error::Error>> {
 
     WebviewWindowBuilder::new(app, "main", WebviewUrl::App("index.html".into()))
         .on_navigation(|url| url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost"))
+        .devtools(false)
         .build()?;
 
     let handle = app.clone();

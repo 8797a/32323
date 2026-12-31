@@ -25,6 +25,8 @@ pub use tunnel::TunnelEdgeUdp;
 
 trait HttpsIo: tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + Unpin {}
 impl<T: tokio::io::AsyncRead + tokio::io::AsyncWrite + Send + Unpin> HttpsIo for T {}
+// VpnGate is exercised by tests only now that the pool comes from the relay.
+#[cfg_attr(not(test), allow(dead_code))]
 #[derive(Clone, Copy, PartialEq, Eq)]
 enum HttpsPurpose {
     General,
@@ -1215,16 +1217,12 @@ impl CatalogueHttp for InternalNetwork {
         url: &str,
         cancellation: &CancellationToken,
     ) -> Result<Vec<u8>, DirectoryError> {
-        if !approved_url(url) {
-            return Err(DirectoryError::Request);
-        }
-        self.get_https_for(
-            url,
-            wd_core::vpngate::response_limit(url),
-            cancellation,
-            HttpsPurpose::VpnGate,
-        )
-        .await
+        // The node pool comes only from the operator's relay, which the
+        // account client reaches directly too; nothing is fetched from the
+        // public mirror through the tunnel.
+        wd_core::vpngate::DirectCatalogueHttp::new()?
+            .get(url, cancellation)
+            .await
     }
     async fn session(&self) -> Option<u32> {
         loop {
@@ -1642,7 +1640,11 @@ mod catalogue_tests {
             };
             let request = async {
                 if catalogue {
-                    assert_eq!(network.get(RAW_URL, &cancel).await.unwrap(), b"{}");
+                    let limit = wd_core::vpngate::response_limit(RAW_URL);
+                    let body = network
+                        .get_https_for(RAW_URL, limit, &cancel, HttpsPurpose::VpnGate)
+                        .await;
+                    assert_eq!(body.unwrap(), b"{}");
                 } else {
                     assert_eq!(
                         network.get_https(RAW_URL, 128, &cancel).await,

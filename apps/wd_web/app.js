@@ -47,7 +47,7 @@ const $ = s => document.querySelector(s);
 const REGIONS = [['us','美国'],['jp','日本'],['kr','韩国'],['th','泰国'],['de','德国'],['fi','芬兰'],['gb','英国'],['nl','荷兰'],['my','马来西亚'],['sg','新加坡'],['hk','香港'],['tw','台湾'],['fr','法国'],['ca','加拿大'],['au','澳大利亚']];
 const store = {get:(k,d)=>{try{return JSON.parse(localStorage.getItem('wd.'+k))??d}catch{return d}},set:(k,v)=>localStorage.setItem('wd.'+k,JSON.stringify(v))};
 const S = {user:store.get('user',null), page:'home', phase:'off', since:0, region:store.get('region',''), tab:'wd', tun:store.get('tun',true), sys:store.get('sys',false), autoConnect:store.get('autoConnect',false),
- theme:store.get('theme','auto'), lang:store.get('lang',''), fold:{}, ips:store.get('ips',[]), ip:store.get('ip',''), gate:store.get('gate',null), open:'', preparing:'', stage:'warp', failure:null, progress:null, exitInfo:null, query:'', details:false, closing:false, down:Array(60).fill(null), up:Array(60).fill(null)};
+ theme:store.get('theme','auto'), lang:store.get('lang',''), fold:{}, gate:store.get('gate',null), fixedExit:true, open:'', preparing:'', stage:'warp', failure:null, progress:null, exitInfo:null, query:'', closing:false, down:Array(60).fill(null), up:Array(60).fill(null)};
 // 启动页和首次设置页的状态：'loading' | 'error' | 'done'
 S.boot='loading';S.setup=store.get('setup',false)?'done':'loading';
 const ready = () => S.boot==='done'&&!!S.user&&S.setup==='done';
@@ -90,9 +90,9 @@ const demoAccount=()=>({id:'100086',allowed:true,reason:null,
  plan:{active:true,name:'专业版',expire_at:'2027-12-31T00:00:00',total_bytes:200*GB,remaining_bytes:138*GB,daily_limit_bytes:0,daily_used_bytes:0},
  devices:[{platform:'windows',name:'DEMO-PC',last_seen_at:null,current:true}]});
 let account=demoAccount();
-const REFUSALS={banned:'账号已被封禁',unbound:'此设备已解绑，请重新登录',no_plan:'没有可用套餐或套餐已到期',total_exhausted:'套餐流量已用完',daily_exhausted:'今日流量已用完'};
+const REFUSALS={banned:'账号已被封禁',unbound:'此设备已解绑，请重新登录',no_plan:'没有可用套餐或套餐已到期',total_exhausted:'套餐流量已用完',daily_exhausted:'今日流量已用完',update_required:'请先更新到最新版本'};
 function bytes(n){const u=['B','KB','MB','GB','TB'];let v=Math.max(0,n),i=0;while(v>=1024&&i<u.length-1){v/=1024;i++}return v.toFixed(i===0||v>=100?0:1).replace(/\.0$/,'')+' '+u[i]}
-const chained = () => !!(S.ip||S.gate);
+const chained = () => !!S.gate;
 // 连接正在变化时不能换出口
 const locked = () => !!S.locked||building()||S.phase==='disconnecting';
 const connected = () => S.phase==='on'||S.phase==='degraded';
@@ -156,13 +156,6 @@ window.wdDemo = name => {
  if(list){Object.assign(DIRECTORY,list);render()}
 };
 const regionName = () => t((REGIONS.find(r=>r[0]===S.region)||[0,'自动优化'])[1]);
-// 固定 IP：返回来源和主机，不含账号密码
-function parseIp(v){
- try{const m=/^(socks5|http):\/\/(.+)$/i.exec(v.trim());if(!m)return null;
-  const u=new URL('x://'+m[2]);return u.hostname&&u.port?{source:m[1].toUpperCase(),host:u.hostname,port:u.port}:null}catch{return null}
-}
-// 固定出口：接上引擎时 v 是配置库里的 ID，说明在 S.meta 里
-const ipOf = v => S.meta?.[v]||parseIp(v);
 function statusLabel(){
  const p=PHASE[S.phase];
  if(!chained()||S.phase==='off'||S.phase==='preparing'||S.phase==='degraded')return t(p.label);
@@ -296,14 +289,8 @@ function ring(){
 }
 // 首页出口行：未连接时显示已保存的选择，连接后显示实际出口
 function exitRow(){
- const ip=S.ip&&ipOf(S.ip);
- let label,flag=S.region,badge='',detail='',muted=false;
- if(ip){
-  flag=connected()?S.exitInfo?.code:'';
-  label=(connected()&&S.exitInfo?.name)||ip.host;badge=ip.source;
-  if(connected())detail=S.exitInfo?.name?S.exitInfo.ip||ip.host:t('出口位置未确认');
-  else if(building())detail=progressText();
- }else if(S.gate){
+ let label,flag=S.region,detail='',muted=false;
+ if(S.gate){
   const {country,node}=S.gate;
   flag=country;label=countryName(country);
   if(connected())detail=S.exitInfo?.name?`${S.exitInfo.name} · ${S.exitInfo.ip}`:t('出口位置未确认');
@@ -315,7 +302,7 @@ function exitRow(){
   detail=searching?progressText():connected()&&S.region?t('直连 WD'):'';
  }
  const img=flag?`<img src="flags/${esc(flag)}.png" alt="">`:'';
- return `<button class="exitrow" data-go="exit" title="${t('更换出口')}">${icon('pin')}<span class="${muted?'muted':''}">${img}${esc(label)}${badge?`<em class="tag">${badge}</em>`:''}</span>${icon('chev')}</button>${detail?`<div class="exitsub" id="exitsub">${esc(detail)}</div>`:''}`;
+ return `<button class="exitrow" data-go="exit" title="${t('更换出口')}">${icon('pin')}<span class="${muted?'muted':''}">${img}${esc(label)}</span>${icon('chev')}</button>${detail?`<div class="exitsub" id="exitsub">${esc(detail)}</div>`:''}`;
 }
 function protection(){
  let k;
@@ -337,33 +324,41 @@ function banner(){
  const region=f.kind==='region'&&!chained()&&!!S.region, exit=region||(f.kind==='node'&&chained());
  return `<div class="banner" role="alert">${icon('warn')}<div class="grow"><p>${esc(f.message||t(FAILURES[f.kind]||FAILURES.generic))}</p>${exit?`<div class="actions"><button data-go="exit">${icon('pin')}${t('更换出口')}</button>${region?`<button data-act="default-retry">${icon('globe')}${t('改用默认出口并重连')}</button>`:''}</div>`:''}</div><button class="close" data-act="dismiss" aria-label="${t('关闭')}" title="${t('关闭')}">${icon('x')}</button></div>`;
 }
+function updateBanner(){
+ const u=S.update;if(!u)return '';
+ return `<div class="banner update" role="status">${icon('arrowDown')}<div class="grow"><p>${t('发现新版本 {0}',esc(u.version))}</p>${u.download?`<div class="actions"><button data-act="get-update">${icon('link')}${t('前往下载')}</button></div>`:`<p class="note">${t('请到官网下载最新版本')}</p>`}</div></div>`;
+}
+// 强制更新：整屏只剩下载，别的都用不了
+function updateScreen(){
+ const u=S.update;
+ return `<div class="frame">${titlebar()}<div class="login"><div class="cover"></div><div class="face">${icon('arrowDown')}</div>
+ <div class="mustupdate" role="alert"><h2>${t('需要更新后才能使用')}</h2><p>${t('发现新版本 {0}',esc(u.version))}</p>${S.version?`<p class="note">${t('当前版本 {0}',esc(S.version))}</p>`:''}
+ ${u.download?`<button class="btn primary" data-act="get-update">${t('前往下载')}</button>`:`<p>${t('请到官网下载最新版本')}</p>`}</div></div></div>`;
+}
 const hasSamples = () => S.down.some(v=>v!=null);
 const trafficNote = () => t(!connected() ? '连接后显示流量' : hasSamples() ? '最近 60 秒' : '等待流量数据');
-const listeners = port => port?`<code>127.0.0.1:${port}<em>, [::1]:${port}</em></code>`:'<code>—</code>';
 const views = {
  home(){
   const on=connected(), fact=(k,v,id='')=>`<div><small>${t(k)}</small><b class="num ${v==='—'?'muted':''}" ${id?`id="${id}"`:''}>${v}</b></div>`;
   const out=(k,i,name,h)=>`<div class="row"><span class="tile ${S[k]?'hot':''}">${icon(i)}</span><div class="grow"><b>${t(name)}</b><small>${t(h)}</small></div>${sw(k,t(name))}</div>`;
-  const ifs=[S.tun&&t('虚拟网卡'),S.sys&&t('系统代理'),'HTTP','SOCKS5'].filter(Boolean).join(t('、'));
   const rd=(id,cls,i,name,v)=>`<div class="stat"><small><span class="${cls}">${icon(i)}</span>${t(name)}</small><b class="num ${v==null?'muted':''}" id="${id}">${rate(v)}</b></div>`;
-  return `<div class="page home">${banner()}<div class="grid">
+  return `<div class="page home">${banner()}${updateBanner()}<div class="grid">
   <section class="card hero tone-${PHASE[S.phase].tone} ${PHASE[S.phase].ring==='steady'?'steady':''} ${on?'connected':''} ${building()?'pending':''}" style="--beat:-${Date.now()%1000}ms;--t:-${Date.now()%12000}ms"><div class="herobody">${ring()}<div class="session">
    <div class="status" role="status"><i class="dot"></i>${statusLabel()}</div>
    ${exitRow()}
-   <div class="facts">${fact('协议',on?esc(S.protocol??'HTTP/3'):'—')}${fact('IP 类型',on?esc(S.ipType??'IPv6'):'—')}${fact('持续时间',elapsed(),'clock')}</div>
+   <div class="facts">${fact('IP 类型',on?esc(S.ipType??'IPv6'):'—')}${fact('持续时间',elapsed(),'clock')}</div>
    ${protection()}
-   <div class="secure">${icon('lockk')}${t('传输加密')}</div>${statusAction()}</div></div>
-   <details class="details" ${S.details?'open':''}><summary>${icon('sliders')}<span>${t('连接详情')}</span>${icon('chev')}</summary>
-    <div><p>${t('出口 IP： ')}${!on?'—':S.hosted?(S.exitInfo?.ip||'').split(' ').filter(Boolean).map(v=>`<code>${esc(v)}</code>`).join(' ')||'—':'<code>203.0.113.24</code> <code>2001:db8::24</code>'}</p><p>${t('已启用：')}${ifs}</p></div></details></section>
+   <div class="secure">${icon('lockk')}${t('传输加密')}</div>${statusAction()}</div></div></section>
   <section class="card side">
-   <div class="outputs">${out('tun','tun','虚拟网卡','接管本机应用的流量')}${out('sys','monitor','系统代理','让遵循系统代理的应用使用 HTTP 代理')}</div>
-   <div class="proxy"><b>${t('本地代理')}</b><div><span>HTTP</span>${listeners(S.hosted?S.httpPort:8080)}</div><div><span>SOCKS5</span>${listeners(S.hosted?S.socksPort:1080)}</div></div></section></div>
+   <div class="outputs">${out('tun','tun','虚拟网卡','接管本机应用的流量')}${out('sys','monitor','系统出口','让遵循系统代理的应用使用 HTTP 代理')}</div></section></div>
   <section class="card traffic"><div class="thead"><div><h2>${t('实时流量')}</h2><small id="note">${hasSamples()?trafficNote():''}</small></div>
    ${rd('rd','down','arrowDown','下载',S.down.at(-1))}${rd('ru','up','arrowUp','上传',S.up.at(-1))}</div>
    <div class="plot"><canvas id="chart" role="img" aria-label="${t('实时流量曲线')}"></canvas><div class="empty" id="empty" ${hasSamples()?'hidden':''}>${icon('activity')}<span id="emptytext">${trafficNote()}</span></div></div></section></div>`;
  },
  exit(){
- const tabs=`<div class="seg"><button data-tab="wd" class="${S.tab==='wd'?'on':''}">${icon('cloud')}WD</button><button data-tab="ip" class="${S.tab==='ip'?'on':''}">${icon('link')}${t('选择固定出口')}</button></div>`;
+ // 网站关掉固定出口时，只剩地区选择，不显示标签栏
+ if(!S.fixedExit)S.tab='wd';
+ const tabs=!S.fixedExit?'':`<div class="seg"><button data-tab="wd" class="${S.tab==='wd'?'on':''}">${icon('cloud')}WD</button><button data-tab="ip" class="${S.tab==='ip'?'on':''}">${icon('link')}${t('选择固定出口')}</button></div>`;
  const note=t(locked()?'请等待当前连接变化完成，或先断开连接。':!connected()?'选择后立即保存，连接时使用。':S.tab==='wd'?'':'选择后会立即重新连接。');
  return `<div class="page exit"><h1>${t('出口')}</h1>${tabs}${note?`<p class="note">${note}</p>`:''}${S.tab==='ip'?fixedSide():wdSide()}</div>`;
  },
@@ -372,7 +367,7 @@ const views = {
   return `<div class="page wide"><h1>${t('设置')}</h1><section class="card list">
    <div class="row"><span class="tile ${S.autoConnect?'hot':''}">${icon('power')}</span><div class="grow"><b>${t('开机自动连接')}</b><small>${t('电脑开机登录后启动 WD 并自动连接')}</small></div><button class="switch" role="switch" aria-label="${t('开机自动连接')}" aria-checked="${!!S.autoConnect}" data-auto></button></div>
    ${fold('theme','moon',t('主题颜色'),t(theme[1]),THEMES.map(([v,n])=>radio(`data-set-theme="${v}"`,t(n),v===theme[0])).join(''))}
-   ${fold('lang','lang',t('语言'),cur[1],LANGS.map(([v,n,code])=>radio(`data-set-lang="${v}" lang="${code}"`,n,v===lang)).join(''))}</section></div>`;
+   ${fold('lang','lang',t('语言'),cur[1],LANGS.map(([v,n,code])=>radio(`data-set-lang="${v}" lang="${code}"`,n,v===lang)).join(''))}</section>${S.version?`<p class="note">${t('当前版本 {0}',esc(S.version))}</p>`:''}</div>`;
  },
  account(){
   const u=account, p=u.plan, name=S.user.split('@')[0];
@@ -439,13 +434,8 @@ function gateRows(){
  }).join('')}</section>`;
 }
 function fixedSide(){
- const mine=S.ips.map((v,i)=>{const ip=ipOf(v),on=S.ip===v;
-  return `<div class="optrow">${option({attrs:`data-ip="${i}"`,lead:icon('link'),title:ip?ip.host+':'+ip.port:v.replace(/\/\/[^@]*@/,'//***@'),sub:ip?[ip.source,ip.name!==ip.host&&ip.name].filter(Boolean).join(' · '):t('格式无法识别'),on,off:locked()})}<button class="iconbtn" data-del="${i}" aria-label="${t('删除')}" title="${t('删除')}" ${on&&locked()?'disabled':''}>${icon('trash')}</button></div>`}).join('');
  return `<div class="head" style="justify-content:flex-end">${refreshButton()}</div>
-  ${Object.keys(DIRECTORY.gateCounts||DIRECTORY.gate).length>8?searchField():''}<div class="stack" id="gates">${DIRECTORY.loading?bar():(DIRECTORY.failed&&Object.keys(DIRECTORY.gateCounts||DIRECTORY.gate).length?hint(t('无法刷新服务器列表')):'')+gateRows()}</div>
-  <div class="head"><h2>${t('我的固定 IP')}</h2></div>
-  <form id="ipform"><input class="field" name="v" aria-label="${t('固定 IP 地址')}" placeholder="${t('socks5://用户名:密码@主机:端口')}" required><button class="btn primary">${t('添加')}</button></form>
-  <section class="card opts" role="radiogroup">${mine||hint(t('还没有固定 IP，在上面添加一个。'))}</section>`;
+  ${Object.keys(DIRECTORY.gateCounts||DIRECTORY.gate).length>8?searchField():''}<div class="stack" id="gates">${DIRECTORY.loading?bar():(DIRECTORY.failed&&Object.keys(DIRECTORY.gateCounts||DIRECTORY.gate).length?hint(t('无法刷新服务器列表')):'')+gateRows()}</div>`;
 }
 // 服务条款和隐私政策内置显示，正文在 legal.js
 function showLegal(doc){
@@ -464,12 +454,13 @@ function confirmSignOut(){
  document.body.append(box);box.showModal();
 }
 function login(){
+ const saved=S.savedEmail||'';
  return `<div class="frame">${titlebar()}<div class="login"><div class="cover"></div><div class="face">${icon('user')}</div>
  <form id="login" novalidate><div><h2 style="font-size:20px">${t('还没有登录')}</h2><p>${t('使用账号邮箱和密码登录')}</p></div>
-  <input class="field" name="email" type="email" placeholder="${t('邮箱')}" aria-label="${t('邮箱')}" autofocus>
-  <div class="pw"><input class="field" name="pw" type="password" placeholder="${t('密码')}" aria-label="${t('密码')}"><button type="button" data-act="eye" aria-label="${t('显示密码')}">${icon('eye')}</button></div>
+  <input class="field" name="email" type="email" placeholder="${t('邮箱')}" aria-label="${t('邮箱')}" value="${esc(saved)}" autofocus>
+  <div class="pw"><input class="field" name="pw" type="password" placeholder="${t(saved?'已保存密码':'密码')}" aria-label="${t('密码')}"><button type="button" data-act="eye" aria-label="${t('显示密码')}">${icon('eye')}</button></div>
   <button class="btn primary">${t('登录')}</button>
-  <label class="agree"><input type="checkbox" name="ok">${t('我已阅读并同意服务条款和隐私政策')}</label>
+  <p>${t('登录即表示同意服务条款和隐私政策')}</p>
   <div class="links"><button type="button" data-act="terms" data-doc="terms">${t('服务条款')}</button><button type="button" data-act="terms" data-doc="privacy">${t('隐私政策')}</button></div></form></div></div>`;
 }
 const logo='<img class="light" src="wd-ui-icon.png" alt=""><img class="dark" src="wd-ui-icon-dark.png" alt="">';
@@ -506,6 +497,7 @@ async function boot(){
 }
 function render(){
  if(S.boot!=='done'){$('#app').innerHTML=waitScreen(S.boot==='error','启动失败。','boot-retry');return}
+ if(S.update?.force){$('#app').innerHTML=updateScreen();return}
  if(!S.user){$('#app').innerHTML=login();return}
  if(S.setup!=='done'){$('#app').innerHTML=waitScreen(S.setup==='error','账号设置失败。','setup-retry','加载中');return}
  const nav=(p,i,name)=>`<button class="nav ${S.page===p?'on':''}" data-go="${p}" title="${t(name)}"><span>${icon(i)}</span>${t(name)}</button>`;
@@ -553,14 +545,14 @@ function sample(){
 }
 setInterval(()=>{sample();const e=$('#exitsub');if(e&&building())e.textContent=progressText()},1000);
 // 换出口：已连接或正在连接时立即用新出口重连
-function chooseExit(region,ip,gate=null){
- if(region===S.region&&ip===S.ip&&JSON.stringify(gate)===JSON.stringify(S.gate))return render();
- S.region=region;S.ip=ip;S.gate=gate;S.exitInfo=null;store.set('region',region);store.set('ip',ip);store.set('gate',gate);
+function chooseExit(region,gate=null){
+ if(region===S.region&&JSON.stringify(gate)===JSON.stringify(S.gate))return render();
+ S.region=region;S.gate=gate;S.exitInfo=null;store.set('region',region);store.set('gate',gate);
  if(connected()||building())engine.connect('reconnecting');else render();
 }
 const SECTIONS=['home','exit','settings'];
 let lastSection='home';
-function go(page){if(SECTIONS.includes(page))lastSection=page;S.page=page;if(page==='exit'){S.tab=chained()?'ip':'wd';S.query='';S.open=''}render()}
+function go(page){if(SECTIONS.includes(page))lastSection=page;S.page=page;if(page==='exit'){S.tab=chained()&&S.fixedExit?'ip':'wd';S.query='';S.open=''}render()}
 addEventListener('keydown',e=>{
  if(!ready()||$('dialog'))return;
  const mod=(e.ctrlKey||e.metaKey)&&!e.altKey&&!e.shiftKey;
@@ -568,7 +560,7 @@ addEventListener('keydown',e=>{
  else if(mod&&SECTIONS[e.key-1]){e.preventDefault();go(SECTIONS[e.key-1])}
  else if(S.page==='account'&&(e.key==='Escape'&&!e.target.matches('input,select')||e.altKey&&e.key==='ArrowLeft')){e.preventDefault();go(lastSection)}
 });
-document.addEventListener('toggle',e=>{if(e.target.matches('.details'))S.details=e.target.open;if(e.target.matches('.fold'))S.fold[e.target.dataset.fold]=e.target.open},true);
+document.addEventListener('toggle',e=>{if(e.target.matches('.fold'))S.fold[e.target.dataset.fold]=e.target.open},true);
 document.addEventListener('click',e=>{
  const b=e.target.closest('button');if(!b)return;const d=b.dataset;
  if(d.win) window.wdHost?.[d.win]?.();
@@ -578,17 +570,15 @@ document.addEventListener('click',e=>{
  else if(d.tab){S.tab=d.tab;S.query='';render()}
  else if('country' in d){S.open=S.open===d.country?'':d.country;render()}
  else if(d.gate){
-  const code=d.gate, ip=d.node||'', pick=()=>{chooseExit('','',{country:code,node:ip});ip?toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),5000):toast(t('出口已设为 {0}',countryName(code)))};
+  const code=d.gate, ip=d.node||'', pick=()=>{chooseExit('',{country:code,node:ip});ip?toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),5000):toast(t('出口已设为 {0}',countryName(code)))};
   if(!ip||(S.gate?.node===ip))return pick();
   // 指定节点要先下载并校验配置
   S.preparing=ip;render();setTimeout(()=>{S.preparing='';locked()?render():pick()},900);
  }
  else if(d.act==='refresh-list'){Object.assign(DIRECTORY,{refreshing:true,failed:false});render();setTimeout(()=>{DIRECTORY.refreshing=false;render()},900)}
- else if('region' in d){chooseExit(d.region,'');toast(t('出口已设为 {0}',regionName()))}
- else if(d.ip){const v=S.ips[+d.ip],ip=parseIp(v);if(!ip)return toast(t('这个地址格式无法识别，请删除后重新添加'));chooseExit('',v);toast(t('出口已设为 {0}',ip.host))}
+ else if('region' in d){chooseExit(d.region);toast(t('出口已设为 {0}',regionName()))}
  else if('auto' in d){S.autoConnect=!S.autoConnect;store.set('autoConnect',S.autoConnect);render()}
  else if(d.toggle){S[d.toggle]=!S[d.toggle];store.set(d.toggle,S[d.toggle]);render()}
- else if(d.del){const [v]=S.ips.splice(+d.del,1);store.set('ips',S.ips);v===S.ip?chooseExit(S.region,'',S.gate):render()}
  else if(d.act==='power'){S.phase==='off'||(S.phase==='error'&&S.failure?.kind!=='cleanup')?engine.connect():engine.disconnect()}
  else if(d.act==='retry') engine.retry();
  else if(d.act==='disconnect') engine.disconnect();
@@ -606,12 +596,8 @@ document.addEventListener('submit',e=>{
  e.preventDefault();
  if(f.id==='login'){
   if(!f.email.value.trim()||!f.pw.value)return toast(t('请输入邮箱和密码'));
-  if(!f.ok.checked)return toast(t('请先阅读并同意服务条款'));
   S.user=f.email.value.trim();store.set('user',S.user);S.setup==='done'?render():setUp();
- }else if(f.id==='ipform'){
-  const v=f.v.value.trim();
-  if(!parseIp(v))return toast(t('格式应为 socks5://用户名:密码@主机:端口'));
-  if(!S.ips.includes(v))S.ips.push(v);store.set('ips',S.ips);render()}
+ }
 });
 document.addEventListener('input',e=>{
  if(e.target.id==='search'){S.query=e.target.value;($('#regions')||$('#gates')).innerHTML=S.tab==='wd'?regionRows():gateRows()}

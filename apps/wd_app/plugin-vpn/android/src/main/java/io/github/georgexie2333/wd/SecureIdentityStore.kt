@@ -75,6 +75,10 @@ internal class SecureIdentityStore(
         IDENTITY_METADATA("identity-metadata"),
         PROXY_PASSWORD("proxy-password"),
         INITIAL_IDENTITY_CANDIDATE("initial-identity-candidate"),
+        ;
+
+        /** Everything but the local proxy password belongs to the server's account. */
+        val isAccount: Boolean get() = this != PROXY_PASSWORD
     }
 
     // Old encrypted filenames and authenticated data used the caller's
@@ -91,6 +95,8 @@ internal class SecureIdentityStore(
         }
         return ids.mapTo(linkedSetOf()) { target(it, record) }
     }
+
+    private val appContext = context.applicationContext
 
     private val legacyPreferences =
         context.applicationContext.getSharedPreferences(PREFERENCES_NAME, Context.MODE_PRIVATE)
@@ -115,6 +121,11 @@ internal class SecureIdentityStore(
         require(validProfileId(profileId)) { "Invalid profile ID" }
         require(value.isNotEmpty() && value.size <= MAX_SECRET_BYTES) {
             "Secret size is outside the allowed range"
+        }
+
+        if (record.isAccount) {
+            val _ = memory("put", profileId, record, value)
+            return
         }
 
         val target = target(canonicalAccountId(profileId), record)
@@ -172,6 +183,12 @@ internal class SecureIdentityStore(
         record: Record,
     ): ByteArray? {
         require(validProfileId(profileId)) { "Invalid profile ID" }
+        if (record.isAccount) {
+            val held = memory("get", profileId, record)
+            // An earlier version saved the account on this device.
+            if (held == null) erase(profileId, record)
+            return held
+        }
         val names = targets(profileId, record)
 
         // Older AtomicFile versions can leave just the backup after a crash.
@@ -241,6 +258,30 @@ internal class SecureIdentityStore(
         record: Record,
     ) {
         require(validProfileId(profileId)) { "Invalid profile ID" }
+        if (record.isAccount) {
+            val _ = memory("delete", profileId, record)
+        }
+        erase(profileId, record)
+    }
+
+    private fun memory(
+        method: String,
+        profileId: String,
+        record: Record,
+        value: ByteArray? = null,
+    ): ByteArray? =
+        IdentityMemoryProvider.call(
+            appContext,
+            method,
+            "${canonicalAccountId(profileId)}/${record.key}",
+            value,
+        )
+
+    @SuppressLint("ApplySharedPref", "UseKtx")
+    private fun erase(
+        profileId: String,
+        record: Record,
+    ) {
         val editor = legacyPreferences.edit()
         for (alias in targets(profileId, record)) {
             eraseRecord(recordFile(alias))

@@ -392,7 +392,7 @@ pub(crate) fn command(
             .and_then(|config| config.network.vpn_gate.selection)
             .and_then(|selection| {
                 store
-                    .load_selection(&selection)
+                    .held_selection(&selection)
                     .ok()
                     .map(|(server, _)| server)
             })

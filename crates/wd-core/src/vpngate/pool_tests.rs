@@ -269,7 +269,7 @@ fn favorites_survive_cache_removal_and_restart_and_removal_cannot_resurrect_upda
     remove.action = NodeAction::RemoveFavorite;
     remove.expected_favorite_hash = request.config_sha256.clone();
     let revision = store.favorite_revision(&remove).unwrap();
-    std::fs::remove_file(directory.path().join("vpngate/pool-cache.json")).unwrap();
+    crate::vpngate::memory::remove(&directory.path().join("vpngate/pool-cache.json"));
     let reopened = CatalogueStore::new(directory.path());
     let list = reopened
         .list(&ListQuery {
@@ -316,7 +316,7 @@ fn favorites_keep_the_node_protocol_and_legacy_entries_read_as_tcp() {
         store.set_favorite(&request, revision, &cancel).unwrap();
         store.release_prepared(&request.selection());
     }
-    std::fs::remove_file(directory.path().join("vpngate/pool-cache.json")).unwrap();
+    crate::vpngate::memory::remove(&directory.path().join("vpngate/pool-cache.json"));
     let favorites = |store: &CatalogueStore| {
         let mut list = store
             .list(&ListQuery {
@@ -500,9 +500,7 @@ fn prepared_favorite_survives_removal_until_release_and_unused_pins_are_collecte
     store.retain_selections(&[]).unwrap();
     assert!(store.load_selection(&request.selection()).is_err());
     assert_eq!(
-        std::fs::read_dir(directory.path().join("vpngate/objects"))
-            .unwrap()
-            .count(),
+        crate::vpngate::memory::list(&directory.path().join("vpngate/objects")).len(),
         0
     );
 }
@@ -534,16 +532,14 @@ fn operation_references_survive_gc_without_resurrecting_a_released_draft() {
     favorite.set_favorite(&request, 0, &cancel).unwrap();
     drop(favorite);
     assert!(store.load_selection(&selection).is_ok());
-    assert!(!store.node_path("prepared", &selection).exists());
+    assert!(crate::vpngate::memory::len(&store.node_path("prepared", &selection)).is_none());
     let mut remove = request;
     remove.action = NodeAction::RemoveFavorite;
     remove.expected_favorite_hash = selection.config_sha256.clone();
     store.remove_favorite(&remove, &[]).unwrap();
     assert!(store.load_selection(&selection).is_err());
     assert_eq!(
-        std::fs::read_dir(directory.path().join("vpngate/objects"))
-            .unwrap()
-            .count(),
+        crate::vpngate::memory::list(&directory.path().join("vpngate/objects")).len(),
         0
     );
 }
@@ -573,9 +569,7 @@ fn restart_drops_abandoned_preparations_but_keeps_saved_snapshot() {
     assert!(store.load_selection(&selections[0]).is_ok());
     assert!(store.load_selection(&selections[1]).is_err());
     assert_eq!(
-        std::fs::read_dir(directory.path().join("vpngate/preparing"))
-            .unwrap()
-            .count(),
+        crate::vpngate::memory::list(&directory.path().join("vpngate/preparing")).len(),
         0
     );
 }
@@ -1066,4 +1060,44 @@ fn regional_auto_uses_recent_verified_us_and_vn_servers_missing_from_the_latest_
         assert_eq!(selected[0].id, format!("{code}-{count}"));
         assert_eq!(selected[1].id, format!("{code}-1"));
     }
+}
+
+#[test]
+fn node_files_stay_off_disk_and_earlier_caches_are_removed() {
+    let f = Fixture::new();
+    let p = f.pool();
+    let directory = tempfile::tempdir().unwrap();
+    let root = directory.path().join("vpngate");
+    // What an earlier version left behind.
+    let name = format!("{}-{}.json", "a".repeat(64), "b".repeat(64));
+    for category in ["selected", "prepared", "preparing"] {
+        std::fs::create_dir_all(root.join(category)).unwrap();
+    }
+    let old = [
+        root.join("pool-cache.json"),
+        root.join("directory.json"),
+        root.join("selected").join(&name),
+    ];
+    for path in &old {
+        std::fs::write(path, b"{}").unwrap();
+    }
+    let store = CatalogueStore::new(directory.path());
+    store.recover_references(&[]).unwrap();
+    assert!(old.iter().all(|path| !path.exists()));
+
+    store.save_pool(&p, 42, RAW_URL, false).unwrap();
+    let node = &p.nodes[0];
+    let (summary, wire) = node.configuration(&f.configs[node.config_path()]).unwrap();
+    let request = node_request(&summary, NodeAction::Favorite);
+    let cancel = CancellationToken::new();
+    prepare_draft(&store, summary, wire, &cancel).unwrap();
+    store.set_favorite(&request, 0, &cancel).unwrap();
+    store.pin(&request.selection()).unwrap();
+    assert!(store.load_selection(&request.selection()).is_ok());
+
+    let kept: Vec<_> = std::fs::read_dir(&root)
+        .unwrap()
+        .map(|entry| entry.unwrap().file_name())
+        .collect();
+    assert_eq!(kept, ["favorites.json"]);
 }

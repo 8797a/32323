@@ -702,7 +702,11 @@ internal class AndroidEngineMethodHandler(
             return
         }
         val resumeOnly = call.argument<Boolean>("resume_only") ?: false
-        val configuration = call.argument<ByteArray>("configuration")
+        // The Tauri bridge carries JSON, so the file arrives as text there.
+        val configuration =
+            call.argument<Any>("configuration")?.let {
+                it as? ByteArray ?: (it as? String)?.toByteArray(Charsets.UTF_8)
+            }
         if ((method == "importConfig") != (configuration != null) || (method == "importConfig" && resumeOnly)) {
             // Only an import carries a file, and a resume never does.
             configuration?.fill(0)

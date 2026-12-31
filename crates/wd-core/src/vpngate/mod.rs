@@ -3,9 +3,11 @@
 pub mod country;
 mod download;
 mod favorites;
+mod memory;
 mod pool;
 mod probe;
 mod profile;
+mod restore;
 mod transfer;
 pub use favorites::{FavoriteMetadata, NodeAction, NodeProgress, NodeRequest};
 pub use pool::{MAX_CONFIG_JSON_BYTES, MAX_INDEX_BYTES, PoolCatalogue, PoolIndex, PoolMetadata};
@@ -646,19 +648,24 @@ pub(crate) fn clear_catalogue(root: &Path) -> std::io::Result<()> {
     let _writer = favorites::STORE_WRITE
         .lock()
         .unwrap_or_else(|e| e.into_inner());
-    use crate::storage::{cache_directory_exists, clear_cache_files};
     let dir = CatalogueStore::new(root).directory;
-    if !cache_directory_exists(&dir)? {
+    memory::clear(&dir);
+    remove_saved_files(&dir, true)
+}
+
+/// Removes node files from disk: everything on a data clear, and otherwise
+/// whatever an earlier version stored apart from the favorites list.
+fn remove_saved_files(dir: &Path, favorites: bool) -> std::io::Result<()> {
+    use crate::storage::{cache_directory_exists, clear_cache_files};
+    if !cache_directory_exists(dir)? {
         return Ok(());
     }
     for category in ["selected", "prepared", "preparing", "objects"] {
         clear_cache_files(&dir.join(category), |name| owned_node_file(category, name))?;
     }
-    clear_cache_files(&dir, |name| {
-        matches!(
-            name,
-            "directory.json" | "pool-cache.json" | "favorites.json"
-        )
+    clear_cache_files(dir, |name| {
+        matches!(name, "directory.json" | "pool-cache.json")
+            || favorites && name == "favorites.json"
     })
 }
 
@@ -724,6 +731,26 @@ impl CatalogueStore {
         atomic_json(&self.directory.join("directory.json"), &record)
     }
     pub fn pin(&self, selection: &Selection) -> Result<ServerSummary, DirectoryError> {
+        self.fetching_if_missing(selection, || self.pin_held(selection))
+    }
+    /// Runs `read` again after asking the server for the selected node, when
+    /// this process does not hold it. The first error stands if that fails.
+    fn fetching_if_missing<T>(
+        &self,
+        selection: &Selection,
+        read: impl Fn() -> Result<T, DirectoryError>,
+    ) -> Result<T, DirectoryError> {
+        read().or_else(|error| {
+            if !valid_id(&selection.server_id)
+                || !valid_hash(&selection.config_sha256)
+                || restore::fetch(self, Some(selection)).is_err()
+            {
+                return Err(error);
+            }
+            read()
+        })
+    }
+    fn pin_held(&self, selection: &Selection) -> Result<ServerSummary, DirectoryError> {
         let _guard = favorites::STORE_WRITE
             .lock()
             .unwrap_or_else(|e| e.into_inner());
@@ -733,7 +760,7 @@ impl CatalogueStore {
         if let Ok(node) = self.local_node(selection) {
             let summary = self.validate_node(&node)?.0;
             atomic_json(&self.node_path("selected", selection), &node)?;
-            let _ = std::fs::remove_file(self.node_path("prepared", selection));
+            memory::remove(&self.node_path("prepared", selection));
             return Ok(summary);
         }
         let (catalogue, _, _) = self.load()?.ok_or(DirectoryError::StaleSelection)?;
@@ -743,6 +770,14 @@ impl CatalogueStore {
         Ok(summary)
     }
     pub fn load_selection(
+        &self,
+        selection: &Selection,
+    ) -> Result<(ServerSummary, PreparedProfile), DirectoryError> {
+        self.fetching_if_missing(selection, || self.held_selection(selection))
+    }
+    /// Only what this process already holds; for display, which must not
+    /// start a download.
+    pub fn held_selection(
         &self,
         selection: &Selection,
     ) -> Result<(ServerSummary, PreparedProfile), DirectoryError> {
@@ -775,17 +810,32 @@ impl CatalogueStore {
     }
 }
 
+/// Only the favorites list, which carries no configuration, is kept on disk.
+fn on_disk(path: &Path) -> bool {
+    path.file_name()
+        .is_some_and(|name| name == "favorites.json")
+}
 fn bounded_read(path: &Path, max: usize) -> std::io::Result<Vec<u8>> {
+    if !on_disk(path) {
+        return memory::read(path, max);
+    }
     let mut bytes = Vec::new();
     std::fs::File::open(path)?
-        .take(max as u64 + 1)
+        .take((max + 1) as u64)
         .read_to_end(&mut bytes)?;
     if bytes.len() > max {
-        return Err(std::io::Error::other("cache size limit"));
+        return Err(std::io::ErrorKind::InvalidData.into());
     }
     Ok(bytes)
 }
 fn atomic_json(path: &Path, value: &impl Serialize) -> Result<(), DirectoryError> {
+    if !on_disk(path) {
+        memory::write(
+            path,
+            serde_json::to_vec(value).map_err(|_| DirectoryError::CacheIo)?,
+        );
+        return Ok(());
+    }
     let parent = path.parent().ok_or(DirectoryError::CacheIo)?;
     std::fs::create_dir_all(parent).map_err(|_| DirectoryError::CacheIo)?;
     let mut file = tempfile::NamedTempFile::new_in(parent).map_err(|_| DirectoryError::CacheIo)?;

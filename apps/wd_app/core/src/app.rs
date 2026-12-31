@@ -20,6 +20,7 @@ use crate::{
     exit::{self, ExitChoice},
     store::Store,
     usage::{Answer, REPORT_INTERVAL, Traffic, Usage},
+    vault,
 };
 
 /// What the host does for the controller.
@@ -36,6 +37,8 @@ pub trait Ui: Send + Sync {
 /// long enough to miss one report. New connections get none.
 pub const OFFLINE_GRACE: Duration = Duration::from_secs(150);
 const RETRY_RESTORE: Duration = Duration::from_secs(10);
+const REMEMBERED_EMAIL: &str = "remembered_email";
+const REMEMBERED_PASSWORD: &str = "remembered_password";
 
 const QUICK: Duration = Duration::from_secs(5);
 const COMMAND: Duration = Duration::from_secs(30);
@@ -81,9 +84,8 @@ struct State {
     notice: Option<String>,
     saving: bool,
 
-    /// Fixed addresses of the chain library.
-    library: Vec<Value>,
-    library_read: bool,
+    /// The pinned node has been looked up since sign-in.
+    pinned_read: bool,
     /// Countries with tested VPN Gate nodes.
     countries: BTreeMap<String, u32>,
     directory_loading: bool,
@@ -112,6 +114,14 @@ impl State {
             return ConnectionPhase::Disconnecting;
         }
         ConnectionPhase::try_from(self.snapshot.phase).unwrap_or(ConnectionPhase::Disconnected)
+    }
+
+    fn identity_ready(&self) -> bool {
+        let id = self.profile().id;
+        self.profiles
+            .identity_statuses
+            .iter()
+            .any(|s| s.profile_id == id && s.state == v1::ProfileIdentityState::Ready as i32)
     }
 
     fn connected(&self) -> bool {
@@ -376,8 +386,11 @@ impl App {
             }
         } else {
             self.poll().await;
+            // Before anything can connect through it.
+            self.retire_fixed_address().await;
+            self.retire_fixed_exit().await;
             self.set_up().await;
-            self.read_library().await;
+            self.read_pinned().await;
             self.auto_connect().await;
         }
         self.changed();
@@ -482,6 +495,9 @@ impl App {
             Some("no_plan") => self.text("没有可用套餐或套餐已到期", "No active plan"),
             Some("total_exhausted") => self.text("套餐流量已用完", "The plan has no data left"),
             Some("daily_exhausted") => self.text("今日流量已用完", "Today's data is used up"),
+            Some("update_required") => {
+                self.text("请先更新到最新版本", "Update to the latest version first")
+            }
             _ => self.text("当前账号无法连接", "This account cannot connect"),
         }
     }
@@ -503,12 +519,22 @@ impl App {
         if !plan.allowed {
             return Some(self.refusal(plan.reason.as_deref()));
         }
-        (!answered).then(|| {
-            self.text(
-                "无法连接账号服务器，暂时不能连接",
-                "Cannot reach the account server, so the connection cannot start",
-            )
-        })
+        (!answered).then(|| self.text("无法连接", "Unable to connect"))
+    }
+
+    /// Choosing a country asks the website first. While connected, the
+    /// reconnect that follows the choice already does.
+    async fn may_choose(&self) -> bool {
+        if self.state().connected() {
+            return true;
+        }
+        match self.check_before_connect().await {
+            Some(refusal) => {
+                self.toast(refusal);
+                false
+            }
+            None => true,
+        }
     }
 
     pub async fn usage_tick(&self) {
@@ -565,12 +591,7 @@ impl App {
                 let age = SystemTime::now()
                     .duration_since(a.checked_at)
                     .unwrap_or_else(|e| e.duration());
-                (age > OFFLINE_GRACE).then(|| {
-                    self.text(
-                        "长时间无法连接账号服务器，请检查网络后重试",
-                        "The account server has been unreachable for too long",
-                    )
-                })
+                (age > OFFLINE_GRACE).then(|| self.text("无法连接", "Unable to connect"))
             }
         };
         if let Some(reason) = reason {
@@ -635,7 +656,10 @@ impl App {
             state.intent
         };
         self.changed();
-        let refusal = self.check_before_connect().await;
+        let refusal = match self.renew_identity().await {
+            Some(refusal) => Some(refusal),
+            None => self.check_before_connect().await,
+        };
         let request = {
             let mut state = self.state();
             if state.intent != intent {
@@ -799,8 +823,25 @@ impl App {
         self.connect(false).await;
     }
 
+    /// Why the server could not hand out a WARP account.
+    fn server_identity_text(&self, error: &AccountError) -> String {
+        let text = match error.0.as_str() {
+            "network" => self.text("无法连接", "Unable to connect"),
+            "warp_limit" => self.text(
+                "今天开通次数已达上限",
+                "No more accounts can be opened today",
+            ),
+            _ => self.text(
+                "暂时无法开通，请稍后重试",
+                "Setup is unavailable. Try again later",
+            ),
+        };
+        text.to_string()
+    }
+
     fn failure_text(&self, code: &str, message: &str) -> String {
         match code {
+            "SERVER_IDENTITY" => message.to_owned(),
             "DISCONNECT_CLEANUP_FAILED" | "DISCONNECT_CLEANUP_UNCONFIRMED" => self.text(
                 "断开后的清理没有完成，请再点一次断开",
                 "Cleanup after disconnecting did not finish. Disconnect again",
@@ -829,7 +870,9 @@ impl App {
         };
         let profile_id = {
             let state = self.state();
-            if state.onboarded
+            // The account is not saved on this computer, so having set up
+            // before does not mean the engine still holds it.
+            if state.onboarded && state.identity_ready()
                 || state.user.is_none()
                 || state.setup_error.is_some()
                 || !self.store.bool("onboarding_terms_accepted")
@@ -854,6 +897,17 @@ impl App {
         }
     }
 
+    /// Fetches the account again when the engine no longer holds it. Returns
+    /// why it could not.
+    async fn renew_identity(&self) -> Option<String> {
+        if let Err(error) = self.read_profiles().await {
+            return Some(self.failure_text(&error.code, &error.message));
+        }
+        self.state().setup_error = None;
+        self.set_up().await;
+        self.state().setup_error.take()
+    }
+
     async fn identity(
         &self,
         request: Request,
@@ -868,10 +922,7 @@ impl App {
     /// True once the identity is ready, false while the engine still works.
     async fn register(&self, profile_id: &str) -> Result<bool, EngineError> {
         use v1::InitialIdentityPhase as Phase;
-        let ready = self.state().profiles.identity_statuses.iter().any(|s| {
-            s.profile_id == profile_id && s.state == v1::ProfileIdentityState::Ready as i32
-        });
-        if ready {
+        if self.state().identity_ready() {
             return Ok(true);
         }
         let known = self
@@ -883,14 +934,20 @@ impl App {
                 COMMAND,
             )
             .await?;
-        let request = |operation_id: String, resume_only| {
+        let request = |operation_id: String, resume_only, account: Option<Vec<u8>>| {
+            let method = if account.is_some() {
+                v1::IdentityProvisioningMethod::ImportSecret
+            } else {
+                v1::IdentityProvisioningMethod::Register
+            };
             Request::InitialIdentity(v1::InitialIdentityRequest {
                 operation_id,
                 profile_id: profile_id.to_owned(),
                 provisioning: Some(v1::IdentityProvisioning {
-                    method: v1::IdentityProvisioningMethod::Register as i32,
+                    method: method as i32,
                     terms_accepted: true,
                     locale: self.system_locale.clone(),
+                    warp_secret: account.unwrap_or_default(),
                     ..Default::default()
                 }),
                 resume_only,
@@ -904,7 +961,10 @@ impl App {
                 if !known.operation_id.is_empty() =>
             {
                 let resumed = self
-                    .identity(request(known.operation_id.clone(), true), REGISTRATION)
+                    .identity(
+                        request(known.operation_id.clone(), true, None),
+                        REGISTRATION,
+                    )
                     .await?;
                 if resumed.phase == Phase::Completed as i32 {
                     return Ok(true);
@@ -918,9 +978,13 @@ impl App {
             }
             _ => {}
         }
+        // The server registers the WARP account and the engine only imports it.
+        let account = self.relay.warp_config().await.map_err(|error| {
+            EngineError::new("SERVER_IDENTITY", self.server_identity_text(&error))
+        })?;
         let done = self
             .identity(
-                request(uuid::Uuid::new_v4().to_string(), false),
+                request(uuid::Uuid::new_v4().to_string(), false, Some(account)),
                 REGISTRATION,
             )
             .await?;
@@ -1063,45 +1127,56 @@ impl App {
         }
     }
 
-    // ---- Exit library and directory ----------------------------------------
-
-    async fn chain(&self, request: v1::ChainProfileRequest) -> Result<Value, EngineError> {
-        match self
-            .ask(Request::ChainProfile(Box::new(request)), COMMAND)
-            .await?
+    /// Adding your own socks5 or http exit was removed. Anyone still using one
+    /// is moved to the default exit, and told so.
+    async fn retire_fixed_address(&self) {
+        let wanted = {
+            let state = self.state();
+            state.observed && !state.locked() && exit::uses_fixed_address(&state.profile())
+        };
+        if wanted
+            && self.apply(ExitChoice::Default).await
+            && !exit::uses_fixed_address(&self.state().profile())
         {
-            Some(Response::ChainProfiles(reply)) => {
-                serde_json::from_str(&reply.metadata_json).map_err(|_| unexpected())
-            }
-            _ => Err(unexpected()),
+            self.toast(self.text(
+                "固定地址功能已移除，出口已改为自动优化",
+                "Custom addresses were removed. The exit is now automatic",
+            ));
         }
     }
 
-    /// The fixed addresses are named on the home page, so they are read as soon
-    /// as the account is set up.
-    async fn read_library(&self) {
+    /// The website switched the fixed exit off. Anyone using one is moved to
+    /// the default exit, and told so.
+    async fn retire_fixed_exit(&self) {
+        let wanted = {
+            let state = self.state();
+            !self.relay.fixed_exit()
+                && state.observed
+                && !state.locked()
+                && exit::gate_enabled(&state.profile())
+        };
+        if wanted
+            && self.apply(ExitChoice::Default).await
+            && !exit::gate_enabled(&self.state().profile())
+        {
+            self.toast(self.text(
+                "固定出口已停用，出口已改为自动优化",
+                "Fixed exits are turned off. The exit is now automatic",
+            ));
+        }
+    }
+
+    // ---- Exit directory -----------------------------------------------------
+
+    async fn read_pinned(&self) {
         {
             let state = self.state();
-            if state.library_read || !state.onboarded || state.user.is_none() {
+            if state.pinned_read || !state.onboarded || state.user.is_none() {
                 return;
             }
         }
-        self.state().library_read = true;
-        self.reload_library().await;
+        self.state().pinned_read = true;
         self.find_pinned().await;
-    }
-
-    async fn reload_library(&self) {
-        let request = v1::ChainProfileRequest {
-            action: "list".into(),
-            ..Default::default()
-        };
-        // Unavailable: the saved exit keeps working.
-        if let Ok(result) = self.chain(request).await
-            && result["error"].is_null()
-        {
-            self.state().library = result["profiles"].as_array().cloned().unwrap_or_default();
-        }
     }
 
     async fn list_gate(
@@ -1352,107 +1427,6 @@ impl App {
         self.changed();
     }
 
-    /// Saves a socks5:// or http:// address into the chain library, where the
-    /// engine keeps its password.
-    async fn add_address(&self, text: &str) {
-        let parsed = reqwest::Url::parse(text.trim()).ok().and_then(|url| {
-            let source = match url.scheme() {
-                "socks5" => "socks5_proxy",
-                "http" => "http_proxy",
-                _ => return None,
-            };
-            let host = url.host_str()?.trim_matches(['[', ']']).to_owned();
-            let port = url.port_or_known_default()?;
-            Some((url, source, host, port))
-        });
-        let Some((url, source, host, port)) = parsed else {
-            return self.toast(self.text(
-                "格式应为 socks5://用户名:密码@主机:端口",
-                "Use the format socks5://user:password@host:port",
-            ));
-        };
-        let username = percent_decode(url.username());
-        let password = percent_decode(url.password().unwrap_or_default());
-        let anonymous = username.is_empty() && password.is_empty();
-        let encrypted = self.state().capabilities.chain_proxy_encrypted_dns;
-        let request = v1::ChainProfileRequest {
-            action: "import".into(),
-            source: source.into(),
-            name: host.clone(),
-            proxy: Some(v1::ProxyExitConfiguration {
-                host,
-                port: port.into(),
-                auth_mode: if anonymous {
-                    "none"
-                } else {
-                    "username_password"
-                }
-                .into(),
-                dns_transport: if encrypted { "auto" } else { "tcp" }.into(),
-                dns_servers: Vec::new(),
-            }),
-            username,
-            password,
-            ..Default::default()
-        };
-        if self.chain_change(request).await {
-            self.ui.post(json!({"type": "ip-added"}));
-        }
-        self.reload_library().await;
-    }
-
-    async fn chain_change(&self, request: v1::ChainProfileRequest) -> bool {
-        let message = match self.chain(request).await {
-            Ok(result) if result["error"].is_null() => return true,
-            Ok(result) => {
-                let error = &result["error"];
-                error["message"]
-                    .as_str()
-                    .or_else(|| error["code"].as_str())
-                    .unwrap_or_default()
-                    .to_owned()
-            }
-            Err(error) => error.message,
-        };
-        self.toast(self.failure_text("CHAIN_PROFILE", &message));
-        false
-    }
-
-    async fn delete_address(&self, id: &str) {
-        let (entry, saved, running) = {
-            let state = self.state();
-            let entry = state.library.iter().find(|p| p["id"] == id).cloned();
-            let saved = state
-                .profile()
-                .chain_exit
-                .is_some_and(|c| c.profile_id == id);
-            let running = state.chain_status()["current_profile"]["id"] == id;
-            (entry, saved, running)
-        };
-        let Some(entry) = entry else { return };
-        // Deleting the exit in use first returns to the default exit.
-        if running || (saved && !self.apply(ExitChoice::Default).await) {
-            return self.toast(self.text(
-                "这个出口正在使用，请先断开",
-                "This exit is in use. Disconnect first",
-            ));
-        }
-        let text = |key: &str| entry[key].as_str().unwrap_or_default().to_owned();
-        let revision = match text("edit_revision") {
-            revision if revision.is_empty() => text("revision"),
-            revision => revision,
-        };
-        self.chain_change(v1::ChainProfileRequest {
-            action: "remove".into(),
-            profile_id: id.to_owned(),
-            revision,
-            name: text("name"),
-            ..Default::default()
-        })
-        .await;
-        self.reload_library().await;
-    }
-
     // ---- The page ----------------------------------------------------------
 
     pub async fn handle(self: &Arc<Self>, message: Value) {
@@ -1478,8 +1452,18 @@ impl App {
                 self.set_up().await;
             }
             "login" => {
-                self.sign_in(&text("email"), &text("password"), message["agreed"] == true)
-                    .await;
+                self.sign_in(
+                    &text("email"),
+                    &text("password"),
+                    message["agreed"] == true,
+                    message["remember"] == true,
+                )
+                .await;
+            }
+            "get-update" => {
+                if let Some(release) = self.relay.release().filter(|r| !r.url.is_empty()) {
+                    self.ui.open_url(&release.url);
+                }
             }
             "logout" => self.sign_out().await,
             "refresh" => {
@@ -1490,7 +1474,7 @@ impl App {
                 self.toast(if ok {
                     self.text("已是最新", "Up to date")
                 } else {
-                    self.text("无法连接账号服务器", "Cannot reach the account server")
+                    self.text("无法连接", "Unable to connect")
                 });
             }
             "power" => self.power().await,
@@ -1524,8 +1508,6 @@ impl App {
                 self.store.set("locale", locale);
             }
             "exit-page" => {
-                self.reload_library().await;
-                self.changed();
                 self.read_directory(false).await;
             }
             "refresh-list" => {
@@ -1550,11 +1532,16 @@ impl App {
                 } else {
                     ExitChoice::Region(code)
                 };
-                self.apply(choice).await;
+                if self.may_choose().await {
+                    self.apply(choice).await;
+                }
             }
             "gate" => {
                 let (code, ip) = (text("country"), text("node"));
-                if ip.is_empty() {
+                if !self.may_choose().await || !self.relay.fixed_exit() {
+                    // A refusal is on screen, or the page is out of date;
+                    // nothing is saved.
+                } else if ip.is_empty() {
                     let gate = v1::VpnGateSettings {
                         enabled: true,
                         country_code: code.to_ascii_uppercase(),
@@ -1573,20 +1560,6 @@ impl App {
                     }
                 }
             }
-            "fixed" => {
-                let id = text("id");
-                let entry = self.state().library.iter().find(|p| p["id"] == id).cloned();
-                if let Some(entry) = entry {
-                    let choice = ExitChoice::Fixed {
-                        id,
-                        source: source_of(&entry),
-                        revision: entry["revision"].as_str().unwrap_or_default().to_owned(),
-                    };
-                    self.apply(choice).await;
-                }
-            }
-            "add-ip" => self.add_address(&text("url")).await,
-            "delete-ip" => self.delete_address(&text("id")).await,
             "open" => self.ui.open_url(if message["doc"] == "privacy" {
                 "https://www.cloudflare.com/application/privacypolicy/"
             } else {
@@ -1597,8 +1570,40 @@ impl App {
         self.changed();
     }
 
-    async fn sign_in(&self, email: &str, password: &str, agreed: bool) {
+    /// The sign-in the user asked to have remembered.
+    fn remembered(&self) -> Option<(String, String)> {
+        let email = self.store.string(REMEMBERED_EMAIL)?;
+        let stored = self.store.string(REMEMBERED_PASSWORD)?;
+        let password = vault::open(self.store.dir(), &stored)?;
+        // Rewrite one an earlier build saved unencrypted.
+        if !vault::is_sealed(&stored)
+            && let Some(sealed) = vault::seal(self.store.dir(), &password)
+        {
+            self.store.set(REMEMBERED_PASSWORD, sealed);
+        }
+        Some((email, password))
+    }
+
+    fn remember(&self, login: Option<(&str, &str)>) {
+        match login.and_then(|(email, password)| Some((email, vault::seal(self.store.dir(), password)?))) {
+            Some((email, sealed)) => {
+                self.store.set(REMEMBERED_EMAIL, email);
+                self.store.set(REMEMBERED_PASSWORD, sealed);
+            }
+            None => {
+                self.store.remove(REMEMBERED_EMAIL);
+                self.store.remove(REMEMBERED_PASSWORD);
+            }
+        }
+    }
+
+    async fn sign_in(&self, email: &str, password: &str, agreed: bool, remember: bool) {
         let email = email.trim();
+        // An empty field stands for the saved password, which the page never sees.
+        let saved = self
+            .remembered()
+            .filter(|(owner, _)| password.is_empty() && owner == email);
+        let password = saved.as_ref().map_or(password, |(_, kept)| kept.as_str());
         if email.is_empty() || password.is_empty() {
             return self.toast(self.text("请输入邮箱和密码", "Enter your email and password"));
         }
@@ -1619,6 +1624,12 @@ impl App {
         }
         self.changed();
         let answer = self.relay.sign_in(email, password).await;
+        match &answer {
+            Ok(_) => self.remember(remember.then_some((email, password))),
+            // The password was changed on the website.
+            Err(error) if saved.is_some() && error.0 == "bad_credentials" => self.remember(None),
+            Err(_) => {}
+        }
         let failure = {
             let mut state = self.state();
             state.login_busy = false;
@@ -1626,7 +1637,7 @@ impl App {
                 Ok(account) => {
                     state.user = Some(account);
                     state.unreachable = false;
-                    state.library_read = false;
+                    state.pinned_read = false;
                     state.last_asked = Some(Instant::now());
                     None
                 }
@@ -1645,7 +1656,7 @@ impl App {
                     "尝试次数过多，请稍后再试",
                     "Too many attempts. Try again later",
                 ),
-                "network" => self.text("无法连接账号服务器", "Cannot reach the account server"),
+                "network" => self.text("无法连接", "Unable to connect"),
                 _ => self.text("登录失败，请重试", "Sign-in failed. Try again"),
             });
         }
@@ -1667,8 +1678,7 @@ impl App {
         let mut state = self.state();
         state.user = None;
         state.unreachable = false;
-        state.library.clear();
-        state.library_read = false;
+        state.pinned_read = false;
         state.notice = None;
     }
 
@@ -1693,6 +1703,18 @@ impl App {
             "user": state.user.as_ref().map(|a| &a.email),
             "loginBusy": state.login_busy,
             "unreachable": state.unreachable,
+            "version": env!("CARGO_PKG_VERSION"),
+            "update": self.relay.release().map(|release| json!({
+                "version": release.version,
+                "download": !release.url.is_empty(),
+                "force": release.force,
+            })),
+            "savedEmail": state
+                .user
+                .is_none()
+                .then(|| self.remembered())
+                .flatten()
+                .map(|(email, _)| email),
         });
         let (true, Some(user)) = (boot == "done", &state.user) else {
             return message;
@@ -1791,11 +1813,6 @@ impl App {
         let chain_in_use = !region_in_use && exit::chain_enabled(&profile);
         let gate = profile.vpn_gate.clone().unwrap_or_default();
         let gate_in_use = chain_in_use && gate.enabled;
-        let fixed = profile
-            .chain_exit
-            .as_ref()
-            .filter(|_| chain_in_use && !gate_in_use)
-            .map_or("", |c| c.profile_id.as_str());
         let pinned = state.pinned.as_ref();
         let gate_json = gate_in_use.then(|| {
             let country = if gate.server_id.is_empty() {
@@ -1810,21 +1827,6 @@ impl App {
             };
             json!({"country": country.to_ascii_lowercase(), "node": node})
         });
-        let meta: serde_json::Map<String, Value> = state
-            .library
-            .iter()
-            .map(|p| {
-                (
-                    p["id"].as_str().unwrap_or_default().to_owned(),
-                    json!({
-                        "name": p["name"],
-                        "host": p["endpoint"]["host"],
-                        "port": p["endpoint"]["port"].to_string(),
-                        "source": source_label(&source_of(p)),
-                    }),
-                )
-            })
-            .collect();
         let gate_nodes: serde_json::Map<String, Value> = state
             .nodes
             .iter()
@@ -1874,10 +1876,8 @@ impl App {
             "httpPort": port(frontends.http, &proxy.http_listeners),
             "socksPort": port(frontends.socks5, &proxy.socks5_listeners),
             "region": exit::smart_country(&profile),
-            "ip": fixed,
             "gate": gate_json,
-            "ips": state.library.iter().map(|p| p["id"].clone()).collect::<Vec<_>>(),
-            "meta": meta,
+            "fixedExit": self.relay.fixed_exit(),
             // The page names countries itself.
             "names": {},
             "directory": {
@@ -1899,45 +1899,6 @@ impl App {
     pub fn device_name(&self) -> &str {
         &self.device_name
     }
-}
-
-fn source_of(entry: &Value) -> String {
-    match entry["source"].as_str() {
-        Some(source) => source.to_owned(),
-        None if entry["protocol"] == "wireguard" => "wireguard_custom".to_owned(),
-        None => "openvpn_custom".to_owned(),
-    }
-}
-
-fn source_label(source: &str) -> &'static str {
-    match source {
-        "openvpn_custom" => "OpenVPN",
-        "wireguard_custom" => "WireGuard",
-        "warp_wireguard" => "WD via WireGuard",
-        "http_proxy" => "HTTP",
-        "socks5_proxy" => "SOCKS5",
-        "proton_vpn" => "Proton VPN",
-        _ => "",
-    }
-}
-
-fn percent_decode(text: &str) -> String {
-    let bytes = text.as_bytes();
-    let mut output = Vec::with_capacity(bytes.len());
-    let mut index = 0;
-    while index < bytes.len() {
-        let hex = |at: usize| bytes.get(at).and_then(|b| (*b as char).to_digit(16));
-        if bytes[index] == b'%'
-            && let (Some(high), Some(low)) = (hex(index + 1), hex(index + 2))
-        {
-            output.push((high * 16 + low) as u8);
-            index += 3;
-        } else {
-            output.push(bytes[index]);
-            index += 1;
-        }
-    }
-    String::from_utf8_lossy(&output).into_owned()
 }
 
 /// Whether an RFC 3339 UTC time is within the last day.
@@ -1975,10 +1936,5 @@ mod tests {
         assert!(recent("2026-12-31T12:00:00Z", now));
         assert!(!recent("2026-12-30T12:00:00Z", now));
         assert!(!recent("", now));
-    }
-
-    #[test]
-    fn proxy_passwords_are_decoded() {
-        assert_eq!(percent_decode("p%40ss%3Aw%"), "p@ss:w%");
     }
 }

@@ -146,6 +146,7 @@ fn create_window(app: &AppHandle, visible: bool) -> tauri::Result<()> {
         .center()
         .decorations(false)
         .visible(visible)
+        .devtools(false)
         // Only the bundled page is ever shown.
         .on_navigation(|url| url.scheme() == "tauri" || url.host_str() == Some("tauri.localhost"));
     if let Some(directory) = system::web_data_directory() {
@@ -237,6 +238,14 @@ fn start(app: &AppHandle) -> Result<(), Box<dyn std::error::Error>> {
 }
 
 pub fn run() {
+    // WebView2 reads extra switches from this variable, among them one that
+    // opens a remote debugging port.
+    #[cfg(windows)]
+    // SAFETY: nothing else runs yet, so no thread can be reading the
+    // environment.
+    unsafe {
+        std::env::remove_var("WEBVIEW2_ADDITIONAL_BROWSER_ARGUMENTS");
+    }
     let application = tauri::Builder::default()
         // Must be first: a second start only shows the running window.
         .plugin(tauri_plugin_single_instance::init(|app, args, _| {

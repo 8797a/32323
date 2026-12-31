@@ -153,6 +153,8 @@ class EnginePlugin(
 
     override fun load(webView: WebView) {
         activity.runOnUiThread {
+            // 调试包默认允许电脑连上来调试网页，这里关掉
+            WebView.setWebContentsDebuggingEnabled(false)
             keepClearOfSystemBars()
             ensureComponents()
             requestNotificationPermission()

@@ -350,7 +350,10 @@ impl CatalogueStore {
         reference: &Path,
         cancel: &CancellationToken,
     ) -> Result<Option<ServerSummary>, DirectoryError> {
-        if let Ok(node) = self.local_node(selection) {
+        // A favorite from an earlier run names a node without its configuration.
+        if let Ok(node) = self.local_node(selection)
+            && memory::len(&self.object_path(&selection.config_sha256)).is_some()
+        {
             let (summary, _) = self.validate_node(&node)?;
             // Hold this operation's own reference before another local action
             // can release the source favorite or draft.
@@ -433,11 +436,8 @@ impl CatalogueStore {
         for favorite in favorites.entries.values() {
             let hash = &favorite.node.wire.openvpn_config_sha256;
             if hashes.insert(hash) {
-                total = total.saturating_add(
-                    std::fs::metadata(self.object_path(hash))
-                        .map_err(|_| DirectoryError::CacheIo)?
-                        .len(),
-                );
+                // Favorites from an earlier run have no configuration here yet.
+                total = total.saturating_add(memory::len(&self.object_path(hash)).unwrap_or(0));
                 if total > MAX_FAVORITE_BYTES {
                     return Err(DirectoryError::FavoriteLimit);
                 }
@@ -493,29 +493,24 @@ impl CatalogueStore {
         hashes.extend(retained.iter().map(|s| s.config_sha256.clone()));
         // Pins are independent durable references, including legacy selections.
         for category in ["selected", "prepared", "preparing"] {
-            let directory = self.directory.join(category);
-            if let Ok(entries) = std::fs::read_dir(directory) {
-                for entry in entries {
-                    let entry = entry.map_err(|_| DirectoryError::CacheIo)?;
-                    if let Ok(bytes) = bounded_read(&entry.path(), MAX_CONFIG_JSON_BYTES)
-                        && let Ok(node) = serde_json::from_slice::<StoredNode>(&bytes)
-                        && node.summary().is_ok()
-                    {
-                        hashes.insert(node.wire.openvpn_config_sha256);
-                    }
+            for path in memory::list(&self.directory.join(category)) {
+                if let Ok(bytes) = bounded_read(&path, MAX_CONFIG_JSON_BYTES)
+                    && let Ok(node) = serde_json::from_slice::<StoredNode>(&bytes)
+                    && node.summary().is_ok()
+                {
+                    hashes.insert(node.wire.openvpn_config_sha256);
                 }
             }
         }
-        if let Ok(entries) = std::fs::read_dir(self.directory.join("objects")) {
-            for entry in entries {
-                let entry = entry.map_err(|_| DirectoryError::CacheIo)?;
-                let name = entry.file_name();
-                if let Some(hash) = name.to_str().and_then(|n| n.strip_suffix(".json"))
-                    && valid_hash(hash)
-                    && !hashes.contains(hash)
-                {
-                    std::fs::remove_file(entry.path()).map_err(|_| DirectoryError::CacheIo)?;
-                }
+        for path in memory::list(&self.directory.join("objects")) {
+            if let Some(hash) = path
+                .file_name()
+                .and_then(|name| name.to_str())
+                .and_then(|n| n.strip_suffix(".json"))
+                && valid_hash(hash)
+                && !hashes.contains(hash)
+            {
+                memory::remove(&path);
             }
         }
         Ok(())
@@ -527,7 +522,7 @@ impl CatalogueStore {
     }
     fn release_reference(&self, reference: &Path) {
         let _guard = STORE_WRITE.lock().unwrap_or_else(|e| e.into_inner());
-        let _ = std::fs::remove_file(reference);
+        memory::remove(reference);
         if let Ok(favorites) = self.favorites() {
             let _ = self.collect_objects(&favorites, &[]);
         }
@@ -536,34 +531,15 @@ impl CatalogueStore {
     /// Failure only defers garbage collection; it never rolls back saved settings.
     pub fn retain_selections(&self, retained: &[Selection]) -> Result<(), DirectoryError> {
         let _guard = STORE_WRITE.lock().unwrap_or_else(|e| e.into_inner());
-        if !crate::storage::cache_directory_exists(&self.directory)
-            .map_err(|_| DirectoryError::CacheIo)?
-        {
-            return Ok(());
-        }
-        for category in ["selected", "prepared", "preparing", "objects"] {
-            crate::storage::cache_directory_exists(&self.directory.join(category))
-                .map_err(|_| DirectoryError::CacheIo)?;
-        }
         let favorites = self.favorites()?;
-        if let Ok(entries) = std::fs::read_dir(self.directory.join("selected")) {
-            for entry in entries {
-                let entry = entry.map_err(|_| DirectoryError::CacheIo)?;
-                if !entry
-                    .file_name()
-                    .to_str()
-                    .is_some_and(|name| super::owned_node_file("selected", name))
-                {
-                    continue;
-                }
-                let bytes = bounded_read(&entry.path(), MAX_CONFIG_JSON_BYTES)
-                    .map_err(|_| DirectoryError::CacheIo)?;
-                let node: StoredNode =
-                    serde_json::from_slice(&bytes).map_err(|_| DirectoryError::InvalidDirectory)?;
-                node.summary()?;
-                if !retained.iter().any(|selection| node.matches(selection)) {
-                    std::fs::remove_file(entry.path()).map_err(|_| DirectoryError::CacheIo)?;
-                }
+        for path in memory::list(&self.directory.join("selected")) {
+            let bytes =
+                bounded_read(&path, MAX_CONFIG_JSON_BYTES).map_err(|_| DirectoryError::CacheIo)?;
+            let node: StoredNode =
+                serde_json::from_slice(&bytes).map_err(|_| DirectoryError::InvalidDirectory)?;
+            node.summary()?;
+            if !retained.iter().any(|selection| node.matches(selection)) {
+                memory::remove(&path);
             }
         }
         self.collect_objects(&favorites, retained)
@@ -572,35 +548,11 @@ impl CatalogueStore {
     pub fn recover_references(&self, retained: &[Selection]) -> Result<(), DirectoryError> {
         {
             let _guard = STORE_WRITE.lock().unwrap_or_else(|e| e.into_inner());
-            if !crate::storage::cache_directory_exists(&self.directory)
-                .map_err(|_| DirectoryError::CacheIo)?
-            {
-                return Ok(());
-            }
+            super::remove_saved_files(&self.directory, false)
+                .map_err(|_| DirectoryError::CacheIo)?;
             for category in ["prepared", "preparing"] {
-                if !crate::storage::cache_directory_exists(&self.directory.join(category))
-                    .map_err(|_| DirectoryError::CacheIo)?
-                {
-                    continue;
-                }
-                let Ok(entries) = std::fs::read_dir(self.directory.join(category)) else {
-                    continue;
-                };
-                for entry in entries {
-                    let entry = entry.map_err(|_| DirectoryError::CacheIo)?;
-                    if !entry
-                        .file_name()
-                        .to_str()
-                        .is_some_and(|name| super::owned_node_file(category, name))
-                    {
-                        continue;
-                    }
-                    let bytes = bounded_read(&entry.path(), MAX_CONFIG_JSON_BYTES)
-                        .map_err(|_| DirectoryError::CacheIo)?;
-                    let node: StoredNode = serde_json::from_slice(&bytes)
-                        .map_err(|_| DirectoryError::InvalidDirectory)?;
-                    node.summary()?;
-                    std::fs::remove_file(entry.path()).map_err(|_| DirectoryError::CacheIo)?;
+                for path in memory::list(&self.directory.join(category)) {
+                    memory::remove(&path);
                 }
             }
         }

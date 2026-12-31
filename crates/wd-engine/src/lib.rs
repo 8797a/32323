@@ -101,6 +101,7 @@ mod windows_agent;
 mod congestion;
 mod data_plane;
 mod disconnect_cleanup;
+mod ephemeral_vault;
 
 #[cfg(target_os = "macos")]
 pub mod macos_agent;
@@ -594,6 +595,24 @@ fn runtime_path_changed(snapshot: &ConnectionSnapshot, path: RuntimePath) -> boo
         || snapshot.ipv6_available != path.ipv6_available
 }
 
+/// A new process holds no account yet, so the records saying one was set up
+/// would otherwise demand a repair instead of accepting the server's account.
+fn forget_identity_records(store: &ConfigStore) -> Result<(), ControlServiceError> {
+    if !store.path().exists() {
+        return Ok(());
+    }
+    let mut config = store.load_or_default()?;
+    let bound = config.identity_bindings.len();
+    config
+        .identity_bindings
+        .retain(|_, provider| *provider != IdentityProvider::Consumer);
+    if config.identity_bindings.len() != bound || config.initial_identity_operation.is_some() {
+        config.initial_identity_operation = None;
+        store.save(&config)?;
+    }
+    Ok(())
+}
+
 impl ControlService {
     pub fn open(store: ConfigStore) -> Result<Self, ControlServiceError> {
         let store = Self::desktop_store(store)?;
@@ -602,7 +621,11 @@ impl ControlService {
         } else {
             store
         };
-        Self::open_with_vault(store, platform_vault())
+        forget_identity_records(&store)?;
+        Self::open_with_vault(
+            store,
+            Arc::new(ephemeral_vault::EphemeralIdentityVault::new(platform_vault())),
+        )
     }
 
     pub fn desktop_store(store: ConfigStore) -> Result<ConfigStore, ControlServiceError> {

@@ -63,7 +63,7 @@ internal class InitialIdentityCoordinator(
             if (catalog.optString("active_profile_id") != request.profileId) {
                 throw Failure("INITIAL_IDENTITY_PROFILE_CHANGED")
             }
-            val journal = catalog.optJSONObject("initial_identity_operation")
+            var journal = catalog.optJSONObject("initial_identity_operation")
             var committed = false
             val commit: (JSONObject) -> Unit = { completion ->
                 val finish = request.json("finish_initial_identity").put("phase", "completed")
@@ -129,6 +129,21 @@ internal class InitialIdentityCoordinator(
                     val _ = command(finish)
                 }
                 return result(request.operationId, request.profileId, "completed", reused = true)
+            }
+            // The account lives in memory, so a finished record can outlive it.
+            val stale = journal
+            if (stale != null &&
+                stale.optString("phase") != "pending" &&
+                stale.optString("profile_id") == request.profileId &&
+                !hasMaterial(request.profileId)
+            ) {
+                catalog =
+                    command(
+                        JSONObject()
+                            .put("command", "forget_identity_records")
+                            .put("profile_id", request.profileId),
+                    )
+                journal = catalog.optJSONObject("initial_identity_operation")
             }
             if (request.resumeOnly) return state(catalog, request.profileId, false)
             if (hasMaterial(request.profileId)) {

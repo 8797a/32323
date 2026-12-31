@@ -2,7 +2,10 @@
 //! and never learns the website's address.
 
 use std::{
-    sync::Arc,
+    sync::{
+        Arc, Mutex, PoisonError,
+        atomic::{AtomicBool, Ordering},
+    },
     time::{Duration, SystemTime},
 };
 
@@ -10,7 +13,7 @@ use serde_json::{Value, json};
 
 use crate::{store::Store, vault};
 
-pub const DEFAULT_RELAY: &str = "http://127.0.0.1:8082/index.php";
+pub const DEFAULT_RELAY: &str = "https://app-c6697ab671e93d61.up.railway.app/zz/index.php";
 
 const TOKEN: &str = "account_token";
 const DEVICE: &str = "account_device_id";
@@ -147,11 +150,54 @@ impl Account {
     }
 }
 
+/// A client release newer than this one, as the website announces it.
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct Release {
+    pub version: String,
+    /// Empty when the website gave no web address to get it from.
+    pub url: String,
+    /// Older clients may not be used at all.
+    pub force: bool,
+}
+
+impl Release {
+    fn from_json(value: &Value) -> Option<Self> {
+        let version = value["latest"].as_str()?;
+        if !newer(version, env!("CARGO_PKG_VERSION")) {
+            return None;
+        }
+        let url = value["url"]
+            .as_str()
+            .filter(|url| url.starts_with("https://") || url.starts_with("http://"))
+            .unwrap_or_default();
+        Some(Self {
+            version: version.to_owned(),
+            url: url.to_owned(),
+            force: value["force"].as_bool().unwrap_or(false),
+        })
+    }
+}
+
+/// Compares dotted version numbers part by part. Anything else is never newer.
+fn newer(candidate: &str, current: &str) -> bool {
+    fn parts(version: &str) -> Option<[u64; 4]> {
+        let mut out = [0; 4];
+        for (index, part) in version.split('.').enumerate() {
+            *out.get_mut(index)? = part.parse().ok()?;
+        }
+        Some(out)
+    }
+    matches!((parts(candidate), parts(current)), (Some(a), Some(b)) if a > b)
+}
+
 pub struct Relay {
     url: reqwest::Url,
     http: reqwest::Client,
     store: Arc<Store>,
     device_name: String,
+    release: Mutex<Option<Release>>,
+    /// The website can switch the fixed exit off for every client.
+    fixed_exit: AtomicBool,
 }
 
 impl Relay {
@@ -169,7 +215,22 @@ impl Relay {
             http: builder.build().map_err(|error| error.to_string())?,
             store,
             device_name,
+            release: Mutex::default(),
+            fixed_exit: AtomicBool::new(true),
         })
+    }
+
+    /// Set by the latest answer that mentioned releases.
+    pub fn release(&self) -> Option<Release> {
+        self.release
+            .lock()
+            .unwrap_or_else(PoisonError::into_inner)
+            .clone()
+    }
+
+    /// False once an answer said so. A website that does not mention it allows it.
+    pub fn fixed_exit(&self) -> bool {
+        self.fixed_exit.load(Ordering::Relaxed)
     }
 
     pub fn signed_in(&self) -> bool {
@@ -180,12 +241,12 @@ impl Relay {
     /// build saved unencrypted is rewritten.
     fn token(&self) -> Option<String> {
         let stored = self.store.string(TOKEN)?;
-        let Some(token) = vault::open(&stored) else {
+        let Some(token) = vault::open(self.store.dir(), &stored) else {
             self.forget();
             return None;
         };
         if token == stored
-            && let Some(sealed) = vault::seal(&token)
+            && let Some(sealed) = vault::seal(self.store.dir(), &token)
         {
             self.store.set(TOKEN, sealed);
         }
@@ -219,7 +280,7 @@ impl Relay {
             .as_str()
             .ok_or_else(|| AccountError::of("server_error"))?;
         let account = Account::from_data(&data)?;
-        match vault::seal(token) {
+        match vault::seal(self.store.dir(), token) {
             Some(sealed) => self.store.set(TOKEN, sealed),
             None => return Err(AccountError::of("storage")),
         }
@@ -229,6 +290,16 @@ impl Relay {
 
     pub async fn me(&self) -> Result<Account, AccountError> {
         Account::from_data(&self.authorized("me", None).await?)
+    }
+
+    /// A WARP identity the server registered for this device, in the file
+    /// format the engine imports.
+    pub async fn warp_config(&self) -> Result<Vec<u8>, AccountError> {
+        let data = self.authorized("warp", Some(json!({}))).await?;
+        if !data["config"].is_object() {
+            return Err(AccountError::of("server_error"));
+        }
+        Ok(data["config"].to_string().into_bytes())
     }
 
     /// Reports one connection's running totals and returns the plan after the
@@ -273,11 +344,18 @@ impl Relay {
             return Err(AccountError::of("server_error"));
         }
         let mut url = self.url.clone();
-        url.query_pairs_mut().clear().append_pair("a", action);
+        url.query_pairs_mut()
+            .clear()
+            .append_pair("a", action)
+            .append_pair("v", env!("CARGO_PKG_VERSION"));
         let mut request = match &body {
             Some(body) => self.http.post(url).json(body),
             None => self.http.get(url),
         };
+        // Opening a WARP account takes the server several round trips.
+        if action == "warp" {
+            request = request.timeout(Duration::from_secs(60));
+        }
         if let Some(token) = token {
             request = request.header("X-Device-Token", token);
         }
@@ -294,7 +372,16 @@ impl Relay {
         let decoded: Value =
             serde_json::from_str(&text).map_err(|_| AccountError::of("server_error"))?;
         if status == 200 && decoded["success"] == true {
-            return Ok(decoded["data"].clone());
+            let data = decoded["data"].clone();
+            if let Some(value) = data.get("client_version") {
+                *self.release.lock().unwrap_or_else(PoisonError::into_inner) =
+                    Release::from_json(value);
+                self.fixed_exit.store(
+                    value["fixed_exit"].as_bool().unwrap_or(true),
+                    Ordering::Relaxed,
+                );
+            }
+            return Ok(data);
         }
         Err(AccountError::of(
             decoded["errors"]["code"]

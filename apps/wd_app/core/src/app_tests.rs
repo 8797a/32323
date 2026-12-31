@@ -26,6 +26,8 @@ struct Machine {
     up: u64,
     down: u64,
     log: Vec<String>,
+    /// The service lost the account it held in memory.
+    forgotten: bool,
 }
 
 struct FakeEngine(Mutex<Machine>);
@@ -70,7 +72,11 @@ impl Engine for FakeEngine {
                     active_profile_id: "p".into(),
                     identity_statuses: vec![v1::ProfileIdentityStatus {
                         profile_id: "p".into(),
-                        state: v1::ProfileIdentityState::Ready as i32,
+                        state: if machine.forgotten {
+                            v1::ProfileIdentityState::Missing
+                        } else {
+                            v1::ProfileIdentityState::Ready
+                        } as i32,
                         ..Default::default()
                     }],
                     ..Default::default()
@@ -120,6 +126,24 @@ impl Engine for FakeEngine {
                     metadata_json: json!({"profiles": []}).to_string(),
                 }),
             ),
+            Request::GetInitialIdentityState(_) => (
+                "identity_state",
+                Response::InitialIdentityState(v1::InitialIdentityState {
+                    phase: v1::InitialIdentityPhase::Idle as i32,
+                    ..Default::default()
+                }),
+            ),
+            Request::InitialIdentity(request) => {
+                assert!(!request.provisioning.unwrap().warp_secret.is_empty());
+                machine.forgotten = false;
+                (
+                    "identity",
+                    Response::InitialIdentityState(v1::InitialIdentityState {
+                        phase: v1::InitialIdentityPhase::Completed as i32,
+                        ..Default::default()
+                    }),
+                )
+            }
             _ => return Err(EngineError::new("UNSUPPORTED", "unsupported")),
         };
         machine.log.push(name.to_owned());
@@ -146,7 +170,9 @@ impl Ui for Page {
     fn post(&self, message: Value) {
         self.0.lock().unwrap().push(message);
     }
-    fn open_url(&self, _url: &str) {}
+    fn open_url(&self, url: &str) {
+        self.post(json!({"type": "opened", "url": url}));
+    }
     fn start_on_boot(&self) -> bool {
         false
     }
@@ -160,6 +186,7 @@ struct Website {
     allowed: bool,
     requests: Vec<String>,
     usage: Vec<Value>,
+    release: Value,
 }
 
 /// One request per connection, answered like the relay does.
@@ -199,6 +226,9 @@ async fn website() -> (String, Arc<Mutex<Website>>) {
                 .nth(1)
                 .and_then(|p| p.split("a=").nth(1))
                 .unwrap_or_default()
+                .split('&')
+                .next()
+                .unwrap_or_default()
                 .to_owned();
             let reply = {
                 let mut site = shared.lock().unwrap();
@@ -212,6 +242,8 @@ async fn website() -> (String, Arc<Mutex<Website>>) {
                     "token": "token",
                     "user": {"id": 7, "email": "a@b.c"},
                     "devices": [],
+                    "config": {"private_key": "test"},
+                    "client_version": site.release,
                     "allowed": allowed,
                     "reason": if allowed { Value::Null } else { json!("total_exhausted") },
                     "plan": {"active": true, "name": "Test", "expire_at": "2030-01-01",
@@ -245,6 +277,19 @@ impl Drop for Client {
 }
 
 async fn client() -> Client {
+    client_with(None).await
+}
+
+async fn client_with(chain_exit: Option<v1::ChainExitSettings>) -> Client {
+    client_from(v1::Profile {
+        chain_exit,
+        ..Default::default()
+    })
+    .await
+}
+
+/// A client whose engine already holds these settings when it starts.
+async fn client_from(profile: v1::Profile) -> Client {
     let (url, site) = website().await;
     let path = std::env::temp_dir().join(format!("wd-app-{}.json", uuid::Uuid::new_v4()));
     let store = Arc::new(Store::load(path.clone(), None));
@@ -253,11 +298,12 @@ async fn client() -> Client {
         phase: Phase::Disconnected,
         profile: v1::Profile {
             id: "p".into(),
-            ..Default::default()
+            ..profile
         },
         up: 0,
         down: 0,
         log: Vec::new(),
+        forgotten: false,
     })));
     let page = Arc::new(Page::default());
     let relay = Relay::new(&url, store.clone(), "test".into()).unwrap();
@@ -307,6 +353,56 @@ async fn signing_in_shows_the_account() {
     assert_eq!(state["setup"], "done");
     assert_eq!(state["phase"], "off");
     assert_eq!(state["account"]["plan"]["remaining_bytes"], 500);
+}
+
+#[tokio::test]
+async fn a_remembered_password_signs_in_again() {
+    let client = client().await;
+    let login = |password: &str, remember: bool| json!({"type": "login", "email": "a@b.c", "password": password, "agreed": true, "remember": remember});
+    client.send(login("secret", true)).await;
+    client.send(json!({"type": "logout"})).await;
+    assert_eq!(client.state()["savedEmail"], "a@b.c");
+    // The page is told whose it is, never the password.
+    assert!(!client.state().to_string().contains("secret"));
+    client.send(login("", false)).await;
+    assert_eq!(client.state()["user"], "a@b.c");
+    // Signing in without the tick forgets it.
+    client.send(json!({"type": "logout"})).await;
+    assert!(client.state()["savedEmail"].is_null());
+    let saved = std::fs::read_to_string(&client.path).unwrap();
+    assert!(!saved.contains("remembered_"));
+}
+
+#[tokio::test]
+async fn a_newer_release_is_offered() {
+    let client = client().await;
+    client.site.lock().unwrap().release =
+        json!({"latest": "99.0.0", "url": "https://example.com/get"});
+    client.sign_in().await;
+    assert_eq!(
+        client.state()["update"],
+        json!({"version": "99.0.0", "download": true, "force": false})
+    );
+    client.send(json!({"type": "get-update"})).await;
+    assert_eq!(client.page.last("opened")["url"], "https://example.com/get");
+
+    client.site.lock().unwrap().release = json!({"latest": env!("CARGO_PKG_VERSION"), "url": ""});
+    client.send(json!({"type": "refresh"})).await;
+    assert_eq!(client.state()["update"], Value::Null);
+}
+
+#[tokio::test]
+async fn a_forced_update_blocks_connecting() {
+    let client = client().await;
+    client.sign_in().await;
+    {
+        let mut site = client.site.lock().unwrap();
+        site.allowed = false;
+        site.release = json!({"latest": "99.0.0", "url": "", "force": true});
+    }
+    client.send(json!({"type": "power"})).await;
+    assert_eq!(client.state()["update"]["force"], true);
+    assert_eq!(client.engine.count("connect"), 0);
 }
 
 #[tokio::test]
@@ -375,6 +471,30 @@ async fn choosing_a_region_saves_it() {
 }
 
 #[tokio::test]
+async fn choosing_a_country_asks_the_website_first() {
+    let client = client().await;
+    client.sign_in().await;
+    client.site.lock().unwrap().requests.clear();
+    client.send(json!({"type": "region", "code": "jp"})).await;
+    assert!(
+        client
+            .site
+            .lock()
+            .unwrap()
+            .requests
+            .contains(&"me".to_owned())
+    );
+    assert_eq!(client.engine.count("save"), 1);
+    client.site.lock().unwrap().allowed = false;
+    client.send(json!({"type": "region", "code": "us"})).await;
+    client
+        .send(json!({"type": "gate", "country": "us", "node": ""}))
+        .await;
+    assert_eq!(client.engine.count("save"), 1);
+    assert_eq!(client.state()["region"], "jp");
+}
+
+#[tokio::test]
 async fn signing_out_disconnects_and_forgets_the_token() {
     let client = client().await;
     client.sign_in().await;
@@ -385,4 +505,74 @@ async fn signing_out_disconnects_and_forgets_the_token() {
     let saved = std::fs::read_to_string(&client.path).unwrap();
     assert!(!saved.contains("account_token"));
     assert!(saved.contains("account_device_id"));
+}
+
+#[tokio::test]
+async fn a_saved_fixed_address_is_switched_to_the_default_exit() {
+    let client = client_with(Some(v1::ChainExitSettings {
+        enabled: true,
+        source: "socks5_proxy".into(),
+        profile_id: "a".into(),
+        ..Default::default()
+    }))
+    .await;
+    client.app.tick().await;
+    let machine = client.engine.0.lock().unwrap();
+    assert!(!machine.profile.chain_exit.as_ref().unwrap().enabled);
+}
+
+#[tokio::test]
+async fn switching_the_fixed_exit_off_moves_its_users_to_the_default_exit() {
+    let client = client_from(v1::Profile {
+        chain_exit: Some(v1::ChainExitSettings {
+            enabled: true,
+            source: "vpn_gate".into(),
+            ..Default::default()
+        }),
+        vpn_gate: Some(v1::VpnGateSettings {
+            enabled: true,
+            country_code: "US".into(),
+            ..Default::default()
+        }),
+        ..Default::default()
+    })
+    .await;
+    client.sign_in().await;
+    assert_eq!(client.state()["fixedExit"], true);
+    assert_eq!(client.state()["gate"]["country"], "us");
+    assert_eq!(client.engine.count("save"), 0);
+
+    client.site.lock().unwrap().release = json!({"latest": "", "fixed_exit": false});
+    assert!(client.app.refresh_account().await);
+    client.app.tick().await;
+    assert_eq!(client.state()["fixedExit"], false);
+    assert!(client.state()["gate"].is_null());
+    assert_eq!(client.engine.count("save"), 1);
+
+    client
+        .send(json!({"type": "gate", "country": "us", "node": ""}))
+        .await;
+    assert_eq!(client.engine.count("save"), 1);
+    client.send(json!({"type": "region", "code": "jp"})).await;
+    client.app.tick().await;
+    assert_eq!(client.state()["region"], "jp");
+}
+
+#[tokio::test]
+async fn an_account_lost_with_the_service_is_fetched_again_before_connecting() {
+    let client = client().await;
+    client.sign_in().await;
+    client.engine.0.lock().unwrap().forgotten = true;
+    client.send(json!({"type": "power"})).await;
+    assert_eq!(client.engine.count("identity"), 1);
+    assert_eq!(client.engine.count("connect"), 1);
+    assert!(
+        client
+            .site
+            .lock()
+            .unwrap()
+            .requests
+            .iter()
+            .any(|a| a == "warp")
+    );
 }

@@ -3684,7 +3684,7 @@ dependencies = [
 
 [[package]]
 name = "tauri-plugin-wd-vpn"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "serde",
  "serde_json",
@@ -4343,13 +4343,14 @@ dependencies = [
 
 [[package]]
 name = "wd-app-core"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "base64 0.22.1",
  "bytes",
  "libc",
  "reqwest 0.12.28",
+ "ring",
  "serde",
  "serde_json",
  "tokio",
@@ -4360,7 +4361,7 @@ dependencies = [
 
 [[package]]
 name = "wd-exit-app"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "async-trait",
  "libc",
@@ -4381,7 +4382,7 @@ dependencies = [
 
 [[package]]
 name = "wd-ipc"
-version = "0.4.1"
+version = "1.1.0"
 dependencies = [
  "bytes",
  "libc",

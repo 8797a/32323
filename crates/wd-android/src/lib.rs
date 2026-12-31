@@ -1550,6 +1550,11 @@ where
 #[derive(Debug, Deserialize)]
 #[serde(tag = "command", rename_all = "snake_case")]
 enum AndroidConfigCommand {
+    /// The account is held in memory only; drop the records of one that is gone
+    /// so the server's account can be imported again.
+    ForgetIdentityRecords {
+        profile_id: String,
+    },
     BeginInitialIdentity {
         operation_id: String,
         profile_id: String,
@@ -1789,6 +1794,21 @@ fn apply_profile_command(config_path: &str, request_json: &str) -> Result<String
             }
             // The Kotlin adapter checks its execution lease and validates the
             // secure identity. No rollback or orphan cleanup runs on this path.
+        }
+        AndroidConfigCommand::ForgetIdentityRecords { profile_id } => {
+            let profile_id = parse_value(&profile_id, "profile ID")?;
+            if config.identity_bindings.get(&profile_id) == Some(&IdentityProvider::Consumer) {
+                config.identity_bindings.remove(&profile_id);
+                changed = true;
+            }
+            if config
+                .initial_identity_operation
+                .as_ref()
+                .is_some_and(|operation| operation.profile_id == profile_id)
+            {
+                config.initial_identity_operation = None;
+                changed = true;
+            }
         }
         AndroidConfigCommand::BeginInitialIdentity {
             operation_id,

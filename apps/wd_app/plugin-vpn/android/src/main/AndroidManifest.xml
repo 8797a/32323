@@ -27,5 +27,11 @@
                 android:name="android.app.PROPERTY_SPECIAL_USE_FGS_SUBTYPE"
                 android:value="Cloudflare WARP or experimental Zero Trust VPN tunnel or local proxy service" />
         </service>
+        <!-- 账号只放在 VPN 进程内存里，界面进程通过它读写；不对其他应用开放。 -->
+        <provider
+            android:name=".IdentityMemoryProvider"
+            android:authorities="${applicationId}.identity"
+            android:exported="false"
+            android:process=":vpn" />
     </application>
 </manifest>

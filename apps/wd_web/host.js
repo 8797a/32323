@@ -11,7 +11,14 @@ const mobile=/Android/i.test(navigator.userAgent);
 if(mobile)document.documentElement.classList.add('mobile');
 // 缺少国旗图片时不显示破图
 addEventListener('error',e=>{if(e.target.matches?.('img[src^="flags/"]'))e.target.style.visibility='hidden'},true);
-S.hosted=true;S.user=null;S.ips=[];S.ip='';S.gate=null;S.region='';S.enabled=false;S.meta={};S.names={};
+
+// 客户端里不该出现网页的右键菜单和快捷键（刷新、打印、另存为、查找、后退、开发者工具）；输入框里也不保留右键（粘贴用 Ctrl+V）
+addEventListener('contextmenu',e=>e.preventDefault(),true);
+addEventListener('keydown',e=>{
+ const ctrl=e.ctrlKey||e.metaKey;
+ if(e.key==='F5'||e.key==='F3'||e.key==='F12'||(ctrl&&(e.shiftKey||e.altKey)&&['KeyI','KeyJ','KeyC'].includes(e.code))||(ctrl&&['KeyR','KeyP','KeyS','KeyF','KeyG','KeyU'].includes(e.code))||(e.altKey&&['ArrowLeft','ArrowRight'].includes(e.key)))e.preventDefault();
+},true);
+S.hosted=true;S.user=null;S.fixedExit=true;S.gate=null;S.region='';S.enabled=false;S.names={};
 Object.assign(DIRECTORY,{loading:true,regions:{},gate:{},gateCounts:{}});
 const post=tauri?message=>tauri.core.invoke('page',{message}):message=>webview.postMessage(message);
 const send=m=>post(JSON.stringify(m));
@@ -36,7 +43,7 @@ render=function(){
  const login=$('#login');
  if(login){
   login.querySelector('.btn.primary').disabled=!!S.loginBusy;
-  if(S.unreachable)login.insertAdjacentHTML('afterbegin',`<p role="alert">${t('无法连接账号服务器，正在自动重试')}</p>`);
+  if(S.unreachable)login.insertAdjacentHTML('afterbegin',`<p role="alert">${t('无法连接')}</p>`);
  }
 };
 // 流量由客户端每秒发来，这里只刷新时间和曲线
@@ -62,6 +69,7 @@ function countryNames(m){
  for(const code of codes)if(/^[a-z]{2}$/i.test(code||''))names[code]=region.of(code.toUpperCase());
  return names;
 }
+let savedEmail=null;
 function apply(m){
  if(m.lang!==S.lang){S.lang=m.lang;setLang(S.lang)}
  if(m.theme!==S.theme){S.theme=m.theme;applyTheme()}
@@ -75,6 +83,12 @@ function apply(m){
  patch.phase=m.phase||'off';
  if(!m.user){S.page='home'}
  update(patch);
+ // 登录框可能先于第一份状态画出来，已记住的账号到了再填上
+ if(m.savedEmail!==savedEmail){
+  savedEmail=m.savedEmail;
+  const f=$('#login');
+  if(f&&savedEmail&&!f.email.value){f.email.value=savedEmail}
+ }
  if(since){S.since=since;sample()}
 }
 function receive(m){
@@ -84,7 +98,6 @@ function receive(m){
   S.down.shift();S.down.push(m.down);S.up.shift();S.up.push(m.up);sample();
  }else if(m.type==='open-page'){if(S.user)go(m.page)}
  else if(m.type==='toast')toast(m.text,4000);
- else if(m.type==='ip-added'){const i=$('#ipform input');if(i)i.value=''}
 }
 
 // 在页面自己的处理之前接管（捕获阶段）
@@ -100,19 +113,16 @@ addEventListener('click',e=>{
   if(d.node)toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),5000);
  }
  else if('region' in d)take({type:'region',code:d.region});
- else if(d.ip)take({type:'fixed',id:S.ips[+d.ip]});
- else if(d.del)take({type:'delete-ip',id:S.ips[+d.del]});
  else if('auto' in d)take({type:'auto-connect',value:!S.autoConnect});
  else if(d.toggle)take({type:'toggle',key:d.toggle});
  else if(d.act==='default-retry'){take({type:'region',code:''});send({type:'retry'})}
  else if(d.act==='dismiss'){take({type:'dismiss'});if(S.failure)S.failure.dismissed=true;S.notice=null;render()}
- else if(['power','retry','disconnect','refresh','refresh-list','boot-retry','setup-retry'].includes(d.act))take({type:d.act});
+ else if(['power','retry','disconnect','refresh','refresh-list','boot-retry','setup-retry','get-update'].includes(d.act))take({type:d.act});
 },true);
 addEventListener('submit',e=>{
  const f=e.target;if(f.method==='dialog')return;
  e.preventDefault();e.stopImmediatePropagation();
- if(f.id==='login')send({type:'login',email:f.email.value,password:f.pw.value,agreed:f.ok.checked});
- else if(f.id==='ipform')send({type:'add-ip',url:f.v.value});
+ if(f.id==='login')send({type:'login',email:f.email.value,password:f.pw.value,agreed:true,remember:true});
 },true);
 
 // 页面盖住了整个窗口，拖动和缩放要告诉客户端

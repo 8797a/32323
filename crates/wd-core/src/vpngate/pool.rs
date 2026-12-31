@@ -437,6 +437,10 @@ impl CatalogueStore {
         country: &str,
         excluded: &HashSet<String>,
     ) -> Result<Vec<ServerSummary>, DirectoryError> {
+        if self.load_pool()?.is_none() {
+            // Without the server the region simply has no candidates yet.
+            let _ = super::restore::fetch(self, None);
+        }
         Ok(self
             .cached_region_candidates(country, excluded)?
             .unwrap_or_default())

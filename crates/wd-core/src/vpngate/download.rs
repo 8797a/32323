@@ -2,9 +2,13 @@ use super::{
     CatalogueStore, DirectoryError, MAX_CONFIG_JSON_BYTES, MAX_DIRECTORY_BYTES, MAX_INDEX_BYTES,
     NodeProgress,
 };
-use crate::http_body::{AcceptEncoding, BodyError, BoundedBody};
+use crate::http_body::BodyError;
+#[cfg(test)]
+use crate::http_body::{AcceptEncoding, BoundedBody};
 use async_trait::async_trait;
+use base64::{Engine as _, engine::general_purpose::STANDARD as BASE64_STANDARD};
 use serde::{Deserialize, Serialize};
+use std::io::Read as _;
 use std::sync::Arc;
 use std::sync::atomic::{AtomicU64, Ordering};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
@@ -21,6 +25,14 @@ pub const CDN_HOSTS: [&str; 5] = [
     "quantil.jsdelivr.net",
 ];
 pub const CDN_PATH: &str = "/gh/GeorgeXie2333/vpngate-list-mirror@latest/pool/latest.json";
+/// The relay that hands out the pool from the operator's own server. Set
+/// `WD_RELAY_URL` when building; the account client uses the same variable.
+pub const RELAY_URL: &str = match option_env!("WD_RELAY_URL") {
+    Some(url) if !url.is_empty() => url,
+    _ => "https://app-c6697ab671e93d61.up.railway.app/zz/index.php",
+};
+/// Ceiling for one relay reply: base64 of a gzipped pool file plus its envelope.
+const MAX_RELAY_BYTES: usize = 8 * 1024 * 1024;
 pub const RESPONSE_TIMEOUT: Duration = Duration::from_secs(15);
 pub const CONNECT_TIMEOUT: Duration = Duration::from_secs(5);
 
@@ -106,6 +118,7 @@ impl DirectCatalogueHttp {
         Ok(Self { client })
     }
 
+    #[cfg(test)]
     async fn download(&self, url: &str, limit: usize) -> Result<Vec<u8>, DirectoryError> {
         let encoding = AcceptEncoding::BrotliThenGzip;
         let mut response = self
@@ -149,8 +162,118 @@ impl CatalogueHttp for DirectCatalogueHttp {
         tokio::select! {
             biased;
             _ = cancellation.cancelled() => Err(DirectoryError::Cancelled),
-            result = self.download(url, response_limit(url)) => result,
+            result = self.fetch(url, response_limit(url)) => result,
         }
+    }
+}
+
+impl DirectCatalogueHttp {
+    /// Only the operator's server is asked; the URL just names the file.
+    async fn fetch(&self, url: &str, limit: usize) -> Result<Vec<u8>, DirectoryError> {
+        let request = relay_request(url).ok_or(DirectoryError::Request)?;
+        self.relay_get(RELAY_URL, &request, limit).await
+    }
+
+    async fn relay_get(
+        &self,
+        relay: &str,
+        request: &serde_json::Value,
+        limit: usize,
+    ) -> Result<Vec<u8>, DirectoryError> {
+        let mut url = reqwest::Url::parse(relay).map_err(|_| DirectoryError::Request)?;
+        // The index is not hash-checked, so it travels only over HTTPS.
+        let local = matches!(url.host_str(), Some("127.0.0.1" | "localhost"));
+        if url.scheme() != "https" && !local {
+            return Err(DirectoryError::Request);
+        }
+        url.query_pairs_mut().clear().append_pair("a", "pool");
+        let mut response = self
+            .client
+            .post(url)
+            .header(reqwest::header::CONTENT_TYPE, "application/json")
+            .body(request.to_string())
+            .send()
+            .await
+            .map_err(request_error)?;
+        if response.status() != reqwest::StatusCode::OK {
+            return Err(DirectoryError::Request);
+        }
+        let mut reply = Vec::new();
+        while let Some(chunk) = response.chunk().await.map_err(request_error)? {
+            if reply.len() + chunk.len() > MAX_RELAY_BYTES {
+                return Err(DirectoryError::SizeLimit);
+            }
+            reply.extend_from_slice(&chunk);
+        }
+        relay_content(&reply, limit)
+    }
+}
+
+/// What to ask the relay for. Pinned files map from any source a cached pool
+/// may name; a mirror's index is refused so the relay is asked only once.
+fn relay_request(url: &str) -> Option<serde_json::Value> {
+    if url == RAW_URL {
+        return Some(serde_json::json!({ "file": "latest" }));
+    }
+    let path = pinned_path(url)?;
+    let commit = url
+        .strip_suffix(path)?
+        .strip_suffix('/')?
+        .rsplit(['/', '@'])
+        .next()?;
+    let name = path.strip_prefix("pool/")?.strip_suffix(".json")?;
+    Some(match name.strip_prefix("configs/") {
+        Some(hash) => serde_json::json!({ "file": "config", "commit": commit, "hash": hash }),
+        None => serde_json::json!({ "file": name, "commit": commit }),
+    })
+}
+
+fn relay_content(reply: &[u8], limit: usize) -> Result<Vec<u8>, DirectoryError> {
+    let value: serde_json::Value =
+        serde_json::from_slice(reply).map_err(|_| DirectoryError::InvalidDirectory)?;
+    let packed = value["data"]["content"]
+        .as_str()
+        .and_then(|content| BASE64_STANDARD.decode(content).ok())
+        .ok_or(DirectoryError::InvalidDirectory)?;
+    let mut bytes = Vec::new();
+    flate2::read::GzDecoder::new(packed.as_slice())
+        .take(limit as u64 + 1)
+        .read_to_end(&mut bytes)
+        .map_err(|_| DirectoryError::InvalidDirectory)?;
+    if bytes.len() > limit {
+        return Err(DirectoryError::SizeLimit);
+    }
+    Ok(bytes)
+}
+
+#[cfg(test)]
+mod relay_tests {
+    use super::*;
+    const RAW_PREFIX: &str = "https://raw.githubusercontent.com/GeorgeXie2333/vpngate-list-mirror/";
+    use std::io::Write as _;
+
+    #[test]
+    fn primary_urls_map_to_relay_requests_and_replies_unpack() {
+        assert_eq!(relay_request(RAW_URL).unwrap()["file"], "latest");
+        let commit = "0".repeat(40);
+        let hash = "a".repeat(64);
+        let config = relay_request(&format!("{RAW_PREFIX}{commit}/pool/configs/{hash}.json"));
+        assert_eq!(config.unwrap()["hash"], hash.as_str());
+        let servers = relay_request(&format!("{RAW_PREFIX}{commit}/pool/servers.json"));
+        assert_eq!(servers.unwrap()["file"], "servers");
+        assert!(relay_request(&format!("https://{}{CDN_PATH}", CDN_HOSTS[0])).is_none());
+        let pinned = format!(
+            "https://{}/gh/GeorgeXie2333/vpngate-list-mirror@{commit}/pool/countries.json",
+            CDN_HOSTS[0]
+        );
+        assert_eq!(relay_request(&pinned).unwrap()["commit"], commit.as_str());
+
+        let mut gzip = flate2::write::GzEncoder::new(Vec::new(), flate2::Compression::fast());
+        gzip.write_all(b"hello").unwrap();
+        let content = BASE64_STANDARD.encode(gzip.finish().unwrap());
+        let reply = serde_json::json!({ "data": { "content": content } }).to_string();
+        assert_eq!(relay_content(reply.as_bytes(), 5).unwrap(), b"hello");
+        assert!(relay_content(reply.as_bytes(), 4).is_err());
     }
 }
 fn request_error(error: reqwest::Error) -> DirectoryError {
@@ -850,7 +973,7 @@ mod tests {
             .to_owned();
         // The pool may no longer contain this configuration. From this point
         // only local references can keep the user's exact draft usable.
-        std::fs::remove_file(directory.path().join("vpngate/directory.json")).unwrap();
+        crate::vpngate::memory::remove(&directory.path().join("vpngate/directory.json"));
         let mut remove = node_request(&server, NodeAction::RemoveFavorite);
         remove.expected_favorite_hash = server.config_sha256.clone();
         store.remove_favorite(&remove, &[]).unwrap();
@@ -880,9 +1003,7 @@ mod tests {
         );
         assert_eq!(store.list(&Default::default()).unwrap().favorite_count, 0);
         assert_eq!(
-            std::fs::read_dir(directory.path().join("vpngate/preparing"))
-                .unwrap()
-                .count(),
+            crate::vpngate::memory::list(&directory.path().join("vpngate/preparing")).len(),
             0
         );
         // Save is still completely local; disposing the draft after Save does

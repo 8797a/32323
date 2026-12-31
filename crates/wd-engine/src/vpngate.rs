@@ -620,7 +620,7 @@ impl ControlService {
             }
             let saved = selected.and_then(|selection| {
                 store
-                    .load_selection(&selection)
+                    .held_selection(&selection)
                     .ok()
                     .map(|(server, _)| server)
             });
@@ -832,7 +832,7 @@ impl ControlService {
                 let store = CatalogueStore::new(&self.cache_dir);
                 let selection = request.selection();
                 let cached = tokio::task::spawn_blocking(move || {
-                    store.load_selection(&selection).is_ok()
+                    store.held_selection(&selection).is_ok()
                         || store
                             .load()
                             .ok()
