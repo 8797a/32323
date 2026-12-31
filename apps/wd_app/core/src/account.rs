@@ -19,11 +19,12 @@ const TOKEN: &str = "account_token";
 const DEVICE: &str = "account_device_id";
 
 #[derive(Debug, Clone, PartialEq, Eq)]
-pub struct AccountError(pub String);
+/// The website's error code, and for `unbind_wait` the hours still to wait.
+pub struct AccountError(pub String, pub u64);
 
 impl AccountError {
     fn of(code: &str) -> Self {
-        Self(code.to_owned())
+        Self(code.to_owned(), 0)
     }
 
     /// The stored token no longer works and the user has to sign in again.
@@ -267,8 +268,15 @@ impl Relay {
         id
     }
 
-    pub async fn sign_in(&self, email: &str, password: &str) -> Result<Account, AccountError> {
+    /// `replace` unlinks the other device of this platform first.
+    pub async fn sign_in(
+        &self,
+        email: &str,
+        password: &str,
+        replace: bool,
+    ) -> Result<Account, AccountError> {
         let body = json!({
+            "replace": replace,
             "email": email,
             "password": password,
             "device_id": self.device_id(),
@@ -311,6 +319,23 @@ impl Relay {
             return Err(AccountError::of("server_error"));
         }
         Ok(Plan::from_json(&data))
+    }
+
+    /// Announcements shown at startup. No sign-in is needed, and no key: the
+    /// website asks the announcement service itself.
+    pub async fn notices(&self) -> Result<Vec<Value>, AccountError> {
+        let data = self.send("notice", None, None).await?;
+        Ok(data["announcements"]
+            .as_array()
+            .cloned()
+            .unwrap_or_default())
+    }
+
+    /// Unlinks the account's device of another platform.
+    pub async fn unbind(&self, platform: &str) -> Result<(), AccountError> {
+        self.authorized("unbind", Some(json!({"platform": platform})))
+            .await?;
+        Ok(())
     }
 
     /// The local sign-in ends even when the server cannot be reached.
@@ -383,14 +408,14 @@ impl Relay {
             }
             return Ok(data);
         }
-        Err(AccountError::of(
-            decoded["errors"]["code"]
-                .as_str()
-                .unwrap_or(if status == 429 {
-                    "too_many_attempts"
-                } else {
-                    "server_error"
-                }),
-        ))
+        let mut error = AccountError::of(decoded["errors"]["code"].as_str().unwrap_or(
+            if status == 429 {
+                "too_many_attempts"
+            } else {
+                "server_error"
+            },
+        ));
+        error.1 = decoded["errors"]["hours"].as_u64().unwrap_or(0);
+        Err(error)
     }
 }

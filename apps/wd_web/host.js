@@ -69,7 +69,8 @@ function countryNames(m){
  for(const code of codes)if(/^[a-z]{2}$/i.test(code||''))names[code]=region.of(code.toUpperCase());
  return names;
 }
-let savedEmail=null;
+let savedEmail=null, lastLogin=null;
+engine.unbind=platform=>send({type:'unbind',platform});
 function apply(m){
  if(m.lang!==S.lang){S.lang=m.lang;setLang(S.lang)}
  if(m.theme!==S.theme){S.theme=m.theme;applyTheme()}
@@ -91,13 +92,71 @@ function apply(m){
  }
  if(since){S.since=since;sample()}
 }
+// 公告：qds 启动时弹，khd 点连接时弹（由中转标好 trigger）。
+// 重复间隔大于 0 的，弹过一次时机后在运行期间按间隔再提醒；上次提醒时间记下来，重启不会马上重弹。
+const armed=new Map(), noticeQueue=[];
+let openNotice=null;
+const noticeKey=id=>'notice.'+id;
+const noticeDue=(id,every)=>Date.now()-store.get(noticeKey(id),0)>=every;
+function showNotices(items,reason){
+ // 已经停用或过期的不再重复提醒
+ for(const id of armed.keys())if(!items.some(i=>i.id===id))armed.delete(id);
+ for(const item of items){
+  const every=(item.repeatIntervalMinutes||0)*6e4;
+  if(reason==='repeat'?!armed.has(item.id):item.trigger!==reason)continue;
+  if(every)armed.set(item.id,every);else armed.delete(item.id);
+  if(reason==='repeat'&&!every)continue;
+  if(every&&!noticeDue(item.id,every))continue;
+  if(openNotice!==item.id&&!noticeQueue.some(i=>i.id===item.id))noticeQueue.push(item);
+ }
+ nextNotice();
+ planNotices();
+}
+// 安卓：切到后台后页面会被系统暂停，定时提醒交给原生层发系统通知
+let sentPlan='';
+function planNotices(){
+ if(!mobile)return;
+ const items=[...armed].map(([id,every])=>({id,every,last:store.get(noticeKey(id),0)}));
+ const plan=JSON.stringify(items);
+ if(plan!==sentPlan){sentPlan=plan;send({type:'notice-plan',items})}
+}
+// 看完一条再显示下一条
+function nextNotice(){
+ if(openNotice!==null)return;
+ const item=noticeQueue.shift();
+ if(!item)return;
+ openNotice=item.id;
+ store.set(noticeKey(item.id),Date.now());
+ planNotices();
+ let left=item.autoCloseSeconds||0, timer;
+ const box=document.createElement('dialog');box.className='card dialog legal notice';box.setAttribute('aria-labelledby','dlg-title');
+ box.innerHTML=`<h2 id="dlg-title">${esc(item.title)}</h2><div class="doc" tabindex="0">${item.summary?`<p><b>${esc(item.summary)}</b></p>`:''}<p>${esc(item.content)}</p></div>${left?'<small></small>':`<form method="dialog"><button class="btn primary" autofocus>${t('知道了')}</button></form>`}`;
+ box.addEventListener('close',()=>{clearInterval(timer);box.remove();openNotice=null;nextNotice()});
+ document.body.append(box);box.showModal();
+ if(left){
+  const show=()=>box.querySelector('small').textContent=t('{0} 秒后自动关闭',left);
+  box.addEventListener('cancel',e=>e.preventDefault());
+  show();timer=setInterval(()=>{if(--left>0)show();else box.close()},1000);
+ }
+}
+// 到点了才向中转重新取一次，拿最新内容。手机在后台时由系统通知提醒，页面不弹
+const checkNotices=()=>{
+ if(mobile&&document.hidden)return;
+ if([...armed].some(([id,every])=>id!==openNotice&&noticeDue(id,every)))send({type:'notices'});
+};
+setInterval(checkNotices,30000);
+document.addEventListener('visibilitychange',checkNotices);
 function receive(m){
+
  if(m.type==='state')apply(m);
  else if(m.type==='rate'){
   if(!connected())return;
   S.down.shift();S.down.push(m.down);S.up.shift();S.up.push(m.up);sample();
- }else if(m.type==='open-page'){if(S.user)go(m.page)}
- else if(m.type==='toast')toast(m.text,4000);
+ }else if(m.type==='device-limit'){
+  if(lastLogin)confirmDialog(t('该平台已绑定另一台设备'),t('旧设备会退出登录。解绑有时间间隔限制，并可能扣除套餐时长或流量。'),t('解绑旧设备并登录'),()=>send({...lastLogin,replace:true}));
+ }else if(m.type==='notices')showNotices(m.items,m.reason);
+ else if(m.type==='open-page'){if(S.user)go(m.page)}
+ else if(m.type==='toast')toast(m.text,10000);
 }
 
 // 在页面自己的处理之前接管（捕获阶段）
@@ -110,7 +169,7 @@ addEventListener('click',e=>{
  else if('country' in d)send({type:'country',code:S.open===d.country?'':d.country});
  else if(d.gate){
   take({type:'gate',country:d.gate,node:d.node||''});
-  if(d.node)toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),5000);
+  if(d.node)toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),10000);
  }
  else if('region' in d)take({type:'region',code:d.region});
  else if('auto' in d)take({type:'auto-connect',value:!S.autoConnect});
@@ -122,7 +181,7 @@ addEventListener('click',e=>{
 addEventListener('submit',e=>{
  const f=e.target;if(f.method==='dialog')return;
  e.preventDefault();e.stopImmediatePropagation();
- if(f.id==='login')send({type:'login',email:f.email.value,password:f.pw.value,agreed:true,remember:true});
+ if(f.id==='login')send(lastLogin={type:'login',email:f.email.value,password:f.pw.value,agreed:true,remember:true});
 },true);
 
 // 页面盖住了整个窗口，拖动和缩放要告诉客户端

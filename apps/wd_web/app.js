@@ -79,7 +79,7 @@ const PHASE={
 };
 const FAILURES={
  generic:'无法连接，请检查网络后重试。',
- region:'没有辅助节点能提供所选地区的 WD 出口，已停止连接。',
+ region:'所选地区没有可用的 WD 出口，已停止连接。',
  node:'本次 WD 连接成功，但未能连接出口。请更换出口。',
  warp:'WD 连接失败。',
  cleanup:'断开连接未完成。',
@@ -92,6 +92,21 @@ const demoAccount=()=>({id:'100086',allowed:true,reason:null,
 let account=demoAccount();
 const REFUSALS={banned:'账号已被封禁',unbound:'此设备已解绑，请重新登录',no_plan:'没有可用套餐或套餐已到期',total_exhausted:'套餐流量已用完',daily_exhausted:'今日流量已用完',update_required:'请先更新到最新版本'};
 function bytes(n){const u=['B','KB','MB','GB','TB'];let v=Math.max(0,n),i=0;while(v>=1024&&i<u.length-1){v/=1024;i++}return v.toFixed(i===0||v>=100?0:1).replace(/\.0$/,'')+' '+u[i]}
+// 剩余时间：套餐长短从几分钟到长期都有，精确到分钟，下面带到期时刻
+function timeStat(p){
+ let v='—',unit='',until='';
+ if(p.active&&!p.expire_at)v=t('长期');
+ else if(p.active){
+  const end=new Date(p.expire_at.replace(' ','T')), mins=Math.max(0,Math.ceil((end-Date.now())/6e4));
+  const d=Math.floor(mins/1440), h=Math.floor(mins/60)%24, m=mins%60, two=n=>String(n).padStart(2,'0');
+  if(!mins)v=t('已到期');
+  else if(d){v=d;unit=t(' 天')+(h?' '+h+t(' 小时'):'')}
+  else if(h){v=h;unit=t(' 小时')+(m?' '+m+t(' 分钟'):'')}
+  else{v=m;unit=t(' 分钟')}
+  until=`<small>${t('{0} 到期',`${end.getFullYear()}-${two(end.getMonth()+1)}-${two(end.getDate())} ${two(end.getHours())}:${two(end.getMinutes())}`)}</small>`;
+ }
+ return `<div class="stat" id="timeleft"><small>${icon('cal')}${t('剩余时间')}</small><b class="num">${esc(v)}${unit?`<span>${esc(unit)}</span>`:''}</b>${until}</div>`;
+}
 const chained = () => !!S.gate;
 // 连接正在变化时不能换出口
 const locked = () => !!S.locked||building()||S.phase==='disconnecting';
@@ -130,6 +145,7 @@ const engine = {
  },
  disconnect(){stop();update({phase:'disconnecting',failure:null,progress:null});later(600,()=>update({phase:'off'}))},
  retry(){this.connect('reconnecting')},
+ unbind(platform){account.devices=account.devices.filter(d=>d.platform!==platform);render()},
 };
 // 预览异常状态：地址后加 ?demo=名称，或在控制台调用 wdDemo('名称')
 window.wdDemo = name => {
@@ -372,16 +388,15 @@ const views = {
  account(){
   const u=account, p=u.plan, name=S.user.split('@')[0];
   const st=(i,label,v,unit='',extra='')=>`<div class="stat"><small>${icon(i)}${t(label)}</small><b class="num">${esc(v)}${unit?`<span>${esc(unit)}</span>`:''}</b>${extra}</div>`;
-  const days=p.expire_at&&Math.max(0,Math.ceil((new Date(p.expire_at)-Date.now())/864e5));
-  const time=!p.active?['—']:p.expire_at?[days,t(' 天')]:[t('长期')];
+
   const left=p.remaining_bytes, total=left!=null&&p.total_bytes>0;
   const data=[!p.active?'—':left==null?t('不限'):bytes(left), total?' / '+bytes(p.total_bytes):'',
    p.active&&total?`<div class="bar"><i style="width:${Math.min(100,left/p.total_bytes*100)}%"></i></div>`:''];
-  const devices=u.devices.map(d=>`<div class="row"><span class="tile">${icon('devices')}</span><div class="grow"><b>${esc(d.name||d.platform)}</b><small>${esc([d.platform,d.last_seen_at].filter(Boolean).join(' · '))}</small></div>${d.current?`<small>${t('本机')}</small>`:''}</div>`).join('');
+  const devices=u.devices.map(d=>`<div class="row"><span class="tile">${icon('devices')}</span><div class="grow"><b>${esc(d.name||d.platform)}</b><small>${esc([d.platform,d.last_seen_at].filter(Boolean).join(' · '))}</small></div>${d.current?`<small>${t('本机')}</small>`:`<button class="btn" data-unbind="${esc(d.platform)}">${t('解绑')}</button>`}</div>`).join('');
   return `<div class="page account"><div class="cover"></div>
-   <div class="who"><div class="avatar">${esc(name[0]||'')}</div><div><h2>${esc(name)}<span class="badge">${icon('crown')}${esc(p.name?t(p.name):t('无套餐'))}</span></h2><small>${esc(S.user)} · ID ${esc(u.id)}</small></div>
+   <div class="who"><div class="avatar">${esc(name[0]||'')}</div><div><h2>${esc(name)}<span class="badge">${icon('crown')}${esc(p.name?t(p.name):t('无套餐'))}</span></h2><small>${esc(S.user)}</small></div>
     <button class="btn" data-act="refresh" ${S.refreshing?'disabled':''}>${S.refreshing?'<i class="spin small"></i>':icon('retry')}${t('刷新')}</button></div>
-   <section class="card stats">${st('cal','剩余时间',...time)}${st('gauge','剩余流量',...data)}${st('activity','今日已用',bytes(p.daily_used_bytes),p.daily_limit_bytes>0?' / '+bytes(p.daily_limit_bytes):'')}${st('devices','绑定设备',u.devices.length)}</section>
+   <section class="card stats">${timeStat(p)}${st('gauge','剩余流量',...data)}${st('activity','今日已用',bytes(p.daily_used_bytes),p.daily_limit_bytes>0?' / '+bytes(p.daily_limit_bytes):'')}${st('devices','绑定设备',u.devices.length)}</section>
    ${u.allowed?'':`<p class="refusal" role="alert">${t(REFUSALS[u.reason]||'当前账号无法连接')}</p>`}
    ${devices?`<section class="card list">${devices}</section>`:''}
    <section class="card list"><button class="row danger" data-act="logout"><span class="tile">${icon('out')}</span>${t('退出登录')}</button></section></div>`;
@@ -412,7 +427,7 @@ function regionRows(){
  const codes=listed(counts);
  if(DIRECTORY.loading)return bar();
  if(codes.length)return `<section class="card opts" role="radiogroup">${codes.map(row).join('')}</section>`;
- return hint(t(DIRECTORY.failed?'无法刷新服务器列表':S.query?'当前筛选下没有兼容服务器':'该地区当前没有可用的辅助节点。'));
+ return hint(t(DIRECTORY.failed?'无法刷新服务器列表':S.query?'当前筛选下没有兼容服务器':'该地区当前没有可用的出口。'));
 }
 function wdSide(){
  const auto=!chained()&&!S.region;
@@ -423,7 +438,7 @@ function wdSide(){
 function gateRows(){
  const nodes=DIRECTORY.gate, counts=DIRECTORY.gateCounts||Object.fromEntries(Object.entries(nodes).map(([c,l])=>[c,l.length]));
  const codes=listed(counts);
- if(!codes.length)return hint(t(DIRECTORY.failed?'无法刷新服务器列表':S.query?'当前筛选下没有兼容服务器':'该地区当前没有可用的辅助节点。'));
+ if(!codes.length)return hint(t(DIRECTORY.failed?'无法刷新服务器列表':S.query?'当前筛选下没有兼容服务器':'该地区当前没有可用的出口。'));
  return `<section class="card opts">${codes.map(code=>{
   const inUse=S.gate?.country===code, open=S.open===code;
   const children=open?`<div class="nodes" role="radiogroup">${option({attrs:`data-gate="${code}"`,title:t('自动选择'),on:inUse&&!S.gate.node,off:locked()||!!S.preparing})}${(nodes[code]||[]).map(n=>{
@@ -447,6 +462,14 @@ function showLegal(doc){
  document.body.append(box);box.showModal();
 }
 // 确认框放在 #app 外面，页面重绘时不会被冲掉
+// 解绑前都要确认：有时间间隔限制，还可能扣时长或流量
+function confirmDialog(title,text,ok,done){
+ const box=document.createElement('dialog');box.className='card dialog';box.setAttribute('aria-labelledby','dlg-title');
+ box.innerHTML=`<h2 id="dlg-title">${title}</h2><p>${text}</p><form method="dialog"><button class="btn" value="cancel" autofocus>${t('取消')}</button><button class="btn primary" value="ok">${ok}</button></form>`;
+ box.addEventListener('close',()=>{box.remove();if(box.returnValue==='ok')done()});
+ document.body.append(box);box.showModal();
+}
+const confirmUnbind=platform=>confirmDialog(t('解绑这台设备？'),t('该设备会退出登录。解绑有时间间隔限制，并可能扣除套餐时长或流量。'),t('解绑'),()=>engine.unbind(platform));
 function confirmSignOut(){
  const box=document.createElement('dialog');box.className='card dialog';box.setAttribute('aria-labelledby','dlg-title');
  box.innerHTML=`<h2 id="dlg-title">${t('退出登录？')}</h2><p>${t('当前连接会断开。')}</p><form method="dialog"><button class="btn" value="cancel" autofocus>${t('取消')}</button><button class="btn primary" value="ok">${t('退出登录')}</button></form>`;
@@ -543,7 +566,9 @@ function sample(){
  for(const [id,v] of [['#rd',S.down.at(-1)],['#ru',S.up.at(-1)]]){$(id).textContent=rate(v);$(id).classList.remove('muted')}
  $('#clock').textContent=elapsed();$('#note').textContent=trafficNote();$('#empty').hidden=true;draw();
 }
-setInterval(()=>{sample();const e=$('#exitsub');if(e&&building())e.textContent=progressText()},1000);
+setInterval(()=>{sample();const e=$('#exitsub');if(e&&building())e.textContent=progressText();
+ // 个人中心开着时，剩余时间跟着走
+ const left=$('#timeleft');if(left){const next=document.createElement('template');next.innerHTML=timeStat(account.plan);if(next.content.textContent!==left.textContent)left.replaceWith(next.content)}},1000);
 // 换出口：已连接或正在连接时立即用新出口重连
 function chooseExit(region,gate=null){
  if(region===S.region&&JSON.stringify(gate)===JSON.stringify(S.gate))return render();
@@ -570,7 +595,7 @@ document.addEventListener('click',e=>{
  else if(d.tab){S.tab=d.tab;S.query='';render()}
  else if('country' in d){S.open=S.open===d.country?'':d.country;render()}
  else if(d.gate){
-  const code=d.gate, ip=d.node||'', pick=()=>{chooseExit('',{country:code,node:ip});ip?toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),5000):toast(t('出口已设为 {0}',countryName(code)))};
+  const code=d.gate, ip=d.node||'', pick=()=>{chooseExit('',{country:code,node:ip});ip?toast(t('由于固定出口没有优化不保证稳定性，您可以自己测试挑一个稳定的出口。'),10000):toast(t('出口已设为 {0}',countryName(code)))};
   if(!ip||(S.gate?.node===ip))return pick();
   // 指定节点要先下载并校验配置
   S.preparing=ip;render();setTimeout(()=>{S.preparing='';locked()?render():pick()},900);
@@ -588,6 +613,7 @@ document.addEventListener('click',e=>{
  else if(d.act==='terms') showLegal(d.doc);
  else if(d.act==='refresh'){S.refreshing=true;render();setTimeout(()=>{S.refreshing=false;render();toast(t('已是最新'))},600)}
  else if(d.act==='logout') confirmSignOut();
+ else if('unbind' in d) confirmUnbind(d.unbind);
  else if(d.act==='boot-retry') boot();
  else if(d.act==='setup-retry') setUp();
 });

@@ -197,6 +197,7 @@ pub struct App {
     polling: AtomicBool,
     setting_up: AtomicBool,
     loading_directory: AtomicBool,
+    noticed: AtomicBool,
 }
 
 /// Clears a "busy" flag when the job ends, however it ends.
@@ -250,6 +251,7 @@ impl App {
             polling: AtomicBool::new(false),
             setting_up: AtomicBool::new(false),
             loading_directory: AtomicBool::new(false),
+            noticed: AtomicBool::new(false),
         })
     }
 
@@ -306,6 +308,25 @@ impl App {
     }
 
     // ---- Startup and the periodic work ----------------------------------
+
+    /// Sends the page the current announcements. It decides which to show:
+    /// `reason` is "startup", "connect" or "repeat". The network may be
+    /// changing right then, so the first two are tried three times.
+    async fn show_notices(&self, reason: &str) {
+        let waits: &[u64] = if reason == "repeat" {
+            &[0]
+        } else {
+            &[0, 5, 15]
+        };
+        for &wait in waits {
+            tokio::time::sleep(Duration::from_secs(wait)).await;
+            if let Ok(items) = self.relay.notices().await {
+                self.ui
+                    .post(json!({"type": "notices", "reason": reason, "items": items}));
+                return;
+            }
+        }
+    }
 
     async fn boot(&self) {
         let Some(_busy) = Busy::take(&self.booting) else {
@@ -769,16 +790,18 @@ impl App {
     }
 
     /// The power button.
+    /// Whether the power button would disconnect rather than connect.
+    fn power_stops(&self) -> bool {
+        let state = self.state();
+        state.connected()
+            || state.transitional()
+            || state.connecting
+            || state.checking
+            || state.needs_cleanup()
+    }
+
     pub async fn power(&self) {
-        let stop = {
-            let state = self.state();
-            state.connected()
-                || state.transitional()
-                || state.connecting
-                || state.checking
-                || state.needs_cleanup()
-        };
-        if stop {
+        if self.power_stops() {
             self.disconnect().await;
         } else {
             self.connect(false).await;
@@ -1441,9 +1464,15 @@ impl App {
         let text = |key: &str| message[key].as_str().unwrap_or_default().to_owned();
         match message["type"].as_str().unwrap_or_default() {
             "ready" => {
-                let mut state = self.state();
-                state.ready = true;
-                state.last_state.clear();
+                {
+                    let mut state = self.state();
+                    state.ready = true;
+                    state.last_state.clear();
+                }
+                if !self.noticed.swap(true, Ordering::SeqCst) {
+                    let app = self.clone();
+                    tokio::spawn(async move { app.show_notices("startup").await });
+                }
             }
             "boot-retry" => {
                 self.state().boot_error = None;
@@ -1465,6 +1494,7 @@ impl App {
                     &text("password"),
                     message["agreed"] == true,
                     message["remember"] == true,
+                    message["replace"] == true,
                 )
                 .await;
             }
@@ -1474,6 +1504,7 @@ impl App {
                 }
             }
             "logout" => self.sign_out().await,
+            "unbind" => self.unbind(&text("platform")).await,
             "refresh" => {
                 self.state().refreshing = true;
                 self.changed();
@@ -1485,7 +1516,14 @@ impl App {
                     self.text("无法连接", "Unable to connect")
                 });
             }
-            "power" => self.power().await,
+            "power" => {
+                if !self.power_stops() {
+                    let app = self.clone();
+                    tokio::spawn(async move { app.show_notices("connect").await });
+                }
+                self.power().await;
+            }
+            "notices" => self.show_notices("repeat").await,
             "retry" => {
                 let cleanup = self.state().needs_cleanup();
                 if cleanup {
@@ -1605,7 +1643,14 @@ impl App {
         }
     }
 
-    async fn sign_in(&self, email: &str, password: &str, agreed: bool, remember: bool) {
+    async fn sign_in(
+        &self,
+        email: &str,
+        password: &str,
+        agreed: bool,
+        remember: bool,
+        replace: bool,
+    ) {
         let email = email.trim();
         // An empty field stands for the saved password, which the page never sees.
         let saved = self
@@ -1631,7 +1676,7 @@ impl App {
             state.setup_error = None;
         }
         self.changed();
-        let answer = self.relay.sign_in(email, password).await;
+        let answer = self.relay.sign_in(email, password, replace).await;
         match &answer {
             Ok(_) => self.remember(remember.then_some((email, password))),
             // The password was changed on the website.
@@ -1653,7 +1698,12 @@ impl App {
             }
         };
         if let Some(failure) = failure {
+            // The page offers to unlink the old device and sign in again.
+            if failure.0 == "device_limit" && !replace {
+                self.ui.post(json!({"type": "device-limit"}));
+            }
             self.toast(match failure.0.as_str() {
+                "unbind_wait" => self.unbind_wait(failure.1),
                 "bad_credentials" => self.text("邮箱或密码错误", "Wrong email or password"),
                 code @ ("no_plan" | "banned") => self.refusal(Some(code)),
                 "device_limit" => self.text(
@@ -1670,6 +1720,34 @@ impl App {
         }
         self.changed();
         self.set_up().await;
+    }
+
+    fn unbind_wait(&self, hours: u64) -> String {
+        self.text(
+            &format!("暂时不能解绑，还需等待 {hours} 小时"),
+            &format!("Cannot unlink yet. Try again in {hours} h"),
+        )
+    }
+
+    async fn unbind(&self, platform: &str) {
+        let Some(user) = self.state().user.as_ref().map(|a| a.id.clone()) else {
+            return;
+        };
+        match self.relay.unbind(platform).await {
+            Ok(()) => {
+                // Also reads the time or data the unlinking cost.
+                self.refresh_account().await;
+                self.toast(self.text("设备已解绑", "Device unlinked"));
+            }
+            Err(error) => {
+                self.toast(match error.0.as_str() {
+                    "unbind_wait" => self.unbind_wait(error.1),
+                    "network" => self.text("无法连接", "Unable to connect"),
+                    _ => self.text("解绑失败，请稍后重试", "Unlinking failed. Try again later"),
+                });
+                self.apply_answer(&user, Err(error));
+            }
+        }
     }
 
     async fn sign_out(&self) {

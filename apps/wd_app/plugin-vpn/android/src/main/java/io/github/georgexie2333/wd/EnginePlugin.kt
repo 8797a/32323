@@ -158,6 +158,7 @@ class EnginePlugin(
             keepClearOfSystemBars()
             ensureComponents()
             requestNotificationPermission()
+            NoticeReminder.reset(activity.applicationContext)
         }
     }
 
@@ -179,10 +180,12 @@ class EnginePlugin(
 
     override fun onResume(activity: AppCompatActivity) {
         controlClient?.setUiVisible(true)
+        NoticeReminder.foreground(activity.applicationContext)
     }
 
     override fun onStop(activity: AppCompatActivity) {
         controlClient?.setUiVisible(false)
+        NoticeReminder.background(activity.applicationContext)
     }
 
     override fun onDestroy(activity: AppCompatActivity) {
@@ -204,6 +207,9 @@ class EnginePlugin(
                 val arguments = args.args?.let { plain(JSONObject(it)) }
                 if (args.method == "openUrl") {
                     openUrl((arguments as? Map<*, *>)?.get("url") as? String, reply)
+                } else if (args.method == "noticePlan") {
+                    NoticeReminder.save(activity.applicationContext, checkNotNull(args.args))
+                    reply.success(null)
                 } else {
                     // 只有连接类调用会弹系统授权框；别的调用不能顶掉正在等授权的那个。
                     if (args.method == "connect" || args.method == "retry") currentInvoke = invoke

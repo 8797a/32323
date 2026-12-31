@@ -304,4 +304,5 @@ canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
  main{padding:16px}
 }
 @media(prefers-reduced-motion:reduce){*,*::before,*::after,.ring *{animation:none!important;transition:none!important}}
+.notice .doc p{white-space:pre-wrap;overflow-wrap:anywhere;color:var(--ink)}
 .dialog.legal{width:min(560px,100% - 32px);max-height:85vh;text-align:left}.legal .doc{max-height:58vh;overflow:auto;margin:12px 0 16px}.legal .doc h3{font-size:14px;margin:14px 0 4px}.dialog.legal .doc p{margin:6px 0}.legal .doc ul{margin:6px 0;padding-left:20px;color:var(--muted)}

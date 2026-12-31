@@ -58,11 +58,32 @@ impl Ui for Page {
 }
 
 /// 网页发来的操作。窗口命令在手机上没有意义，解析失败即忽略。
+fn relay_url() -> &'static str {
+    option_env!("WD_RELAY_URL")
+        .filter(|url| !url.is_empty())
+        .unwrap_or(DEFAULT_RELAY)
+}
+
 #[tauri::command]
-fn page(message: String, shell: tauri::State<'_, Shell>) {
+fn page(message: String, app: AppHandle<Wry>, shell: tauri::State<'_, Shell>) {
     let Ok(message) = serde_json::from_str::<Value>(&message) else {
         return;
     };
+    // 后台要提醒哪些公告：交给原生层，应用切走后由它发系统通知
+    if message["type"] == "notice-plan" {
+        let url = format!(
+            "{}?a=notice&v={}",
+            relay_url(),
+            env!("CARGO_PKG_VERSION")
+        );
+        let plan = serde_json::json!({ "url": url, "items": message["items"] });
+        tauri::async_runtime::spawn(async move {
+            if let Err(error) = app.state::<Vpn<Wry>>().call("noticePlan", Some(plan)).await {
+                eprintln!("wd-exit: cannot plan the reminders: {}", error.code);
+            }
+        });
+        return;
+    }
     let core = shell.core.clone();
     tauri::async_runtime::spawn(async move { core.handle(message).await });
 }
@@ -83,10 +104,7 @@ fn start(app: &AppHandle<Wry>) -> Result<(), Box<dyn std::error::Error>> {
     let (messages, mut queue) = mpsc::unbounded_channel();
     let store = Arc::new(Store::load(app.path().app_data_dir()?.join("app.json"), None));
     let device = device_name();
-    let url = option_env!("WD_RELAY_URL")
-        .filter(|url| !url.is_empty())
-        .unwrap_or(DEFAULT_RELAY);
-    let relay = Relay::new(url, store.clone(), device.clone())?;
+    let relay = Relay::new(relay_url(), store.clone(), device.clone())?;
     let core = App::new(
         Arc::new(AndroidEngine::new(app.clone())),
         relay,

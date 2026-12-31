@@ -232,25 +232,37 @@ async fn website() -> (String, Arc<Mutex<Website>>) {
                 .to_owned();
             let reply = {
                 let mut site = shared.lock().unwrap();
-                site.requests.push(action.clone());
+                // Asked once at startup, apart from what the tests are about.
+                if action != "notice" {
+                    site.requests.push(action.clone());
+                }
                 if action == "usage" {
                     site.usage
                         .push(serde_json::from_str(&body).unwrap_or_default());
                 }
                 let allowed = site.allowed;
-                json!({"success": true, "data": {
-                    "token": "token",
-                    "user": {"id": 7, "email": "a@b.c"},
-                    "devices": [],
-                    "config": {"private_key": "test"},
-                    "client_version": site.release,
-                    "allowed": allowed,
-                    "reason": if allowed { Value::Null } else { json!("total_exhausted") },
-                    "plan": {"active": true, "name": "Test", "expire_at": "2030-01-01",
-                             "total_bytes": 1000, "remaining_bytes": if allowed { 500 } else { 0 },
-                             "daily_limit_bytes": 0, "daily_used_bytes": 0},
-                }})
-                .to_string()
+                // Like the website, the announcement answer carries no release
+                // information.
+                if action == "notice" {
+                    json!({"success": true, "data": {
+                        "announcements": [{"id": "1", "title": "Hi", "content": "Text"}],
+                    }})
+                    .to_string()
+                } else {
+                    json!({"success": true, "data": {
+                        "token": "token",
+                        "user": {"id": 7, "email": "a@b.c"},
+                        "devices": [],
+                        "config": {"private_key": "test"},
+                        "client_version": site.release,
+                        "allowed": allowed,
+                        "reason": if allowed { Value::Null } else { json!("total_exhausted") },
+                        "plan": {"active": true, "name": "Test", "expire_at": "2030-01-01",
+                                 "total_bytes": 1000, "remaining_bytes": if allowed { 500 } else { 0 },
+                                 "daily_limit_bytes": 0, "daily_used_bytes": 0},
+                    }})
+                    .to_string()
+                }
             };
             let response = format!(
                 "HTTP/1.1 200 OK\r\nContent-Type: application/json\r\nContent-Length: {}\r\nConnection: close\r\n\r\n{reply}",
@@ -389,6 +401,27 @@ async fn a_newer_release_is_offered() {
     client.site.lock().unwrap().release = json!({"latest": env!("CARGO_PKG_VERSION"), "url": ""});
     client.send(json!({"type": "refresh"})).await;
     assert_eq!(client.state()["update"], Value::Null);
+}
+
+async fn notices_for(client: &Client, reason: &str) -> Value {
+    for _ in 0..100 {
+        if client.page.last("notices")["reason"] == reason {
+            break;
+        }
+        tokio::time::sleep(Duration::from_millis(10)).await;
+    }
+    client.page.last("notices")
+}
+
+#[tokio::test]
+async fn announcements_reach_the_page_at_startup_and_on_connect() {
+    let client = client().await;
+    let startup = notices_for(&client, "startup").await;
+    assert_eq!(startup["items"][0]["title"], "Hi");
+    client.sign_in().await;
+    client.send(json!({"type": "power"})).await;
+    let connect = notices_for(&client, "connect").await;
+    assert_eq!(connect["reason"], "connect");
 }
 
 #[tokio::test]
